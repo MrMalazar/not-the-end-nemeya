@@ -9,8 +9,11 @@ Hooks.once("init", () => {
   CONFIG.NTE = NTE;
   CONFIG.Actor.dataModels.eroe = EroeData;
 
-  const Actors = foundry.documents?.collections?.Actors ?? globalThis.Actors;
-  Actors.registerSheet(SISTEMA, EroeSheet, { types: ["eroe"], makeDefault: true, label: "NTE.Scheda.Eroe" });
+  const opzioniScheda = { types: ["eroe"], makeDefault: true, label: "NTE.Scheda.Eroe" };
+  const ConfigScheda = foundry.applications?.apps?.DocumentSheetConfig;
+  const ClasseAttore = foundry.documents?.Actor ?? globalThis.Actor;
+  if (ConfigScheda?.registerSheet && ClasseAttore) ConfigScheda.registerSheet(ClasseAttore, SISTEMA, EroeSheet, opzioniScheda);
+  else (foundry.documents?.collections?.Actors ?? globalThis.Actors).registerSheet(SISTEMA, EroeSheet, opzioniScheda);
 
   game.settings.register(SISTEMA, "probabilita", {
     name: "NTE.Impostazioni.Probabilita.Nome",
