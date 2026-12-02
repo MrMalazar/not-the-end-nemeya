@@ -111,12 +111,11 @@ export const GENERI = [
      "Figlio della fiamma"
     ],
     "fonti": [
-     "Manuale · Knights of the Round",
-     "Manuale · La tavola rotonda",
-     "Echoes · La prima fiaccola",
-     "Manuale · Die Koeniger Akademie",
-     "Echoes · Palentos: fiamme sul mare",
-     "Manuale · Sinkapore"
+     "Die Koeniger Akademie (manuale)",
+     "La prima fiaccola (Echoes)",
+     "esempi del manuale",
+     "La tavola rotonda (manuale)",
+     "Knights of the Round (manuale)"
     ]
    },
    {
@@ -164,18 +163,11 @@ export const GENERI = [
      "I guerrieri della mia tribù"
     ],
     "fonti": [
-     "Manuale · La tavola rotonda",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La prima fiaccola",
-     "Echoes · Kill'em all",
-     "Manuale · Knights of the Round",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · Die Koeniger Akademie",
-     "Echoes · Il branco assetato",
-     "Echoes · La porta sull'infinito",
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · New Orleans 1920",
-     "Echoes · 1722"
+     "esempi del manuale",
+     "Knights of the Round (manuale)",
+     "La tavola rotonda (manuale)",
+     "Palentos: fiamme sul mare (Echoes)",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -214,16 +206,11 @@ export const GENERI = [
      "Il mio saggio mentore"
     ],
     "fonti": [
-     "Manuale · Red Creek",
-     "Echoes · La prima fiaccola",
-     "Echoes · 1722",
-     "Echoes · La svastica sulla luna",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · La tavola rotonda",
-     "Manuale · Knights of the Round",
-     "Echoes · New Orleans 1920",
-     "Manuale · Sinkapore",
-     "Echoes · Il branco assetato"
+     "esempi del manuale",
+     "1722 (Echoes)",
+     "La prima fiaccola (Echoes)",
+     "La tavola rotonda (manuale)",
+     "Sinkapore (manuale)"
     ]
    },
    {
@@ -262,17 +249,11 @@ export const GENERI = [
      "Non nega mai un sorriso"
     ],
     "fonti": [
-     "Echoes · La prima fiaccola",
-     "Manuale · Sinkapore",
-     "Echoes · La svastica sulla luna",
-     "Manuale · La tavola rotonda",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · Knights of the Round",
-     "Echoes · 1722",
-     "Manuale · Red Creek",
-     "Echoes · Il branco assetato",
-     "Echoes · New Orleans 1920",
-     "Manuale · Die Koeniger Akademie"
+     "La prima fiaccola (Echoes)",
+     "esempi del manuale",
+     "Sinkapore (manuale)",
+     "La tavola rotonda (manuale)",
+     "1722 (Echoes)"
     ]
    },
    {
@@ -312,18 +293,11 @@ export const GENERI = [
      "Per l'Angelo delle battaglie!"
     ],
     "fonti": [
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · Palentos: fiamme sul mare",
-     "Manuale · Red Creek",
-     "Echoes · La prima fiaccola",
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · Sinkapore",
-     "Manuale · Knights of the Round",
-     "Manuale · La tavola rotonda",
-     "Manuale · l'ambientazione di Gianni",
-     "Echoes · La porta sull'infinito",
-     "Echoes · 1722",
-     "Echoes · New Orleans 1920"
+     "esempi del manuale",
+     "La tavola rotonda (manuale)",
+     "Red Creek (manuale)",
+     "La prima fiaccola (Echoes)",
+     "Palentos: fiamme sul mare (Echoes)"
     ]
    },
    {
@@ -348,12 +322,10 @@ export const GENERI = [
      "Non nega mai un sorriso"
     ],
     "fonti": [
-     "Manuale · La tavola rotonda",
-     "Echoes · La prima fiaccola",
-     "Echoes · La svastica sulla luna",
-     "Echoes · New Orleans 1920",
-     "Manuale · Knights of the Round",
-     "Manuale · Red Creek"
+     "La tavola rotonda (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)",
+     "New Orleans 1920 (Echoes)"
     ]
    },
    {
@@ -392,17 +364,11 @@ export const GENERI = [
      "È un cortigiano nato"
     ],
     "fonti": [
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · Knights of the Round",
-     "Manuale · La tavola rotonda",
-     "Echoes · La prima fiaccola",
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La svastica sulla luna",
-     "Echoes · New Orleans 1920",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · 1722"
+     "Knights of the Round (manuale)",
+     "La prima fiaccola (Echoes)",
+     "Die Koeniger Akademie (manuale)",
+     "La tavola rotonda (manuale)",
+     "Palentos: fiamme sul mare (Echoes)"
     ]
    },
    {
@@ -450,11 +416,11 @@ export const GENERI = [
      "Mezzo sangue"
     ],
     "fonti": [
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · La tavola rotonda",
-     "Manuale · Knights of the Round",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · La prima fiaccola"
+     "Die Koeniger Akademie (manuale)",
+     "esempi del manuale",
+     "Knights of the Round (manuale)",
+     "La tavola rotonda (manuale)",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -488,10 +454,10 @@ export const GENERI = [
      "Esperimento di laboratorio"
     ],
     "fonti": [
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · Sinkapore",
-     "Echoes · La prima fiaccola",
-     "Manuale · Knights of the Round"
+     "Die Koeniger Akademie (manuale)",
+     "La prima fiaccola (Echoes)",
+     "Sinkapore (manuale)",
+     "esempi del manuale"
     ]
    }
   ]
@@ -558,13 +524,10 @@ export const GENERI = [
      "Meglio le macchine che gli uomini"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Echoes · Nel paese dei Farlocchi",
-     "Echoes · La prima fiaccola",
-     "Manuale · Knights of the Round",
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · l'ambientazione di Gianni"
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)",
+     "Kill'em all (Echoes)"
     ]
    },
    {
@@ -599,13 +562,11 @@ export const GENERI = [
      "Agisce prima di pensare"
     ],
     "fonti": [
-     "Manuale · Knights of the Round",
-     "Manuale · Sinkapore",
-     "Manuale · l'ambientazione di Gianni",
-     "Echoes · Kill'em all",
-     "Echoes · La prima fiaccola",
-     "Manuale · La tavola rotonda",
-     "Echoes · La porta sull'infinito"
+     "Sinkapore (manuale)",
+     "Kill'em all (Echoes)",
+     "Knights of the Round (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -641,14 +602,11 @@ export const GENERI = [
      "Difenderò il mio pianeta"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Manuale · Knights of the Round",
-     "Echoes · La prima fiaccola",
-     "Manuale · l'ambientazione di Gianni",
-     "Manuale · La tavola rotonda",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Red Creek"
+     "Kill'em all (Echoes)",
+     "Sinkapore (manuale)",
+     "Knights of the Round (manuale)",
+     "esempi del manuale",
+     "La porta sull'infinito (Echoes)"
     ]
    },
    {
@@ -682,14 +640,10 @@ export const GENERI = [
      "Esperimento di laboratorio"
     ],
     "fonti": [
-     "Manuale · Knights of the Round",
-     "Manuale · Sinkapore",
-     "Echoes · La svastica sulla luna",
-     "Echoes · Kill'em all",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Die Koeniger Akademie",
-     "Echoes · La prima fiaccola",
-     "Manuale · l'ambientazione di Gianni"
+     "esempi del manuale",
+     "Kill'em all (Echoes)",
+     "Sinkapore (manuale)",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -721,16 +675,9 @@ export const GENERI = [
      "Anarchia!"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · La prima fiaccola",
-     "Manuale · l'ambientazione di Gianni",
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · La porta sull'infinito",
-     "Echoes · Kill'em all",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · Red Creek",
-     "Echoes · New Orleans 1920",
-     "Echoes · 1722"
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -760,10 +707,10 @@ export const GENERI = [
      "Synthomuscoli potenziati"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Manuale · l'ambientazione di Gianni",
-     "Echoes · La prima fiaccola"
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "Kill'em all (Echoes)",
+     "La prima fiaccola (Echoes)"
     ]
    },
    {
@@ -793,11 +740,8 @@ export const GENERI = [
     ],
     "alt": [],
     "fonti": [
-     "Manuale · l'ambientazione di Gianni",
-     "Manuale · Sinkapore",
-     "Manuale · La tavola rotonda",
-     "Echoes · Nel paese dei Farlocchi",
-     "Manuale · Red Creek"
+     "Sinkapore (manuale)",
+     "esempi del manuale"
     ]
    }
   ]
@@ -840,14 +784,11 @@ export const GENERI = [
      "Non sa dire di no"
     ],
     "fonti": [
-     "Echoes · La porta sull'infinito",
-     "Manuale · Sinkapore",
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · Kill'em all",
-     "Manuale · Red Creek",
-     "Echoes · New Orleans 1920",
-     "Echoes · La prima fiaccola",
-     "Echoes · 1722"
+     "La porta sull'infinito (Echoes)",
+     "New Orleans 1920 (Echoes)",
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "Kill'em all (Echoes)"
     ]
    },
    {
@@ -880,13 +821,11 @@ export const GENERI = [
      "Fantasma dalla rete"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Echoes · Nel paese dei Farlocchi",
-     "Manuale · Knights of the Round",
-     "Echoes · La prima fiaccola",
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · l'ambientazione di Gianni"
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "Kill'em all (Echoes)",
+     "La prima fiaccola (Echoes)",
+     "Nel paese dei Farlocchi (Echoes)"
     ]
    },
    {
@@ -922,17 +861,10 @@ export const GENERI = [
      "Volto sfigurato"
     ],
     "fonti": [
-     "Echoes · Il sole nero",
-     "Echoes · New Orleans 1920",
-     "Echoes · Kill'em all",
-     "Echoes · Uragiri: il tradimento",
-     "Manuale · Sinkapore",
-     "Echoes · La prima fiaccola",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La porta sull'infinito",
-     "Echoes · 1722",
-     "Echoes · Il branco assetato"
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)",
+     "Il sole nero (Echoes)"
     ]
    },
    {
@@ -965,11 +897,10 @@ export const GENERI = [
      "Il quartiere che voglio proteggere"
     ],
     "fonti": [
-     "Manuale · Sinkapore",
-     "Echoes · New Orleans 1920",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · La tavola rotonda"
+     "Sinkapore (manuale)",
+     "New Orleans 1920 (Echoes)",
+     "esempi del manuale",
+     "La porta sull'infinito (Echoes)"
     ]
    },
    {
@@ -999,16 +930,11 @@ export const GENERI = [
     ],
     "alt": [],
     "fonti": [
-     "Manuale · Red Creek",
-     "Echoes · La prima fiaccola",
-     "Manuale · Sinkapore",
-     "Echoes · La svastica sulla luna",
-     "Echoes · Kill'em all",
-     "Manuale · Die Koeniger Akademie",
-     "Echoes · La porta sull'infinito",
-     "Echoes · New Orleans 1920",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · 1722"
+     "La porta sull'infinito (Echoes)",
+     "Sinkapore (manuale)",
+     "esempi del manuale",
+     "La prima fiaccola (Echoes)",
+     "Kill'em all (Echoes)"
     ]
    },
    {
@@ -1038,12 +964,11 @@ export const GENERI = [
      "Non nega mai un sorriso"
     ],
     "fonti": [
-     "Echoes · New Orleans 1920",
-     "Echoes · Nel paese dei Farlocchi",
-     "Manuale · Sinkapore",
-     "Echoes · La prima fiaccola",
-     "Echoes · La svastica sulla luna",
-     "Manuale · Red Creek"
+     "Sinkapore (manuale)",
+     "New Orleans 1920 (Echoes)",
+     "esempi del manuale",
+     "Nel paese dei Farlocchi (Echoes)",
+     "Red Creek (manuale)"
     ]
    },
    {
@@ -1074,13 +999,11 @@ export const GENERI = [
      "Anarchia!"
     ],
     "fonti": [
-     "Echoes · New Orleans 1920",
-     "Echoes · La prima fiaccola",
-     "Manuale · Sinkapore",
-     "Manuale · Red Creek",
-     "Echoes · La porta sull'infinito",
-     "Echoes · 1722",
-     "Manuale · La tavola rotonda"
+     "New Orleans 1920 (Echoes)",
+     "Sinkapore (manuale)",
+     "Red Creek (manuale)",
+     "La prima fiaccola (Echoes)",
+     "esempi del manuale"
     ]
    },
    {
@@ -1120,16 +1043,11 @@ export const GENERI = [
      "Compagno animale"
     ],
     "fonti": [
-     "Echoes · Nel paese dei Farlocchi",
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Manuale · Knights of the Round",
-     "Manuale · La tavola rotonda",
-     "Echoes · La porta sull'infinito",
-     "Echoes · La prima fiaccola",
-     "Echoes · New Orleans 1920",
-     "Manuale · Red Creek",
-     "Echoes · Il branco assetato"
+     "Nel paese dei Farlocchi (Echoes)",
+     "Kill'em all (Echoes)",
+     "Sinkapore (manuale)",
+     "Il branco assetato (Echoes)",
+     "New Orleans 1920 (Echoes)"
     ]
    }
   ]
@@ -1345,17 +1263,11 @@ export const GENERI = [
      "Corazzetta slacciabile"
     ],
     "fonti": [
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La svastica sulla luna",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · 1722",
-     "Echoes · New Orleans 1920",
-     "Manuale · Red Creek",
-     "Manuale · La tavola rotonda",
-     "Echoes · La prima fiaccola",
-     "Echoes · Kill'em all"
+     "Palentos: fiamme sul mare (Echoes)",
+     "La porta sull'infinito (Echoes)",
+     "Uragiri: il tradimento (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "1722 (Echoes)"
     ]
    },
    {
@@ -1389,10 +1301,9 @@ export const GENERI = [
      "Ammazzasette"
     ],
     "fonti": [
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · New Orleans 1920",
-     "Echoes · 1722",
-     "Manuale · Red Creek"
+     "Palentos: fiamme sul mare (Echoes)",
+     "1722 (Echoes)",
+     "New Orleans 1920 (Echoes)"
     ]
    },
    {
@@ -1430,9 +1341,8 @@ export const GENERI = [
      "Fiuto per il pericolo"
     ],
     "fonti": [
-     "Manuale · Red Creek",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La svastica sulla luna"
+     "Red Creek (manuale)",
+     "Palentos: fiamme sul mare (Echoes)"
     ]
    },
    {
@@ -1468,13 +1378,9 @@ export const GENERI = [
     ],
     "alt": [],
     "fonti": [
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · La porta sull'infinito",
-     "Echoes · New Orleans 1920",
-     "Echoes · La svastica sulla luna",
-     "Manuale · Red Creek",
-     "Echoes · Kill'em all",
-     "Manuale · Lothar, Lilian ed Etienne"
+     "La porta sull'infinito (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "New Orleans 1920 (Echoes)"
     ]
    },
    {
@@ -1503,13 +1409,10 @@ export const GENERI = [
     ],
     "alt": [],
     "fonti": [
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · La porta sull'infinito",
-     "Echoes · New Orleans 1920",
-     "Manuale · Red Creek",
-     "Manuale · Sinkapore",
-     "Echoes · La prima fiaccola",
-     "Echoes · 1722"
+     "New Orleans 1920 (Echoes)",
+     "Red Creek (manuale)",
+     "La porta sull'infinito (Echoes)",
+     "esempi del manuale"
     ]
    },
    {
@@ -1548,13 +1451,11 @@ export const GENERI = [
      "Il mio prezioso gris-gris"
     ],
     "fonti": [
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · Palentos: fiamme sul mare",
-     "Manuale · Red Creek",
-     "Echoes · New Orleans 1920",
-     "Echoes · La porta sull'infinito",
-     "Echoes · La svastica sulla luna",
-     "Echoes · 1722"
+     "New Orleans 1920 (Echoes)",
+     "Palentos: fiamme sul mare (Echoes)",
+     "1722 (Echoes)",
+     "Uragiri: il tradimento (Echoes)",
+     "La porta sull'infinito (Echoes)"
     ]
    },
    {
@@ -1589,14 +1490,11 @@ export const GENERI = [
      "Mai più schiavo"
     ],
     "fonti": [
-     "Manuale · Red Creek",
-     "Echoes · New Orleans 1920",
-     "Echoes · Uragiri: il tradimento",
-     "Echoes · Palentos: fiamme sul mare",
-     "Manuale · Knights of the Round",
-     "Manuale · La tavola rotonda",
-     "Echoes · 1722",
-     "Echoes · La porta sull'infinito"
+     "Red Creek (manuale)",
+     "Uragiri: il tradimento (Echoes)",
+     "Palentos: fiamme sul mare (Echoes)",
+     "New Orleans 1920 (Echoes)",
+     "1722 (Echoes)"
     ]
    },
    {
@@ -1626,14 +1524,10 @@ export const GENERI = [
      "Viva il IX reggimento cavalleria!"
     ],
     "fonti": [
-     "Manuale · Red Creek",
-     "Echoes · New Orleans 1920",
-     "Manuale · La tavola rotonda",
-     "Echoes · 1722",
-     "Echoes · La svastica sulla luna",
-     "Echoes · Uragiri: il tradimento",
-     "Manuale · Knights of the Round",
-     "Manuale · Lothar, Lilian ed Etienne"
+     "Red Creek (manuale)",
+     "1722 (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "New Orleans 1920 (Echoes)"
     ]
    }
   ]
@@ -1712,14 +1606,9 @@ export const GENERI = [
      "Tornato dagli inferi"
     ],
     "fonti": [
-     "Manuale · La tavola rotonda",
-     "Echoes · La svastica sulla luna",
-     "Echoes · Il sole nero",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Echoes · Palentos: fiamme sul mare",
-     "Echoes · La porta sull'infinito",
-     "Echoes · 1722",
-     "Manuale · Red Creek"
+     "Il sole nero (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "esempi del manuale"
     ]
    },
    {
@@ -1752,11 +1641,10 @@ export const GENERI = [
      "Lo spirito del mio antenato"
     ],
     "fonti": [
-     "Echoes · New Orleans 1920",
-     "Echoes · La svastica sulla luna",
-     "Echoes · 1722",
-     "Manuale · Die Koeniger Akademie",
-     "Echoes · Palentos: fiamme sul mare"
+     "New Orleans 1920 (Echoes)",
+     "Die Koeniger Akademie (manuale)",
+     "1722 (Echoes)",
+     "esempi del manuale"
     ]
    },
    {
@@ -1789,11 +1677,10 @@ export const GENERI = [
      "Le mie origini lontane"
     ],
     "fonti": [
-     "Echoes · New Orleans 1920",
-     "Echoes · La svastica sulla luna",
-     "Echoes · Il sole nero",
-     "Echoes · La porta sull'infinito",
-     "Manuale · Lothar, Lilian ed Etienne"
+     "New Orleans 1920 (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "esempi del manuale",
+     "La porta sull'infinito (Echoes)"
     ]
    },
    {
@@ -1833,13 +1720,10 @@ export const GENERI = [
      "Volto sfigurato"
     ],
     "fonti": [
-     "Echoes · Il sole nero",
-     "Echoes · La svastica sulla luna",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · Die Koeniger Akademie",
-     "Manuale · Knights of the Round",
-     "Echoes · Il branco assetato",
-     "Echoes · La porta sull'infinito"
+     "esempi del manuale",
+     "Il sole nero (Echoes)",
+     "La svastica sulla luna (Echoes)",
+     "Die Koeniger Akademie (manuale)"
     ]
    }
   ]
@@ -1902,9 +1786,8 @@ export const GENERI = [
      "Vista notturna"
     ],
     "fonti": [
-     "Echoes · Il branco assetato",
-     "Manuale · Lothar, Lilian ed Etienne",
-     "Manuale · Die Koeniger Akademie"
+     "Il branco assetato (Echoes)",
+     "esempi del manuale"
     ]
    },
    {
@@ -1943,13 +1826,10 @@ export const GENERI = [
      "Nel fumetto accade che..."
     ],
     "fonti": [
-     "Echoes · Nel paese dei Farlocchi",
-     "Manuale · Sinkapore",
-     "Echoes · Kill'em all",
-     "Echoes · New Orleans 1920",
-     "Manuale · Red Creek",
-     "Echoes · Il branco assetato",
-     "Manuale · Die Koeniger Akademie"
+     "Nel paese dei Farlocchi (Echoes)",
+     "Il branco assetato (Echoes)",
+     "New Orleans 1920 (Echoes)",
+     "Sinkapore (manuale)"
     ]
    }
   ]
