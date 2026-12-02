@@ -24,9 +24,12 @@
 
     <div class="nte-comandi">
       {{#if editable}}
-      <div class="nte-modi" role="group" aria-label="{{localize 'NTE.Modo.Gruppo'}}">
-        <button type="button" data-action="modo" data-modo="gioco" aria-pressed="{{gioco}}">{{localize "NTE.Modo.Gioco"}}</button>
-        <button type="button" data-action="modo" data-modo="modifica" aria-pressed="{{modifica}}">{{localize "NTE.Modo.Modifica"}}</button>
+      <div class="nte-modi-riga">
+        {{#if modifica}}<button type="button" class="nte-icona nte-ricomincia" data-action="ricomincia" aria-label="{{localize 'NTE.Reset.Titolo'}}" title="{{localize 'NTE.Reset.Titolo'}}"><i class="fa-solid fa-arrows-rotate" inert></i></button>{{/if}}
+        <div class="nte-modi" role="group" aria-label="{{localize 'NTE.Modo.Gruppo'}}">
+          <button type="button" data-action="modo" data-modo="gioco" aria-pressed="{{gioco}}">{{localize "NTE.Modo.Gioco"}}</button>
+          <button type="button" data-action="modo" data-modo="modifica" aria-pressed="{{modifica}}">{{localize "NTE.Modo.Modifica"}}</button>
+        </div>
       </div>
       <button type="button" class="nte-secondario nte-guida-riserva" data-action="guida" aria-pressed="{{guida}}" hidden><i class="fa-regular fa-compass" inert></i>{{localize "NTE.Guida.Bottone"}}</button>
       {{/if}}
@@ -49,6 +52,15 @@
     </div>
   </header>
 
+  {{#if annulla}}
+  <div class="nte-annulla" role="status">
+    <i class="fa-solid fa-circle-check" inert></i>
+    <span class="nte-annulla-testo">{{annulla}}</span>
+    <button type="button" class="nte-secondario" data-action="annullaCopia"><i class="fa-solid fa-rotate-left" inert></i>{{localize "NTE.Guida.Annulla"}}</button>
+    <button type="button" class="nte-icona" data-action="chiudiAnnulla" aria-label="{{localize 'NTE.Reset.Chiudi'}}" title="{{localize 'NTE.Reset.Chiudi'}}"><i class="fa-solid fa-xmark" inert></i></button>
+  </div>
+  {{/if}}
+
   <div class="nte-scheda-corpo">
     <div class="nte-alveare-box">
     <div class="nte-alveare" role="group" aria-label="{{localize 'NTE.Alveare'}}">
@@ -69,7 +81,7 @@
         </button>
         {{/if}}
         {{#if mostraRafforzo}}
-        <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}></button>
+        <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}><span class="nte-rafforzo-gettone" aria-hidden="true"></span><span aria-hidden="true">+1</span></button>
         {{/if}}
         {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}" aria-label="{{avviso}}">!</span>{{/if}}
       </div>

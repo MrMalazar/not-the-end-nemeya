@@ -1,0 +1,130 @@
+<div class="nte-libreria-corpo">
+  <aside class="nte-libreria-filtri" aria-label="{{localize 'NTE.Libreria.Filtri'}}">
+    <input type="search" data-cerca value="{{cerca}}" placeholder="{{localize 'NTE.Libreria.Cerca'}}" aria-label="{{localize 'NTE.Libreria.Cerca'}}">
+
+    <span class="nte-etichetta">{{localize "NTE.Libreria.Tipo"}}</span>
+    <div class="nte-libreria-tipi" role="group" aria-label="{{localize 'NTE.Libreria.Tipo'}}">
+      {{#each tipi}}
+      <button type="button" class="nte-libreria-tipo{{#if attivo}} attivo{{/if}}" data-action="tipo" data-tipo="{{valore}}" aria-pressed="{{attivo}}" {{#unless n}}disabled{{/unless}}>
+        <i class="{{icona}}" inert></i><span>{{etichetta}}</span><span class="nte-conta">{{n}}</span>
+      </button>
+      {{/each}}
+    </div>
+
+    <span class="nte-etichetta">{{localize "NTE.Libreria.Genere"}}</span>
+    <div class="nte-chips" role="group" aria-label="{{localize 'NTE.Libreria.Genere'}}">
+      {{#each generi}}<button type="button" class="nte-chip{{#if attivo}} attiva{{/if}}" data-action="genere" data-genere="{{id}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}
+    </div>
+
+    <button type="button" class="nte-secondario nte-largo" data-action="nuova"><i class="fa-solid fa-compass" inert></i>{{localize "NTE.Libreria.Nuova"}}</button>
+    <p class="nte-nota nte-libreria-fonte">{{localize "NTE.Libreria.Fonte" n=totale}}</p>
+  </aside>
+
+  <section class="nte-libreria-elenco" aria-label="{{localize 'NTE.Libreria.Elenco'}}">
+    {{#if destinazione}}
+    <div class="nte-libreria-destinazione" role="status">
+      <i class="fa-solid fa-file-import" inert></i>
+      <span>{{localize "NTE.Libreria.PerScheda" nome=destinazione}}</span>
+      <button type="button" class="nte-icona" data-action="lasciaDestinazione" aria-label="{{localize 'NTE.Libreria.Lascia'}}" title="{{localize 'NTE.Libreria.Lascia'}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    {{/if}}
+    <p class="nte-libreria-trovate">{{localize "NTE.Libreria.Trovate" n=trovate}}</p>
+    {{#each gruppi}}
+    <section class="nte-libreria-gruppo">
+      <h3><i class="{{icona}}" inert></i>{{titolo}}<span class="nte-conta">{{sfide.length}}</span></h3>
+      <div class="nte-libreria-carte">
+        {{#each sfide}}
+        <button type="button" class="nte-libreria-carta{{#if scelta}} scelta{{/if}}" data-action="scegli" data-id="{{id}}" aria-pressed="{{scelta}}">
+          <span class="nte-carta-nome">{{nome}}{{#if avanzata}} <i class="fa-solid fa-star nte-avanzata" title="{{localize 'NTE.Libreria.Avanzata'}}" aria-label="{{localize 'NTE.Libreria.Avanzata'}}"></i>{{/if}}</span>
+          <span class="nte-carta-ambiente">{{ambientazione}}</span>
+          <span class="nte-carta-valori">
+            {{#if impossibile}}<span class="nte-impossibile">{{breveDifficolta}}</span>{{else}}<span class="nte-gettoni-difficolta" aria-label="{{breveDifficolta}}">{{#each gettoni}}<span class="g{{#if pieno}} pieno{{/if}}"></span>{{/each}}</span>
+            <span class="nte-bollino-pericolo {{classePericolo}}">{{brevePericolo}}</span>{{/if}}
+          </span>
+        </button>
+        {{/each}}
+      </div>
+    </section>
+    {{else}}
+    <p class="nte-vuoto">{{localize "NTE.Libreria.Nessuna"}}</p>
+    {{/each}}
+  </section>
+
+  <article class="nte-libreria-dettaglio" aria-live="polite">
+    {{#if d}}
+    <header class="nte-dettaglio-testa">
+      <span class="nte-tipo-chip"><i class="{{d.icona}}" inert></i>{{d.etichettaTipo}}</span>
+      <h2>{{d.nome}}</h2>
+      <p class="nte-nota">{{d.fonte}}</p>
+    </header>
+    <p class="nte-dettaglio-descrizione">{{d.descrizione}}</p>
+
+    <section class="nte-dettaglio-blocco">
+      <h3>{{localize "NTE.Sfida.Prove"}}</h3>
+      <ul class="nte-prove">
+        {{#each d.prove}}
+        <li class="{{#if @first}}generale{{/if}}{{#if impossibile}} impossibile{{/if}}">
+          <span class="nte-prova-nome">{{prova}}</span>
+          <span class="nte-prova-valori">
+            {{#if impossibile}}<span class="nte-impossibile">{{breveDifficolta}}</span>{{else}}<span class="nte-gettoni-difficolta" title="{{etichettaDifficolta}}" aria-label="{{etichettaDifficolta}}">{{#each gettoni}}<span class="g{{#if pieno}} pieno{{/if}}"></span>{{/each}}</span>
+            <span class="nte-bollino-pericolo {{classePericolo}}" title="{{etichettaPericolo}}">{{brevePericolo}}</span>{{/if}}
+          </span>
+          {{#if puoUsare}}<button type="button" class="nte-secondario nte-usa" data-action="usa" data-k="{{k}}" title="{{localize 'NTE.Sfida.UsaTitolo'}}"><i class="fa-solid fa-paper-plane" inert></i>{{localize "NTE.Sfida.Usa"}}</button>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+
+    <div class="nte-dettaglio-due">
+      <section class="nte-dettaglio-blocco nte-sventure-blocco">
+        <h3><i class="fa-solid fa-heart-crack" inert></i>{{localize "NTE.Sfida.Sventure"}}</h3>
+        <ul class="nte-elenco">{{#each d.sventure}}<li>{{this}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</li>{{/each}}</ul>
+      </section>
+      <section class="nte-dettaglio-blocco nte-complicazioni-blocco">
+        <h3><i class="fa-solid fa-burst" inert></i>{{localize "NTE.Sfida.Complicazioni"}}</h3>
+        <ul class="nte-elenco">{{#each d.complicazioni}}<li>{{this}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</li>{{/each}}</ul>
+      </section>
+    </div>
+
+    {{#if d.regole}}
+    <section class="nte-dettaglio-blocco nte-regole-blocco">
+      <h3><i class="fa-solid fa-star" inert></i>{{localize "NTE.Sfida.Regole"}}</h3>
+      <p>{{d.regole}}</p>
+    </section>
+    {{/if}}
+
+    {{#if d.approfondimenti}}
+    <details class="nte-dettaglio-apri">
+      <summary>{{localize "NTE.Sfida.Approfondimenti"}}</summary>
+      <p>{{d.approfondimenti}}</p>
+    </details>
+    {{/if}}
+
+    {{#if d.testo.length}}
+    <details class="nte-dettaglio-apri">
+      <summary>{{localize "NTE.Libreria.TestoLibro"}}</summary>
+      <ul class="nte-testo-libro">{{#each d.testo}}<li>{{this}}</li>{{/each}}</ul>
+    </details>
+    {{/if}}
+
+    <footer class="nte-dettaglio-comandi">
+      {{#if destinazione}}
+      <button type="button" class="nte-primario" data-action="copia"><i class="fa-solid fa-file-import" inert></i>{{localize "NTE.Libreria.Copia" nome=destinazione}}</button>
+      <button type="button" class="nte-secondario" data-action="crea"><i class="fa-solid fa-plus" inert></i>{{localize "NTE.Libreria.CreaNuova"}}</button>
+      {{else}}
+      <button type="button" class="nte-primario" data-action="crea"><i class="fa-solid fa-plus" inert></i>{{localize "NTE.Libreria.Crea"}}</button>
+      {{/if}}
+    </footer>
+    {{else}}
+    <div class="nte-dettaglio-vuoto">
+      <i class="fa-solid fa-chess-knight" inert></i>
+      <p>{{localize "NTE.Libreria.Scegli"}}</p>
+      <ul class="nte-legenda">
+        <li><span class="nte-gettoni-difficolta"><span class="g pieno"></span><span class="g pieno"></span><span class="g pieno"></span><span class="g"></span><span class="g"></span><span class="g"></span></span>{{localize "NTE.Libreria.LegendaDifficolta"}}</li>
+        <li><span class="nte-bollino-pericolo abbastanza">{{localize "NTE.Sfida.EsciBreve" n=3}}</span>{{localize "NTE.Libreria.LegendaPericolo"}}</li>
+        <li><i class="fa-solid fa-star nte-avanzata" inert></i>{{localize "NTE.Libreria.LegendaAvanzata"}}</li>
+      </ul>
+    </div>
+    {{/if}}
+  </article>
+</div>

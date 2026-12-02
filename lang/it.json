@@ -309,7 +309,9 @@
       "RischioBloccato": "Nel sacchetto non restano abbastanza gettoni",
       "Chiudi": "Chiudi la prova",
       "Chiusa": "Prova chiusa",
-      "InChat": "Il riepilogo è in chat, gli effetti sono sulla scheda."
+      "InChat": "Il riepilogo è in chat, gli effetti sono sulla scheda.",
+      "ScegliN": "Scegli {n} gettoni",
+      "EstraiScegli": "Scegli quanti gettoni estrarre"
     },
     "Difficolta": {
       "1": "1 · Facilissima",
@@ -356,7 +358,8 @@
     },
     "Nemeya": {
       "Titolo": "Nemeya",
-      "Prova": "Prova del mio eroe"
+      "Prova": "Prova del mio eroe",
+      "Sfide": "Libreria delle sfide"
     },
     "Gettoni": {
       "Titolo": "Gettoni del narratore",
@@ -381,6 +384,10 @@
         "Nome": "Mostra le probabilità",
         "Suggerimento": "Nella finestra della prova mostra la probabilità di estrarre almeno un ○ e di uscire di scena. Opzione personale di ogni giocatore."
       },
+      "Conferma": {
+        "Nome": "Conferma prima di estrarre",
+        "Suggerimento": "Nella finestra della prova un clic sul numero lo sceglie, poi si estrae con il bottone sotto. Di serie un clic sul numero estrae subito. Vale solo per te."
+      },
       "Dimensione": {
         "Nome": "Dimensione delle finestre",
         "Suggerimento": "Ingrandisce testo e spazi delle schede e delle finestre del sistema. Vale solo per te. Si cambia anche dalle tre A nell'intestazione di ogni finestra."
@@ -397,15 +404,11 @@
         "situazione": "Situazione",
         "fazione": "Fazione"
       },
-      "Esempi": "Esempi del manuale",
-      "EsempiNota": "Riempie la scheda con una delle sfide d'esempio del manuale.",
       "Descrizione": "Chi o cosa è",
       "DescrizionePlaceholder": "Che cosa è, che aspetto ha, le sue caratteristiche salienti",
       "Prove": "Difficoltà e pericolo delle prove",
       "Affrontare": "Affrontare questa sfida",
-      "AffrontareE": "Affrontare questa sfida è",
       "Eccezioni": "Eccezioni",
-      "EccezioniNota": "Le prove che fanno eccezione: punti di forza e di debolezza della sfida.",
       "Eccezione": "Prova",
       "AggiungiEccezione": "Aggiungi un'eccezione",
       "Usa": "Usa",
@@ -437,9 +440,70 @@
         "beneRovina": "Chi farebbe di tutto per il suo bene o per la sua rovina?"
       },
       "Regole": "Regole speciali",
-      "RegoleNota": "Per le sfide avanzate: uno o due modi particolari in cui i giocatori potranno o dovranno spendere ●.",
       "Togli": "Rimuovi",
-      "NessunaVoce": "Niente da segnare"
+      "NessunaVoce": "Niente da segnare",
+      "TipoPlurale": {
+        "persona": "Persone",
+        "gruppo": "Gruppi",
+        "luogo": "Luoghi",
+        "oggetto": "Oggetti",
+        "situazione": "Situazioni",
+        "fazione": "Fazioni"
+      },
+      "DifficoltaCome": "Come la sfida",
+      "EsciBreve": "esci con {n} ●",
+      "Sicura": "senza pericolo",
+      "Passi": "Passi della creazione",
+      "PassoDi": "Passo {n} di {tot}",
+      "Facoltativo": "facoltativo",
+      "Passo": {
+        "chi": {
+          "Breve": "Chi è",
+          "Titolo": "Qual è il suo nome? Chi o cosa è? Che aspetto ha?",
+          "Aiuto": "Bastano poche righe: servono a te per improvvisare. Una sfida può essere una persona, un gruppo, un luogo, un oggetto, una situazione o una fazione."
+        },
+        "difficolta": {
+          "Breve": "Difficoltà",
+          "Titolo": "In generale, quanto è difficile e pericolosa da affrontare?",
+          "Aiuto": "Vale per la maggior parte delle prove contro questa sfida. La difficoltà è il numero di ● che metti nel sacchetto; il pericolo dice con quanti ● estratti l'eroe esce di scena."
+        },
+        "eccezioni": {
+          "Breve": "Eccezioni",
+          "Titolo": "Quali sono le eccezioni principali?",
+          "Aiuto": "Le prove che mostrano i punti di forza e di debolezza della sfida: ognuna può cambiare la difficoltà, il pericolo o tutti e due. Ne bastano due o tre."
+        },
+        "sventure": {
+          "Breve": "Sventure",
+          "Titolo": "Quali sventure è più probabile che causi?",
+          "Aiuto": "Le sventure restano addosso all'eroe: ferite, paure, guai. Tienine due o tre pronte per quando un giocatore sceglie una sventura al posto di un ●."
+        },
+        "complicazioni": {
+          "Breve": "Complicazioni",
+          "Titolo": "Quali complicazioni è più probabile che causi?",
+          "Aiuto": "Le complicazioni cambiano la scena: arrivano rinforzi, si perde una pista, qualcuno finisce nei guai. Sono le idee da usare quando ricevi i ●."
+        },
+        "approfondimenti": {
+          "Breve": "Approfondimenti",
+          "Titolo": "Cosa c'è da sapere in più?",
+          "Aiuto": "Rispondi solo alle domande che ti servono: le prime contano di più. Sono spunti, non obblighi."
+        },
+        "regole": {
+          "Breve": "Regole",
+          "Titolo": "Serve una regola speciale?",
+          "Aiuto": "Solo per le sfide avanzate, come un avversario che torna o un luogo leggendario: una o due regole su come i giocatori potranno o dovranno spendere i ●. Se non serve, lascia vuoto e premi Fine."
+        }
+      },
+      "Formula": "Affrontare questa sfida è {d} ({n} ●), esci di scena se estrai {p} ●.",
+      "FormulaSicura": "Affrontare questa sfida è {d} ({n} ●) e per niente pericoloso.",
+      "FormulaImpossibile": "Affrontare questa sfida è impossibile.",
+      "EccezionePlaceholder": "Per esempio: Affrontarlo in duello",
+      "ScegliDomanda": "Aggiungi una domanda",
+      "RegolePlaceholder": "Per esempio: quando il narratore riceve un ●, può…",
+      "EsempiMetti": "Dalle sfide raccolte: un clic la aggiunge",
+      "EsempiLeggi": "Dalle sfide raccolte, per farti un'idea",
+      "Indietro": "Indietro",
+      "Avanti": "Avanti",
+      "Fine": "Fine"
     },
     "Richiesta": {
       "Titolo": "Richiesta di prova",
@@ -454,6 +518,87 @@
       "piccola": "Piccola",
       "media": "Media",
       "grande": "Grande"
+    },
+    "Reset": {
+      "Bottone": "Ricomincia",
+      "Titolo": "Ricomincia la scheda",
+      "Spiega": "Scegli cosa svuotare per rifare la scheda. Il nome resta. Subito dopo puoi annullare.",
+      "Parte": {
+        "alveare": "Alveare: archetipo, qualità, abilità e rafforzamenti",
+        "testi": "Frase e «per cosa rischia»",
+        "risorse": "Risorse",
+        "segni": "Sventure, cicatrici, adrenalina e confusione",
+        "segniGiocatore": "Cicatrici, adrenalina e confusione",
+        "aspetto": "Colore e ritratto"
+      },
+      "Breve": {
+        "alveare": "alveare",
+        "testi": "frase e rischio",
+        "risorse": "risorse",
+        "segni": "sventure, cicatrici e stati",
+        "segniGiocatore": "cicatrici e stati",
+        "aspetto": "colore e ritratto"
+      },
+      "Conferma": "Svuota",
+      "Annulla": "Lascia com'è",
+      "Fatto": "Svuotati: {parti}.",
+      "Nessuna": "Non hai scelto niente da svuotare.",
+      "Chiudi": "Chiudi l'avviso"
+    },
+    "DifficoltaBreve": {
+      "1": "Facilissima",
+      "2": "Facile",
+      "3": "Normale",
+      "4": "Difficile",
+      "5": "Difficilissima",
+      "6": "Quasi impossibile"
+    },
+    "DifficoltaParola": {
+      "1": "facilissimo",
+      "2": "facile",
+      "3": "normale",
+      "4": "difficile",
+      "5": "difficilissimo",
+      "6": "quasi impossibile"
+    },
+    "PericoloBreve": {
+      "0": "Per niente",
+      "4": "Poco",
+      "3": "Abbastanza",
+      "2": "Molto",
+      "1": "Estremamente"
+    },
+    "Libreria": {
+      "Titolo": "Libreria delle sfide",
+      "Apri": "Libreria",
+      "Scegliine": "Scegli dalla libreria",
+      "Filtri": "Filtri",
+      "Cerca": "Cerca una sfida, una prova o una sventura",
+      "Tipo": "Tipo",
+      "Genere": "Genere",
+      "Tutti": "Tutti",
+      "Nuova": "Nuova sfida guidata",
+      "NuovaNome": "Nuova sfida",
+      "Fonte": "{n} sfide dal manuale di Not the End e da Echoes, ognuna con la sua pagina. Licenza CC BY-NC-SA 3.0 IT.",
+      "Elenco": "Sfide",
+      "PerScheda": "Scegli una sfida da copiare in «{nome}»",
+      "Lascia": "Non copiare in quella scheda",
+      "Trovate": "{n} sfide",
+      "Avanzata": "Sfida avanzata, con regole speciali",
+      "Nessuna": "Nessuna sfida con questi filtri.",
+      "TestoLibro": "Testo del libro",
+      "Copia": "Copia in «{nome}»",
+      "CreaNuova": "Crea come sfida nuova",
+      "Crea": "Crea la sfida",
+      "Cartella": "Sfide della libreria",
+      "Scegli": "Scegli una sfida per vederla qui: prove, sventure, complicazioni e regole. Da qui mandi una prova in chat o crei la sfida.",
+      "LegendaDifficolta": "difficoltà: i ● nel sacchetto",
+      "LegendaPericolo": "pericolo: con quanti ● si esce di scena",
+      "LegendaAvanzata": "sfida avanzata, con regole speciali",
+      "Sostituisci": {
+        "Titolo": "Sostituire la sfida?",
+        "Testo": "«{nome}» ha già dei contenuti: la copia li sostituisce."
+      }
     }
   }
 }

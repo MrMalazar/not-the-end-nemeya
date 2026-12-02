@@ -1,4 +1,4 @@
-import { NTE, percorso, t } from "../config.mjs";
+import { NTE, percorso, t, escapeHtml } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as V from "../logic/scheda.mjs";
 import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
@@ -37,8 +37,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _cerca = "";
   _confronto = [];
   _precedente = null;
-  _copiata = "";
-  _copiataRuolo = false;
+  _annulla = "";
   _varianti = { conta: "otto", lezione: false, cicatrice: false };
   _timer = null;
   _bottoneGuida = null;
@@ -73,6 +72,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       usaScheda: EroeSheet.#onUsaScheda,
       confronta: EroeSheet.#onConfronta,
       annullaCopia: EroeSheet.#onAnnullaCopia,
+      chiudiAnnulla: EroeSheet.#onChiudiAnnulla,
+      ricomincia: EroeSheet.#onRicomincia,
       concludi: EroeSheet.#onConcludi
     }
   };
@@ -100,6 +101,13 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       this._bottoneGuida = b;
     }
     return frame;
+  }
+
+  /** «Ricomincia la scheda» anche nel menu dell'intestazione, per chi non apre la creazione guidata. */
+  _getHeaderControls() {
+    const controls = super._getHeaderControls();
+    if (this.isEditable) controls.unshift({ icon: "fa-solid fa-arrows-rotate", label: "NTE.Reset.Titolo", action: "ricomincia" });
+    return controls;
   }
 
   async _prepareContext(options) {
@@ -150,7 +158,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       puoScrivereSventure: isGM,
       cicatrici: modifica ? cicatrici : cicatrici.filter(c => String(c.nome).trim()),
       stati: STATI.map(k => ({ chiave: k, etichetta: t(`NTE.Stato.${k}`), attivo: !!sys[k], spiegazione: t(`NTE.Stato.${k}Spiegazione`) })),
-      puoProvare: actor.isOwner
+      puoProvare: actor.isOwner,
+      annulla: this.isEditable ? this._annulla : ""
     });
     if (guida) Object.assign(ctx, this.#contestoGuida(actor, sys, alv));
     return ctx;
@@ -187,7 +196,6 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       eroiAperti: this._eroiAperti,
       ambAperte: this._ambAperte,
       confronto: V.colonneConfronto(SCHEDE, this._confronto, t),
-      copiata: this._copiata ? t(this._copiataRuolo ? "NTE.Guida.CopiataRuolo" : "NTE.Guida.Copiata", { nome: this._copiata }) : "",
       puntiMiniatura: A.PUNTI_ESTERNI
     };
   }
@@ -568,8 +576,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const { r } = V.scegliRuolo(GENERI, this._genere, this._famiglia, target.dataset.ruolo);
     if (!r) return;
     this._precedente = { "system.alveare": foundry.utils.deepClone(this.actor.system.alveare) };
-    this._copiata = r.nome;
-    this._copiataRuolo = true;
+    this._annulla = t("NTE.Guida.CopiataRuolo", { nome: r.nome });
     this._aperto = null;
     this._campo = null;
     await this.actor.update({ "system.alveare": A.daTratti(V.trattiRuolo(r)) });
@@ -627,8 +634,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       "system.alveare": foundry.utils.deepClone(sys.alveare),
       "system.risorse": foundry.utils.deepClone(sys.risorse)
     };
-    this._copiata = s.nome;
-    this._copiataRuolo = false;
+    this._annulla = t("NTE.Guida.Copiata", { nome: s.nome });
     const risorse = (s.risorse || []).slice(0, 5).map(nome => ({ nome, rara: false }));
     while (risorse.length < 5) risorse.push({ nome: "", rara: false });
     this._aperto = null;
@@ -649,9 +655,72 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   static async #onAnnullaCopia() {
     const p = this._precedente;
     this._precedente = null;
-    this._copiata = "";
+    this._annulla = "";
     if (p) await this.actor.update(p);
-    else this.render({ parts: ["guida"] });
+    else this.render();
+  }
+
+  static #onChiudiAnnulla() {
+    this._precedente = null;
+    this._annulla = "";
+    this.render();
+  }
+
+  /**
+   * Ricomincia: una finestra chiede cosa svuotare (di serie alveare, frase e rischio, risorse).
+   * Dopo si può annullare dall'avviso; se si svuota l'alveare si apre la creazione guidata per rifarlo.
+   */
+  static async #onRicomincia() {
+    if (!this.isEditable) return;
+    const narratore = !!game.user.isGM;
+    const scelte = await this.#chiediReset(narratore);
+    if (!scelte || typeof scelte !== "object") return;
+    const ritratto = this.actor.constructor?.DEFAULT_ICON ?? globalThis.CONST?.DEFAULT_TOKEN ?? "icons/svg/mystery-man.svg";
+    const { dati, prima } = V.reset(this.actor, scelte, { narratore, ritratto });
+    if (!Object.keys(dati).length) {
+      ui.notifications.info(t("NTE.Reset.Nessuna"));
+      return;
+    }
+    this._precedente = prima;
+    this._annulla = t("NTE.Reset.Fatto", { parti: V.nomiReset(scelte, t, narratore).join(", ") });
+    this._aperto = null;
+    this._campo = null;
+    if (scelte.alveare) {
+      this._modo = "modifica";
+      if (!this._guida) {
+        this._guida = true;
+        this.#allarga(true);
+      }
+    }
+    await this.actor.update(dati);
+  }
+
+  async #chiediReset(narratore) {
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    if (!DialogV2) return null;
+    const voce = k => {
+      const chiave = `NTE.Reset.Parte.${k}${k === "segni" && !narratore ? "Giocatore" : ""}`;
+      return `<label class="nte-spunta"><input type="checkbox" name="${k}"${V.RESET_DI_SERIE[k] ? " checked" : ""}><span>${escapeHtml(t(chiave))}</span></label>`;
+    };
+    const content = `<div class="nte-reset"><p class="nte-nota">${escapeHtml(t("NTE.Reset.Spiega"))}</p>`
+      + `<div class="nte-reset-parti">${V.PARTI_RESET.map(voce).join("")}</div></div>`;
+    return DialogV2.wait({
+      window: { title: t("NTE.Reset.Titolo"), icon: "fa-solid fa-arrows-rotate" },
+      classes: ["nte", "nte-finestra-reset"],
+      position: { width: 420 },
+      content,
+      rejectClose: false,
+      buttons: [
+        {
+          action: "svuota",
+          label: t("NTE.Reset.Conferma"),
+          icon: "fa-solid fa-arrows-rotate",
+          default: true,
+          callback: (event, button) => Object.fromEntries(V.PARTI_RESET.map(k => [k, !!button.form?.elements?.[k]?.checked]))
+        },
+        { action: "annulla", label: t("NTE.Reset.Annulla"), icon: "fa-solid fa-xmark" }
+      ]
+    });
   }
 
   static #onConcludi() {
@@ -659,7 +728,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this._modo = "gioco";
     this._campo = null;
     this._aperto = null;
-    this._copiata = "";
+    this._annulla = "";
     this._precedente = null;
     this.#allarga(false);
     this.render();

@@ -502,7 +502,7 @@ export const GENERI = [
     {"id": "scudiero", "nome": "Scudiero", "qualita": ["Volenteroso", "Umile", "Ingenuo"], "abilita": ["Curare i cavalli", "Riparare armature", "Seguire ordini", "Correre veloce"]},
     {"id": "lanciere", "nome": "Lanciere", "qualita": ["Ordinato", "Saldo", "Compatto"], "abilita": ["Lancia lunga", "Formazione a falange", "Fermare una carica", "Marciare a lungo"]}
   ]},
-  {"id": "strade", "nome": "Strade e boschi", "raccoglitori": ["ranger"], "ruoli": [
+  {"id": "natura", "nome": "Natura", "raccoglitori": ["ranger"], "ruoli": [
     {"id": "ranger", "nome": "Ranger", "qualita": ["Solitario", "Attento", "Resistente"], "abilita": ["Seguire tracce", "Arco lungo", "Muoversi nei boschi", "Accamparsi"]},
     {"id": "cacciatore", "nome": "Cacciatore", "qualita": ["Paziente", "Silenzioso", "Spietato"], "abilita": ["Trappole", "Leggere le impronte", "Scuoiare", "Lancia da caccia"]},
     {"id": "esploratore", "nome": "Esploratore", "qualita": ["Curioso", "Intrepido", "Ottimista"], "abilita": ["Orientarsi", "Arrampicarsi", "Cartografia", "Lingue straniere"]},
@@ -550,7 +550,7 @@ export const GENERI = [
     {"id": "dama-di-compagnia", "nome": "Dama di compagnia", "qualita": ["Discreta", "Sveglia", "Fedele"], "abilita": ["Ascoltare", "Ricamo", "Custodire segreti", "Leggere gli sguardi"]},
     {"id": "cortigiano", "nome": "Cortigiano", "qualita": ["Adulatore", "Opportunista", "Elegante"], "abilita": ["Lusingare", "Tessere alleanze", "Ballare", "Sapere chi conta"]}
   ]},
-  {"id": "arti", "nome": "Arti e storie", "raccoglitori": ["bardo"], "ruoli": [
+  {"id": "arti", "nome": "Arti", "raccoglitori": ["bardo"], "ruoli": [
     {"id": "bardo", "nome": "Bardo", "qualita": ["Estroverso", "Sognatore", "Lingua sciolta"], "abilita": ["Suonare il liuto", "Cantare", "Leggende e ballate", "Rallegrare la taverna"]},
     {"id": "menestrello", "nome": "Menestrello", "qualita": ["Allegro", "Errante", "Romantico"], "abilita": ["Canzoni d'amore", "Flauto", "Esibirsi per strada", "Imitare voci"]},
     {"id": "cantastorie", "nome": "Cantastorie", "qualita": ["Memorioso", "Coinvolgente", "Pittoresco"], "abilita": ["Raccontare leggende", "Tenere il pubblico", "Storia locale", "Inventare finali"]},
@@ -902,7 +902,7 @@ export const GENERI = [
     {"id": "streamer", "nome": "Streamer", "qualita": ["Esuberante", "Instancabile", "Ironico"], "abilita": ["Intrattenere", "Giocare in diretta", "Raccogliere fondi", "Riflessi pronti"]},
     {"id": "programmatore", "nome": "Programmatore", "qualita": ["Concentrato", "Introverso", "Testardo"], "abilita": ["Programmare", "Trovare bug", "Automatizzare", "Notti in bianco"]}
   ]},
-  {"id": "piloti", "nome": "Piloti e viaggi", "raccoglitori": ["pilota"], "ruoli": [
+  {"id": "spazio", "nome": "Spazio", "raccoglitori": ["pilota"], "ruoli": [
     {"id": "pilota", "nome": "Pilota", "qualita": ["Audace", "Riflessi pronti", "Sicuro di sé"], "abilita": ["Pilotare", "Manovre evasive", "Combattimento aereo", "Riparazioni d'emergenza"]},
     {"id": "navigatore-stellare", "nome": "Navigatore stellare", "qualita": ["Calmo", "Preciso", "Sognatore"], "abilita": ["Calcolare rotte", "Leggere le stelle", "Salti nello spazio", "Mappe stellari"]},
     {"id": "pilota-di-mech", "nome": "Pilota di mech", "qualita": ["Coraggioso", "Testardo", "Sincronizzato"], "abilita": ["Guidare mech", "Armi pesanti", "Combattimento corazzato", "Tattica di squadra"]},
@@ -914,7 +914,7 @@ export const GENERI = [
     {"id": "collaudatore", "nome": "Collaudatore", "qualita": ["Temerario", "Ironico", "Indistruttibile"], "abilita": ["Spingersi oltre i limiti", "Eiettarsi", "Sopportare le g", "Capire i guasti"]},
     {"id": "tassista-volante", "nome": "Tassista volante", "qualita": ["Chiacchierone", "Sveglio", "Imprudente"], "abilita": ["Guidare nel traffico", "Conoscere la città", "Ascoltare i clienti", "Seminare la polizia"]}
   ]},
-  {"id": "armi", "nome": "Armi e ordine", "raccoglitori": ["soldato"], "ruoli": [
+  {"id": "armi", "nome": "Armi", "raccoglitori": ["soldato"], "ruoli": [
     {"id": "soldato", "nome": "Soldato", "qualita": ["Disciplinato", "Leale", "Veterano"], "abilita": ["Armi da fuoco", "Tattica", "Primo soccorso", "Resistere"]},
     {"id": "marine-spaziale", "nome": "Marine spaziale", "qualita": ["Corazzato", "Inarrestabile", "Fiero"], "abilita": ["Lotta a gravità zero", "Armi pesanti", "Abbordaggio", "Tute da combattimento"]},
     {"id": "mercenario", "nome": "Mercenario", "qualita": ["Cinico", "Pragmatico", "Costoso"], "abilita": ["Armi d'ogni tipo", "Trattare l'ingaggio", "Sopravvivere", "Esplosivi"]},
@@ -950,7 +950,7 @@ export const GENERI = [
     {"id": "scassinatore", "nome": "Scassinatore", "qualita": ["Silenzioso", "Agile", "Meticoloso"], "abilita": ["Serrature elettroniche", "Arrampicarsi", "Sistemi d'allarme", "Fuggire"]},
     {"id": "baro", "nome": "Baro", "qualita": ["Impassibile", "Fortunato", "Elegante"], "abilita": ["Giocare d'azzardo", "Barare", "Leggere le facce", "Fuggire dal casinò"]}
   ]},
-  {"id": "corpi", "nome": "Corpi nuovi", "raccoglitori": ["androide"], "ruoli": [
+  {"id": "postumani", "nome": "Postumani", "raccoglitori": ["androide"], "ruoli": [
     {"id": "androide", "nome": "Androide", "qualita": ["Logico", "Leale", "Imperturbabile"], "abilita": ["Calcoli", "Memoria perfetta", "Forza artificiale", "Imitare gli umani"]},
     {"id": "cyborg", "nome": "Cyborg", "qualita": ["Resistente", "Tormentato", "Potenziato"], "abilita": ["Braccio meccanico", "Sensori", "Ignorare il dolore", "Interfacciarsi"]},
     {"id": "clone", "nome": "Clone", "qualita": ["Insicuro", "Determinato", "Identico all'originale"], "abilita": ["Imitare l'originale", "Addestramento militare", "Ricordi non suoi", "Sopravvivere"]},
@@ -974,7 +974,7 @@ export const GENERI = [
     {"id": "portavoce", "nome": "Portavoce", "qualita": ["Sorridente", "Freddo", "Convincente"], "abilita": ["Dichiarazioni", "Girare le notizie", "Coprire scandali", "Telecamere"]},
     {"id": "consigliere-ombra", "nome": "Consigliere ombra", "qualita": ["Discreto", "Machiavellico", "Insonne"], "abilita": ["Manovrare", "Ricatti", "Sondaggi", "Leggere le persone"]}
   ]},
-  {"id": "frontiera", "nome": "Frontiera e colonie", "raccoglitori": [], "ruoli": [
+  {"id": "frontiera", "nome": "Frontiera", "raccoglitori": [], "ruoli": [
     {"id": "colono", "nome": "Colono", "qualita": ["Tenace", "Speranzoso", "Pratico"], "abilita": ["Coltivare in serra", "Costruire", "Razionare", "Difendere la colonia"]},
     {"id": "minatore-di-asteroidi", "nome": "Minatore di asteroidi", "qualita": ["Rude", "Coraggioso", "Indebitato"], "abilita": ["Trivellare", "Tute spaziali", "Esplosivi minerari", "Sopportare la fatica"]},
     {"id": "sceriffo-di-colonia", "nome": "Sceriffo di colonia", "qualita": ["Giusto", "Solo", "Testardo"], "abilita": ["Fare rispettare la legge", "Pistola laser", "Conoscere tutti", "Mediare"]},
@@ -986,7 +986,7 @@ export const GENERI = [
     {"id": "nomade-del-deserto", "nome": "Nomade del deserto", "qualita": ["Fiero", "Resistente", "Silenzioso"], "abilita": ["Trovare acqua", "Orientarsi", "Cavalcare bestie aliene", "Tempeste di sabbia"]},
     {"id": "agricoltore-idroponico", "nome": "Agricoltore idroponico", "qualita": ["Paziente", "Metodico", "Pacifico"], "abilita": ["Coltivare", "Riciclare acqua", "Chimica dei nutrienti", "Riparare pompe"]}
   ]},
-  {"id": "citta", "nome": "Vita in città", "raccoglitori": [], "ruoli": [
+  {"id": "citta", "nome": "Città", "raccoglitori": [], "ruoli": [
     {"id": "cuoco-di-strada", "nome": "Cuoco di strada", "qualita": ["Rumoroso", "Generoso", "Furbo"], "abilita": ["Cucinare in fretta", "Sapori sintetici", "Conoscere il quartiere", "Riconoscere i guai"]},
     {"id": "barista", "nome": "Barista", "qualita": ["Ascoltatore", "Discreto", "Sveglio"], "abilita": ["Cocktail", "Sedare risse", "Raccogliere voci", "Leggere le persone"]},
     {"id": "body-artist", "nome": "Body artist", "qualita": ["Creativo", "Tranquillo", "Ribelle"], "abilita": ["Tatuaggi luminosi", "Disegnare", "Impianti estetici", "Conoscere le bande"]},
@@ -998,7 +998,7 @@ export const GENERI = [
     {"id": "spazzino-dei-livelli-bassi", "nome": "Spazzino dei livelli bassi", "qualita": ["Invisibile", "Osservatore", "Umile"], "abilita": ["Muoversi nei sotterranei", "Trovare oggetti", "Conoscere ogni vicolo", "Sopportare la puzza"]},
     {"id": "gestore-di-locale", "nome": "Gestore di locale", "qualita": ["Affabile", "Duro", "Previdente"], "abilita": ["Gestire il personale", "Fare favori", "Buttare fuori", "Conti in nero"]}
   ]},
-  {"id": "misteri", "nome": "Misteri e poteri", "raccoglitori": [], "ruoli": [
+  {"id": "misteri", "nome": "Misteri", "raccoglitori": [], "ruoli": [
     {"id": "telepate", "nome": "Telepate", "qualita": ["Empatico", "Fragile", "Inquietante"], "abilita": ["Leggere i pensieri", "Proiettare voci", "Percepire emozioni", "Schermare la mente"]},
     {"id": "psionico", "nome": "Psionico", "qualita": ["Potente", "Instabile", "Tormentato"], "abilita": ["Telecinesi", "Onde mentali", "Barriere psichiche", "Concentrazione"]},
     {"id": "mistico-della-rete", "nome": "Mistico della rete", "qualita": ["Enigmatico", "Sereno", "Visionario"], "abilita": ["Profezie digitali", "Meditazione profonda", "Parlare con le IA", "Vedere schemi nascosti"]},
@@ -1320,7 +1320,7 @@ export const GENERI = [
  "ambientazioni": [],
  "schede": [],
  "famiglie": [
-  {"id": "cucina", "nome": "Cucina e locali", "raccoglitori": [], "ruoli": [
+  {"id": "cucina", "nome": "Cucina", "raccoglitori": [], "ruoli": [
     {"id": "cuoco", "nome": "Cuoco", "qualita": ["Generoso", "Irascibile", "Palato fine"], "abilita": ["Cucinare", "Gestire la brigata", "Coltelli da cucina", "Fare la spesa al mercato"]},
     {"id": "pasticcere", "nome": "Pasticcere", "qualita": ["Delicato", "Preciso", "Goloso"], "abilita": ["Dolci", "Decorare", "Lievitazioni", "Consolare con lo zucchero"]},
     {"id": "barista", "nome": "Barista", "qualita": ["Sveglio", "Simpatico", "Ascoltatore"], "abilita": ["Caffè e cocktail", "Ascoltare i clienti", "Ricordare i volti", "Sedare liti"]},
@@ -1332,7 +1332,7 @@ export const GENERI = [
     {"id": "albergatore", "nome": "Albergatore", "qualita": ["Accogliente", "Discreto", "Organizzato"], "abilita": ["Gestire ospiti", "Conoscere segreti", "Risolvere imprevisti", "Lingue straniere"]},
     {"id": "buttafuori", "nome": "Buttafuori", "qualita": ["Imponente", "Calmo", "Fisionomista"], "abilita": ["Fermare risse", "Riconoscere i guai", "Intimidire", "Linguaggio del corpo"]}
   ]},
-  {"id": "uffici", "nome": "Uffici e numeri", "raccoglitori": ["commercialista"], "ruoli": [
+  {"id": "uffici", "nome": "Uffici", "raccoglitori": ["commercialista"], "ruoli": [
     {"id": "commercialista", "nome": "Commercialista", "qualita": ["Analista", "Attento", "Calcolatore"], "abilita": ["Matematica", "Strutture aziendali", "Scovare irregolarità", "Burocrazia"]},
     {"id": "avvocato", "nome": "Avvocato", "qualita": ["Eloquente", "Scaltro", "Instancabile"], "abilita": ["Argomentare", "Codici e leggi", "Interrogare testimoni", "Trovare cavilli"]},
     {"id": "notaio", "nome": "Notaio", "qualita": ["Formale", "Preciso", "Imperturbabile"], "abilita": ["Contratti", "Eredità", "Riconoscere firme false", "Archivi"]},
@@ -1344,7 +1344,7 @@ export const GENERI = [
     {"id": "perito-assicurativo", "nome": "Perito assicurativo", "qualita": ["Scettico", "Pignolo", "Incorruttibile"], "abilita": ["Scoprire truffe", "Ispezionare danni", "Fare domande", "Statistiche"]},
     {"id": "manager", "nome": "Manager", "qualita": ["Ambizioso", "Stressato", "Diplomatico"], "abilita": ["Gestire squadre", "Presentazioni", "Tagliare costi", "Contatti utili"]}
   ]},
-  {"id": "salute", "nome": "Salute e cura", "raccoglitori": ["medico"], "ruoli": [
+  {"id": "salute", "nome": "Salute", "raccoglitori": ["medico"], "ruoli": [
     {"id": "medico", "nome": "Medico", "qualita": ["Calmo", "Empatico", "Stanco"], "abilita": ["Diagnosi", "Primo soccorso", "Farmaci", "Turni di notte"]},
     {"id": "infermiere", "nome": "Infermiere", "qualita": ["Premuroso", "Pratico", "Sbrigativo"], "abilita": ["Medicare", "Iniezioni", "Tranquillizzare", "Conoscere l'ospedale"]},
     {"id": "chirurgo", "nome": "Chirurgo", "qualita": ["Freddo", "Preciso", "Arrogante"], "abilita": ["Operare", "Mani ferme", "Decidere in fretta", "Anatomia"]},
@@ -1356,7 +1356,7 @@ export const GENERI = [
     {"id": "fisioterapista", "nome": "Fisioterapista", "qualita": ["Energico", "Diretto", "Incoraggiante"], "abilita": ["Massaggi", "Riabilitazione", "Conoscere i muscoli", "Motivare"]},
     {"id": "ostetrica", "nome": "Ostetrica", "qualita": ["Calma", "Decisa", "Rassicurante"], "abilita": ["Far nascere bambini", "Gestire le emergenze", "Consolare", "Notti insonni"]}
   ]},
-  {"id": "legge", "nome": "Legge e soccorso", "raccoglitori": ["investigatore"], "ruoli": [
+  {"id": "legge", "nome": "Legge", "raccoglitori": ["investigatore"], "ruoli": [
     {"id": "investigatore-privato", "nome": "Investigatore privato", "qualita": ["Cinico", "Osservatore", "Testardo"], "abilita": ["Pedinare", "Fotografare di nascosto", "Interrogare", "Contatti in questura"]},
     {"id": "poliziotto", "nome": "Poliziotto", "qualita": ["Onesto", "Duro", "Stanco"], "abilita": ["Arrestare", "Pistola", "Inseguimenti in auto", "Procedure"]},
     {"id": "carabiniere", "nome": "Carabiniere", "qualita": ["Disciplinato", "Fiero", "Scrupoloso"], "abilita": ["Pattugliare", "Indagini", "Posti di blocco", "Conoscere il territorio"]},
@@ -1368,7 +1368,7 @@ export const GENERI = [
     {"id": "bagnino", "nome": "Bagnino", "qualita": ["Atletico", "Vigile", "Spavaldo"], "abilita": ["Nuotare", "Salvataggio in acqua", "Rianimazione", "Riconoscere le correnti"]},
     {"id": "soccorritore-alpino", "nome": "Soccorritore alpino", "qualita": ["Robusto", "Calmo", "Esperto"], "abilita": ["Scalare", "Soccorso in montagna", "Prevedere valanghe", "Calarsi con le corde"]}
   ]},
-  {"id": "tecnica", "nome": "Tecnica e reti", "raccoglitori": ["hacker"], "ruoli": [
+  {"id": "tecnica", "nome": "Tecnica", "raccoglitori": ["hacker"], "ruoli": [
     {"id": "hacker", "nome": "Hacker", "qualita": ["Geniale", "Paranoico", "Notturno"], "abilita": ["Hackerare", "Ingegneria sociale", "Cancellare tracce", "Forum nascosti"]},
     {"id": "programmatore", "nome": "Programmatore", "qualita": ["Logico", "Introverso", "Ostinato"], "abilita": ["Programmare", "Trovare bug", "Automatizzare", "Notti in bianco"]},
     {"id": "tecnico-informatico", "nome": "Tecnico informatico", "qualita": ["Disponibile", "Sarcastico", "Smanettone"], "abilita": ["Riparare computer", "Recuperare dati", "Reti", "Spiegare con calma"]},
@@ -1392,7 +1392,7 @@ export const GENERI = [
     {"id": "falsario", "nome": "Falsario", "qualita": ["Meticoloso", "Artista", "Riservato"], "abilita": ["Falsificare", "Riconoscere i falsi", "Inchiostri e carte", "Imitare firme"]},
     {"id": "scassinatore", "nome": "Scassinatore", "qualita": ["Silenzioso", "Metodico", "Calmo"], "abilita": ["Casseforti", "Serrature", "Allarmi", "Lavorare al buio"]}
   ]},
-  {"id": "arte", "nome": "Arte e spettacolo", "raccoglitori": ["artista"], "ruoli": [
+  {"id": "arte", "nome": "Arte", "raccoglitori": ["artista"], "ruoli": [
     {"id": "artista", "nome": "Artista", "qualita": ["Sensibile", "Ribelle", "Visionario"], "abilita": ["Dipingere", "Vedere bellezza ovunque", "Ambienti artistici", "Vendere un'opera"]},
     {"id": "attore", "nome": "Attore", "qualita": ["Istrionico", "Vanitoso", "Versatile"], "abilita": ["Recitare", "Imitare voci", "Piangere a comando", "Trucco"]},
     {"id": "musicista", "nome": "Musicista", "qualita": ["Notturno", "Passionale", "Squattrinato"], "abilita": ["Suonare", "Comporre", "Esibirsi", "Conoscere i locali"]},
@@ -1404,7 +1404,7 @@ export const GENERI = [
     {"id": "comico", "nome": "Comico", "qualita": ["Arguto", "Malinconico", "Sfacciato"], "abilita": ["Battute", "Improvvisare", "Imitazioni", "Smontare i potenti"]},
     {"id": "writer", "nome": "Writer", "qualita": ["Ribelle", "Notturno", "Agile"], "abilita": ["Graffiti", "Arrampicarsi", "Fuggire dalla polizia", "Conoscere la città"]}
   ]},
-  {"id": "scuola", "nome": "Scuola e sapere", "raccoglitori": [], "ruoli": [
+  {"id": "scuola", "nome": "Scuola", "raccoglitori": [], "ruoli": [
     {"id": "insegnante", "nome": "Insegnante", "qualita": ["Paziente", "Idealista", "Severo"], "abilita": ["Spiegare", "Gestire una classe", "Capire i ragazzi", "Correggere compiti"]},
     {"id": "professore-universitario", "nome": "Professore universitario", "qualita": ["Erudito", "Distratto", "Pedante"], "abilita": ["Tenere lezioni", "Ricerca", "Biblioteche", "Conferenze"]},
     {"id": "studente", "nome": "Studente", "qualita": ["Curioso", "Squattrinato", "Notturno"], "abilita": ["Studiare all'ultimo", "Feste", "Internet", "Arrangiarsi"]},
@@ -1416,7 +1416,7 @@ export const GENERI = [
     {"id": "guida-turistica", "nome": "Guida turistica", "qualita": ["Loquace", "Colto", "Sorridente"], "abilita": ["Raccontare la storia", "Lingue straniere", "Conoscere la città", "Gestire gruppi"]},
     {"id": "allenatore", "nome": "Allenatore", "qualita": ["Motivatore", "Severo", "Appassionato"], "abilita": ["Allenare", "Tattica", "Leggere la partita", "Urlare dalla panchina"]}
   ]},
-  {"id": "mani", "nome": "Mani e fatica", "raccoglitori": [], "ruoli": [
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "ruoli": [
     {"id": "muratore", "nome": "Muratore", "qualita": ["Robusto", "Pratico", "Sincero"], "abilita": ["Costruire", "Cemento e mattoni", "Lavorare in altezza", "Valutare un edificio"]},
     {"id": "falegname", "nome": "Falegname", "qualita": ["Preciso", "Ingegnoso", "Silenzioso"], "abilita": ["Lavorare il legno", "Riparare mobili", "Attrezzi", "Intagliare"]},
     {"id": "contadino", "nome": "Contadino", "qualita": ["Paziente", "Testardo", "Concreto"], "abilita": ["Coltivare", "Allevare", "Prevedere il tempo", "Guidare il trattore"]},
@@ -1428,7 +1428,7 @@ export const GENERI = [
     {"id": "magazziniere", "nome": "Magazziniere", "qualita": ["Robusto", "Ordinato", "Svelto"], "abilita": ["Muletto", "Inventari", "Sollevare pesi", "Trovare qualsiasi cosa"]},
     {"id": "saldatore", "nome": "Saldatore", "qualita": ["Duro", "Concentrato", "Coraggioso"], "abilita": ["Saldare", "Lavorare il metallo", "Tagliare lamiere", "Resistere al calore"]}
   ]},
-  {"id": "vite", "nome": "Vite comuni", "raccoglitori": ["ragazzo"], "ruoli": [
+  {"id": "gente", "nome": "Gente", "raccoglitori": ["ragazzo"], "ruoli": [
     {"id": "ragazzo-di-quartiere", "nome": "Ragazzo di quartiere", "qualita": ["Sveglio", "Sfrontato", "Leale"], "abilita": ["Conoscere il quartiere", "Correre", "Arrangiarsi", "Amici ovunque"]},
     {"id": "pensionato", "nome": "Pensionato", "qualita": ["Saggio", "Brontolone", "Curioso"], "abilita": ["Ricordare il passato", "Giocare a carte", "Osservare i cantieri", "Conoscere tutti"]},
     {"id": "genitore-single", "nome": "Genitore single", "qualita": ["Stanco", "Tenace", "Organizzato"], "abilita": ["Fare mille cose", "Cucinare in fretta", "Proteggere i figli", "Pazienza infinita"]},
@@ -2012,7 +2012,7 @@ export const GENERI = [
     {"id": "pirata-di-fiume", "nome": "Pirata di fiume", "qualita": ["Furbo", "Spavaldo", "Rapido"], "abilita": ["Barche veloci", "Agguati", "Nascondersi nei canneti", "Contrattare"]},
     {"id": "sicario-della-famiglia", "nome": "Sicario della famiglia", "qualita": ["Freddo", "Fedele", "Silenzioso"], "abilita": ["Uccidere", "Pedinare", "Garrotta", "Sparire"]}
   ]},
-  {"id": "legge", "nome": "Legge e potere", "raccoglitori": ["legge"], "ruoli": [
+  {"id": "potere", "nome": "Potere", "raccoglitori": ["legge"], "ruoli": [
     {"id": "marshal", "nome": "Marshal", "qualita": ["Tenace", "Giusto", "Implacabile"], "abilita": ["Seguire tracce", "Pistola", "Arrestare", "Taglie"]},
     {"id": "giudice", "nome": "Giudice", "qualita": ["Severo", "Imparziale", "Temuto"], "abilita": ["Leggi", "Interrogare", "Processi", "Riconoscere le bugie"]},
     {"id": "ufficiale", "nome": "Ufficiale", "qualita": ["Autorevole", "Rigido", "Coraggioso"], "abilita": ["Comandare", "Strategia", "Leggere mappe", "Cavalcare"]},
@@ -2296,7 +2296,7 @@ export const GENERI = [
     {"id": "mutaforma", "nome": "Mutaforma", "qualita": ["Camaleontico", "Solo", "Ingannevole"], "abilita": ["Cambiare aspetto", "Imitare voci", "Infiltrarsi", "Fuggire"]},
     {"id": "demone-in-fuga", "nome": "Demone in fuga", "qualita": ["Affascinante", "Bugiardo", "Pentito"], "abilita": ["Patti", "Fuoco infernale", "Leggere i peccati", "Tentare"]}
   ]},
-  {"id": "comuni", "nome": "Gente comune", "raccoglitori": [], "ruoli": [
+  {"id": "gente", "nome": "Gente", "raccoglitori": [], "ruoli": [
     {"id": "babysitter", "nome": "Babysitter", "qualita": ["Responsabile", "Spaventata", "Ingegnosa"], "abilita": ["Badare ai bambini", "Chiamare aiuto", "Improvvisare armi", "Chiudere a chiave"]},
     {"id": "ragazzo-di-provincia", "nome": "Ragazzo di provincia", "qualita": ["Coraggioso", "Annoiato", "Leale"], "abilita": ["Bicicletta", "Conoscere i boschi", "Walkie-talkie", "Correre"]},
     {"id": "infermiera-di-notte", "nome": "Infermiera di notte", "qualita": ["Stanca", "Coraggiosa", "Attenta"], "abilita": ["Medicare", "Turni di notte", "Calmare i pazienti", "Conoscere l'ospedale"]},
@@ -2320,7 +2320,7 @@ export const GENERI = [
     {"id": "cappellano-militare", "nome": "Cappellano militare", "qualita": ["Duro", "Compassionevole", "Disilluso"], "abilita": ["Confortare", "Primo soccorso", "Pistola", "Pregare sotto il fuoco"]},
     {"id": "badessa", "nome": "Badessa", "qualita": ["Severa", "Saggia", "Riservata"], "abilita": ["Gestire il convento", "Archivi della chiesa", "Erbe", "Segreti"]}
   ]},
-  {"id": "scienza", "nome": "Scienza oscura", "raccoglitori": [], "ruoli": [
+  {"id": "scienza", "nome": "Scienza", "raccoglitori": [], "ruoli": [
     {"id": "scienziato-ossessionato", "nome": "Scienziato ossessionato", "qualita": ["Geniale", "Instabile", "Megalomane"], "abilita": ["Esperimenti", "Rianimare", "Elettricità", "Chimica"]},
     {"id": "psichiatra", "nome": "Psichiatra", "qualita": ["Calmo", "Indagatore", "Enigmatico"], "abilita": ["Analizzare menti", "Ipnosi", "Farmaci", "Riconoscere le bugie"]},
     {"id": "chimico", "nome": "Chimico", "qualita": ["Preciso", "Prudente", "Ironico"], "abilita": ["Sintesi", "Veleni", "Antidoti", "Esplosivi"]},
@@ -2332,7 +2332,7 @@ export const GENERI = [
     {"id": "tecnico-di-laboratorio", "nome": "Tecnico di laboratorio", "qualita": ["Pallido", "Meticoloso", "Curioso"], "abilita": ["Analisi", "Campioni", "Microscopio", "Notare anomalie"]},
     {"id": "medico-di-paese", "nome": "Medico di paese", "qualita": ["Stanco", "Saggio", "Burbero"], "abilita": ["Diagnosi", "Conoscere tutti", "Visite a domicilio", "Erbe"]}
   ]},
-  {"id": "luoghi", "nome": "Luoghi oscuri", "raccoglitori": [], "ruoli": [
+  {"id": "custodi", "nome": "Custodi", "raccoglitori": [], "ruoli": [
     {"id": "becchino", "nome": "Becchino", "qualita": ["Taciturno", "Ironico", "Robusto"], "abilita": ["Scavare", "Preparare i corpi", "Conoscere i morti", "Lavorare di notte"]},
     {"id": "tassista-notturno", "nome": "Tassista notturno", "qualita": ["Chiacchierone", "Sveglio", "Nottambulo"], "abilita": ["Guidare", "Conoscere la città", "Ascoltare i clienti", "Seminare inseguitori"]},
     {"id": "custode-di-museo", "nome": "Custode di museo", "qualita": ["Erudito", "Pignolo", "Abitudinario"], "abilita": ["Conoscere i reperti", "Sale chiuse al pubblico", "Allarmi", "Leggere antiche iscrizioni"]},
@@ -2344,7 +2344,7 @@ export const GENERI = [
     {"id": "restauratore", "nome": "Restauratore", "qualita": ["Paziente", "Meticoloso", "Curioso"], "abilita": ["Restaurare opere", "Riconoscere falsi", "Chimica dei colori", "Dettagli nascosti"]},
     {"id": "guardia-carceraria", "nome": "Guardia carceraria", "qualita": ["Duro", "Diffidente", "Corruttibile"], "abilita": ["Sorvegliare", "Perquisire", "Riconoscere i pericoli", "Contenere"]}
   ]},
-  {"id": "culti", "nome": "Culti e segreti", "raccoglitori": [], "ruoli": [
+  {"id": "culti", "nome": "Culti", "raccoglitori": [], "ruoli": [
     {"id": "cultista-pentito", "nome": "Cultista pentito", "qualita": ["Tormentato", "Informato", "Braccato"], "abilita": ["Riti del culto", "Riconoscere gli adepti", "Nascondersi", "Simboli"]},
     {"id": "truffatore-spiritista", "nome": "Truffatore spiritista", "qualita": ["Teatrale", "Bugiardo", "Simpatico"], "abilita": ["Sedute finte", "Giochi di prestigio", "Leggere le persone", "Fuggire"]},
     {"id": "antiquario", "nome": "Antiquario", "qualita": ["Raffinato", "Avido", "Discreto"], "abilita": ["Valutare oggetti", "Oggetti maledetti", "Contrattare", "Riconoscere falsi"]},
@@ -2478,7 +2478,7 @@ export const GENERI = [
  "ambientazioni": [],
  "schede": [],
  "famiglie": [
-  {"id": "bosco", "nome": "Animali del bosco", "raccoglitori": ["animale"], "ruoli": [
+  {"id": "bosco", "nome": "Bosco", "raccoglitori": ["animale"], "ruoli": [
     {"id": "volpe", "nome": "Volpe", "qualita": ["Astuta", "Elegante", "Bugiarda"], "abilita": ["Inganni", "Correre veloce", "Scovare le uova", "Parlare con garbo"]},
     {"id": "lupo", "nome": "Lupo", "qualita": ["Feroce", "Solitario", "Affamato"], "abilita": ["Ululare", "Fiuto", "Correre nella notte", "Travestirsi"]},
     {"id": "orso", "nome": "Orso", "qualita": ["Possente", "Pigro", "Goloso"], "abilita": ["Forza", "Trovare il miele", "Letargo", "Abbracci stritolanti"]},
@@ -2492,7 +2492,7 @@ export const GENERI = [
     {"id": "corvo", "nome": "Corvo", "qualita": ["Scaltro", "Pettegolo", "Collezionista"], "abilita": ["Volare", "Rubare oggetti lucenti", "Imitare voci", "Portare messaggi"]},
     {"id": "serpente", "nome": "Serpente", "qualita": ["Ipnotico", "Sibilante", "Calcolatore"], "abilita": ["Strisciare", "Ipnotizzare", "Morso velenoso", "Sussurrare consigli"]}
   ]},
-  {"id": "cortile", "nome": "Casa e cortile", "raccoglitori": ["animale"], "ruoli": [
+  {"id": "fattoria", "nome": "Fattoria", "raccoglitori": ["animale"], "ruoli": [
     {"id": "gatto", "nome": "Gatto", "qualita": ["Sornione", "Indipendente", "Curioso"], "abilita": ["Cadere in piedi", "Agguati", "Fare le fusa", "Vedere al buio"]},
     {"id": "cane", "nome": "Cane", "qualita": ["Leale", "Entusiasta", "Coraggioso"], "abilita": ["Fiuto", "Abbaiare", "Fare la guardia", "Riportare oggetti"]},
     {"id": "gallo", "nome": "Gallo", "qualita": ["Vanitoso", "Rumoroso", "Coraggioso"], "abilita": ["Cantare all'alba", "Svegliare tutti", "Beccare", "Comandare il pollaio"]},
@@ -2504,7 +2504,7 @@ export const GENERI = [
     {"id": "coniglio", "nome": "Coniglio", "qualita": ["Timido", "Veloce", "Affettuoso"], "abilita": ["Correre", "Scavare", "Nascondersi", "Fiutare il pericolo"]},
     {"id": "pecora-nera", "nome": "Pecora nera", "qualita": ["Ribelle", "Diversa", "Coraggiosa"], "abilita": ["Belare forte", "Uscire dal gregge", "Testate", "Trovare la strada"]}
   ]},
-  {"id": "acqua", "nome": "Acqua e cielo", "raccoglitori": ["animale"], "ruoli": [
+  {"id": "acqua", "nome": "Acqua", "raccoglitori": ["animale"], "ruoli": [
     {"id": "rana", "nome": "Rana", "qualita": ["Saltellante", "Chiacchierona", "Ambiziosa"], "abilita": ["Saltare", "Nuotare", "Lingua lunga", "Gracidare"]},
     {"id": "pesce-parlante", "nome": "Pesce parlante", "qualita": ["Scivoloso", "Saggio", "Generoso"], "abilita": ["Nuotare", "Esaudire desideri", "Respirare sott'acqua", "Correnti"]},
     {"id": "cigno", "nome": "Cigno", "qualita": ["Elegante", "Fiero", "Malinconico"], "abilita": ["Volare lontano", "Canto struggente", "Proteggere i piccoli", "Scivolare sull'acqua"]},
@@ -2528,7 +2528,7 @@ export const GENERI = [
     {"id": "principino-viziato", "nome": "Principino viziato", "qualita": ["Capriccioso", "Generoso", "Ingenuo"], "abilita": ["Dare ordini", "Monete d'oro", "Equitazione", "Fare i capricci"]},
     {"id": "bambino-che-nessuno-nota", "nome": "Bambino che nessuno nota", "qualita": ["Silenzioso", "Osservatore", "Paziente"], "abilita": ["Passare inosservato", "Ascoltare", "Ricordare tutto", "Sgattaiolare"]}
   ]},
-  {"id": "fatati", "nome": "Popolo fatato", "raccoglitori": [], "ruoli": [
+  {"id": "fate", "nome": "Fate", "raccoglitori": [], "ruoli": [
     {"id": "fata", "nome": "Fata", "qualita": ["Capricciosa", "Luminosa", "Antica"], "abilita": ["Polvere magica", "Volare", "Esaudire desideri", "Patti"]},
     {"id": "folletto", "nome": "Folletto", "qualita": ["Dispettoso", "Minuscolo", "Velocissimo"], "abilita": ["Scherzi", "Nascondersi", "Rubare oggetti piccoli", "Ridere"]},
     {"id": "gnomo", "nome": "Gnomo", "qualita": ["Burbero", "Saggio", "Laborioso"], "abilita": ["Scavare", "Riconoscere funghi", "Tesori sepolti", "Parlare con le talpe"]},
@@ -2540,7 +2540,7 @@ export const GENERI = [
     {"id": "coboldo", "nome": "Coboldo", "qualita": ["Brontolone", "Laborioso", "Permaloso"], "abilita": ["Riparare cose di notte", "Nascondersi", "Dispetti", "Fuoco del camino"]},
     {"id": "spiritello-del-focolare", "nome": "Spiritello del focolare", "qualita": ["Caldo", "Protettivo", "Pettegolo"], "abilita": ["Accendere il fuoco", "Conoscere la casa", "Scaldare", "Avvisare dei pericoli"]}
   ]},
-  {"id": "giganti", "nome": "Giganti e mostri buoni", "raccoglitori": [], "ruoli": [
+  {"id": "mostri", "nome": "Mostri", "raccoglitori": [], "ruoli": [
     {"id": "gigante-gentile", "nome": "Gigante gentile", "qualita": ["Enorme", "Bonaccione", "Lento"], "abilita": ["Sollevare", "Fare passi enormi", "Proteggere", "Spaventare senza volerlo"]},
     {"id": "orco-vegetariano", "nome": "Orco vegetariano", "qualita": ["Burbero", "Goloso", "Pentito"], "abilita": ["Forza", "Cucinare zuppe", "Fiutare i bambini", "Spaventare"]},
     {"id": "troll-sotto-il-ponte", "nome": "Troll sotto il ponte", "qualita": ["Brontolone", "Avido", "Pigro"], "abilita": ["Indovinelli", "Bloccare il ponte", "Riscuotere pedaggi", "Forza"]},
@@ -2552,7 +2552,7 @@ export const GENERI = [
     {"id": "ombra-parlante", "nome": "Ombra parlante", "qualita": ["Sfuggente", "Ironica", "Leale"], "abilita": ["Staccarsi dal padrone", "Infilarsi sotto le porte", "Spiare", "Allungarsi"]},
     {"id": "lupo-mannaro-gentile", "nome": "Lupo mannaro gentile", "qualita": ["Tormentato", "Peloso", "Buono"], "abilita": ["Trasformarsi", "Fiuto", "Ululare alla luna", "Correre"]}
   ]},
-  {"id": "corte", "nome": "Corte e castello", "raccoglitori": [], "ruoli": [
+  {"id": "castello", "nome": "Castello", "raccoglitori": [], "ruoli": [
     {"id": "principessa", "nome": "Principessa", "qualita": ["Determinata", "Coraggiosa", "Gentile"], "abilita": ["Diplomazia", "Parlare con gli animali", "Danza", "Scherma"]},
     {"id": "principe-ranocchio", "nome": "Principe ranocchio", "qualita": ["Vanitoso", "Gracidante", "Romantico"], "abilita": ["Saltare", "Etichetta", "Lingua lunga", "Ballare a corte"]},
     {"id": "re", "nome": "Re", "qualita": ["Solenne", "Distratto", "Generoso"], "abilita": ["Comandare", "Banchetti", "Proclami", "Concedere grazie"]},
@@ -2564,7 +2564,7 @@ export const GENERI = [
     {"id": "mago-di-corte", "nome": "Mago di corte", "qualita": ["Vanitoso", "Smemorato", "Potente"], "abilita": ["Incantesimi buffi", "Pozioni", "Leggere le stelle", "Fumo colorato"]},
     {"id": "guardiano-del-castello", "nome": "Guardiano del castello", "qualita": ["Fedele", "Sonnolento", "Robusto"], "abilita": ["Fare la guardia", "Lancia", "Aprire i cancelli", "Russare in piedi"]}
   ]},
-  {"id": "oggetti", "nome": "Cose vive", "raccoglitori": [], "ruoli": [
+  {"id": "oggetti", "nome": "Oggetti", "raccoglitori": [], "ruoli": [
     {"id": "giocattolo-vivo", "nome": "Giocattolo vivo", "qualita": ["Allegro", "Fragile", "Fedele"], "abilita": ["Muoversi di nascosto", "Fingersi immobile", "Consolare", "Ricordare i bambini"]},
     {"id": "bambola", "nome": "Bambola", "qualita": ["Elegante", "Inquietante", "Silenziosa"], "abilita": ["Fissare", "Sparire", "Tè immaginari", "Ascoltare segreti"]},
     {"id": "spaventapasseri", "nome": "Spaventapasseri", "qualita": ["Goffo", "Saggio", "Insicuro"], "abilita": ["Spaventare i corvi", "Stare immobile", "Pensare in grande", "Rimettersi la paglia"]},
@@ -2576,7 +2576,7 @@ export const GENERI = [
     {"id": "specchio-magico", "nome": "Specchio magico", "qualita": ["Sincero", "Vanitoso", "Inquietante"], "abilita": ["Dire la verità", "Mostrare luoghi lontani", "Riflettere", "Intrappolare"]},
     {"id": "burattino-di-legno", "nome": "Burattino di legno", "qualita": ["Bugiardo", "Ingenuo", "Disobbediente"], "abilita": ["Allungare il naso", "Muoversi senza fili", "Scappare", "Imparare dagli errori"]}
   ]},
-  {"id": "mestieri", "nome": "Mestieri da fiaba", "raccoglitori": [], "ruoli": [
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "ruoli": [
     {"id": "mugnaio", "nome": "Mugnaio", "qualita": ["Furbo", "Polveroso", "Bonario"], "abilita": ["Macinare", "Riconoscere il grano", "Conoscere il vento", "Contrattare"]},
     {"id": "calzolaio", "nome": "Calzolaio", "qualita": ["Paziente", "Povero", "Onesto"], "abilita": ["Fare scarpe", "Riparare", "Lavorare di notte", "Accogliere chiunque"]},
     {"id": "taglialegna", "nome": "Taglialegna", "qualita": ["Robusto", "Semplice", "Generoso"], "abilita": ["Ascia", "Conoscere il bosco", "Costruire", "Fischiare"]},
@@ -2588,7 +2588,7 @@ export const GENERI = [
     {"id": "spazzacamino", "nome": "Spazzacamino", "qualita": ["Fuligginoso", "Allegro", "Agile"], "abilita": ["Arrampicarsi nei camini", "Spazzola", "Tetti", "Portare fortuna"]},
     {"id": "mercante-di-sogni", "nome": "Mercante di sogni", "qualita": ["Misterioso", "Gentile", "Affabile"], "abilita": ["Vendere sogni", "Entrare nei sogni", "Barattare", "Sabbia del sonno"]}
   ]},
-  {"id": "sogni", "nome": "Viaggi e sogni", "raccoglitori": [], "ruoli": [
+  {"id": "sogni", "nome": "Sogni", "raccoglitori": [], "ruoli": [
     {"id": "viandante", "nome": "Viandante", "qualita": ["Libero", "Misterioso", "Adattabile"], "abilita": ["Camminare lontano", "Raccontare storie", "Arrangiarsi", "Trovare riparo"]},
     {"id": "cantastorie", "nome": "Cantastorie", "qualita": ["Memorioso", "Coinvolgente", "Pittoresco"], "abilita": ["Raccontare", "Musica", "Notizie dai regni", "Inventare finali"]},
     {"id": "navigatore-di-nuvole", "nome": "Navigatore di nuvole", "qualita": ["Sognatore", "Audace", "Leggero"], "abilita": ["Vele di nuvola", "Leggere il vento", "Volare", "Orientarsi con le stelle"]},

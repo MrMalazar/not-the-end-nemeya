@@ -70,8 +70,11 @@
       {{#if adrenalina}}<p class="nte-stato-nota"><span class="nte-pallina nera" aria-hidden="true"></span>{{localize "NTE.Prova.AdrenalinaNota"}}</p>{{/if}}
       <span class="nte-etichetta">{{localize "NTE.Prova.EstraiEtichetta"}}</span>
       <div class="nte-estrai" role="group" aria-label="{{localize 'NTE.Prova.EstraiEtichetta'}}">
-        {{#each estrazioni}}<button type="button" data-action="estrai" data-n="{{n}}" aria-label="{{etichetta}}"{{#if suggerimento}} title="{{suggerimento}}"{{/if}} {{#if disabilitato}}disabled{{/if}}><strong>{{n}}</strong>{{#if prob}}<span>{{prob}}</span>{{/if}}</button>{{/each}}
+        {{#each estrazioni}}<button type="button" data-action="estrai" data-n="{{n}}" aria-label="{{etichetta}}"{{#if @root.conferma}} aria-pressed="{{scelto}}"{{/if}}{{#if suggerimento}} title="{{suggerimento}}"{{/if}} {{#if disabilitato}}disabled{{/if}}><strong>{{n}}</strong>{{#if prob}}<span>{{prob}}</span>{{/if}}</button>{{/each}}
       </div>
+      {{#if conferma}}
+      <button type="button" class="nte-primario nte-largo nte-conferma-estrai" data-action="confermaEstrai" {{#unless confermaPronta}}disabled{{/unless}}><i class="fa-solid fa-hand-pointer" inert></i>{{etichettaConferma}}</button>
+      {{/if}}
     </section>
   </div>
   {{/if}}

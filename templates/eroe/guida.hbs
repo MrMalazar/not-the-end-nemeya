@@ -18,12 +18,6 @@
       <p class="nte-nota">{{localize "NTE.Guida.Indeciso.Nota"}}</p>
     </details>
     {{/if}}
-    {{#if copiata}}
-    <div class="nte-copiata" role="status">
-      <span>{{copiata}}</span>
-      <button type="button" data-action="annullaCopia">{{localize "NTE.Guida.Annulla"}}</button>
-    </div>
-    {{/if}}
   </section>
 
   <section class="nte-guida-controllo">
@@ -53,7 +47,10 @@
         <button type="button" class="nte-chip bloccata" disabled title="{{localize 'NTE.Variante.SventureSpiegazione'}}"><i class="fa-solid fa-lock" inert></i>{{localize "NTE.Variante.Sventure"}}</button>
       </div>
     </details>
-    <button type="button" class="nte-primario nte-concludi" data-action="concludi">{{localize "NTE.Guida.Concludi"}}</button>
+    <div class="nte-guida-fine">
+      <button type="button" class="nte-secondario" data-action="ricomincia" title="{{localize 'NTE.Reset.Titolo'}}"><i class="fa-solid fa-arrows-rotate" inert></i>{{localize "NTE.Reset.Bottone"}}</button>
+      <button type="button" class="nte-primario nte-concludi" data-action="concludi"><i class="fa-solid fa-check" inert></i>{{localize "NTE.Guida.Concludi"}}</button>
+    </div>
     </div>
   </section>
 
@@ -125,7 +122,7 @@
           <div class="nte-chips">{{#each ruolo.abilita}}<button type="button" class="nte-chip" data-action="esempio" data-testo="{{this}}" data-tipo="abilita" data-cat="tratto">{{this}}</button>{{/each}}</div>
         </div>
         <div class="nte-ruolo-comandi">
-          <button type="button" class="nte-primario" data-action="usaRuolo" data-ruolo="{{ruolo.id}}">{{localize "NTE.Compendio.UsaBase"}}</button>
+          <button type="button" class="nte-primario" data-action="usaRuolo" data-ruolo="{{ruolo.id}}"><i class="fa-solid fa-file-import" inert></i>{{localize "NTE.Compendio.UsaBase"}}</button>
           <span class="nte-passo-nota">{{localize "NTE.Compendio.UsaBaseNota"}}</span>
         </div>
       </article>

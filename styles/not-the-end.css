@@ -456,6 +456,9 @@
   gap: 10px;
 }
 
+.nte .nte-modi-riga { display: flex; align-items: center; gap: 8px; }
+.nte .nte-ricomincia { width: 34px; height: 34px; border: 1px solid var(--nte-linea-forte); border-radius: 8px; background: var(--nte-superficie); }
+
 .nte .nte-modi {
   display: flex;
   border: 1px solid var(--nte-linea-forte);
@@ -578,9 +581,10 @@
   stroke-width: 1.2;
 }
 
-.nte-eroe .nte-esagono.pieno.qualita .esterno { fill: color-mix(in srgb, var(--nte-accento) 22%, var(--nte-superficie)); stroke: color-mix(in srgb, var(--nte-accento) 60%, var(--nte-linea-forte)); stroke-width: 1.4; }
-.nte-eroe .nte-esagono.pieno.qualita .interno { stroke: color-mix(in srgb, var(--nte-accento) 60%, var(--nte-linea-forte)); }
-.nte-eroe .nte-esagono.pieno.abilita .esterno { fill: var(--nte-superficie); stroke: color-mix(in srgb, var(--nte-accento) 60%, var(--nte-linea-forte)); stroke-width: 1.4; }
+/* Tre aspetti: archetipo pieno, qualità tinte con doppio bordo, abilità con il solo contorno. */
+.nte-eroe .nte-esagono.pieno.qualita .esterno { fill: color-mix(in srgb, var(--nte-accento) 36%, var(--nte-superficie)); stroke: var(--nte-accento); stroke-width: 1.8; }
+.nte-eroe .nte-esagono.pieno.qualita .interno { stroke: color-mix(in srgb, var(--nte-accento) 70%, var(--nte-superficie)); stroke-width: 1.3; }
+.nte-eroe .nte-esagono.pieno.abilita .esterno { fill: color-mix(in srgb, var(--nte-superficie) 55%, transparent); stroke: color-mix(in srgb, var(--nte-accento) 50%, var(--nte-linea-forte)); stroke-width: 1.2; }
 .nte-eroe .nte-esagono.pieno.archetipo .esterno { fill: var(--nte-accento); stroke: var(--nte-accento); stroke-width: 1.4; }
 
 .nte-eroe .nte-esagono.valido .esterno {
@@ -625,19 +629,22 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 14.4%;
+  top: 5.2%;
   text-align: center;
-  font-size: clamp(7px, 1.9cqw, 12px);
-  font-weight: 600;
-  letter-spacing: .08em;
+  font-size: clamp(6px, 1.42cqw, 9.5px);
+  font-weight: 500;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--nte-tenue);
+  opacity: .6;
   pointer-events: none;
 }
+.nte-eroe .nte-esagono.pieno .nte-esagono-tag { opacity: .5; }
+.nte-eroe .nte-esagono.pieno.qualita .nte-esagono-tag { top: 10.6%; opacity: .62; }
 
 .nte-eroe .nte-esagono.vuoto .nte-esagono-tag { color: color-mix(in srgb, var(--nte-accento) 35%, #6E685C); }
 .nte-eroe .nte-esagono.valido .nte-esagono-tag { color: var(--nte-accento-testo); }
-.nte-eroe .nte-esagono.pieno.archetipo .nte-esagono-tag { color: color-mix(in srgb, var(--nte-su-accento) 80%, var(--nte-accento)); }
+.nte-eroe .nte-esagono.pieno.archetipo .nte-esagono-tag { color: var(--nte-su-accento); opacity: .7; }
 
 .theme-dark .nte-eroe .nte-esagono.vuoto .nte-esagono-tag,
 .nte-eroe.theme-dark .nte-esagono.vuoto .nte-esagono-tag { color: var(--nte-tenue); }
@@ -646,8 +653,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 26.7%;
-  bottom: 15.6%;
+  top: 17%;
+  bottom: 17%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -666,6 +673,8 @@
 .nte-eroe .nte-esagono.lungo .nte-esagono-testo { font-size: clamp(8.5px, 2.68cqw, 17.5px); }
 .nte-eroe .nte-esagono.lunghissimo .nte-esagono-testo { font-size: clamp(8px, 2.34cqw, 15.5px); }
 .nte-eroe .nte-esagono.pieno.archetipo .nte-esagono-testo { font-weight: 700; color: var(--nte-su-accento); }
+.nte-eroe .nte-esagono.pieno.qualita .nte-esagono-testo { font-weight: 700; }
+.nte-eroe .nte-esagono.pieno.abilita .nte-esagono-testo { font-weight: 500; }
 
 .nte-eroe .nte-esagono-piu {
   position: absolute;
@@ -697,28 +706,51 @@
   text-transform: uppercase;
 }
 
+/* Rafforzamento: un bollino «○ +1» in basso nell'esagono. In Modifica, sui tratti non rafforzati compare al passaggio. */
 .nte-eroe .nte-rafforzo {
   position: absolute;
-  left: 43.3%;
-  top: 77.8%;
-  width: 13.5%;
-  aspect-ratio: 1;
+  left: 50%;
+  top: 83%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: .22em;
   height: auto;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px dashed var(--nte-linea-forte);
-  background: transparent;
+  width: auto;
+  padding: .12em .45em .12em .2em;
+  border-radius: 999px;
+  border: 1px dashed var(--nte-linea-forte);
+  background: var(--nte-superficie);
+  color: var(--nte-tenue);
+  font-family: var(--nte-font-titoli);
+  font-weight: 700;
+  font-size: clamp(7.5px, 1.9cqw, 12px);
+  line-height: 1.1;
+  white-space: nowrap;
   cursor: pointer;
+  opacity: 0;
+  transition: opacity .12s;
 }
-
+.nte-eroe .nte-esagono:hover .nte-rafforzo,
+.nte-eroe .nte-esagono:focus-within .nte-rafforzo,
+.nte-eroe .nte-rafforzo:focus-visible,
+.nte-eroe .nte-rafforzo.attivo { opacity: 1; }
+.nte-eroe .nte-rafforzo-gettone {
+  width: .95em;
+  height: .95em;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  box-sizing: border-box;
+}
 .nte-eroe .nte-rafforzo.attivo {
-  border: 2px solid var(--nte-anello-bianco);
-  background: var(--nte-gettone-bianco);
+  border: 1.5px solid var(--nte-anello-bianco);
+  background: var(--nte-inchiostro);
+  color: var(--nte-carta);
 }
-
-.nte-eroe .nte-esagono.pieno.archetipo .nte-rafforzo { border-color: var(--nte-su-accento); }
-.nte-eroe .nte-esagono.pieno.archetipo .nte-rafforzo.attivo { background: var(--nte-su-accento); border-color: var(--nte-su-accento); }
-.nte-eroe .nte-rafforzo:disabled { opacity: 1; cursor: default; }
+.nte-eroe .nte-rafforzo.attivo .nte-rafforzo-gettone { background: #FFFFFF; border-color: currentColor; box-shadow: 0 0 0 1px #FFFFFF; }
+.nte-eroe .nte-esagono.pieno.archetipo .nte-rafforzo.attivo { border-color: var(--nte-su-accento); }
+.nte-eroe .window-content .nte-rafforzo:disabled { cursor: default; opacity: 0; }
+.nte-eroe .window-content .nte-rafforzo.attivo:disabled { opacity: 1; }
 
 .nte-eroe .nte-esagono-avviso {
   position: absolute;
@@ -891,30 +923,22 @@
 .nte-eroe .nte-indeciso summary { cursor: pointer; font-size: 13px; font-weight: 600; }
 .nte-eroe .nte-indeciso ul { margin: 6px 0 4px; padding-left: 18px; font-size: 13.5px; line-height: 1.6; }
 
-.nte-eroe .nte-copiata {
+/* Avviso con «Annulla» dopo «Usa come base», «Usa questa scheda» o «Ricomincia» */
+.nte-eroe .nte-annulla {
+  flex: none;
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 8px 8px 8px 12px;
-  border: 1px solid var(--nte-linea);
+  margin: 10px 20px 0;
+  padding: 6px 6px 6px 12px;
+  border: 1px solid color-mix(in srgb, var(--nte-accento) 45%, var(--nte-linea));
   border-radius: 8px;
-  background: var(--nte-carta-chiara);
-  font-size: 13px;
+  background: var(--nte-accento-tenue);
+  font-size: 13.5px;
 }
-
-.nte-eroe .nte-copiata button {
-  width: auto;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--nte-linea-forte);
-  border-radius: 6px;
-  background: var(--nte-superficie);
-  color: var(--nte-inchiostro);
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
+.nte-eroe .nte-annulla > i { color: var(--nte-accento-testo); }
+.nte-eroe .nte-annulla-testo { flex: 1; min-width: 0; }
+.nte-eroe .nte-annulla .nte-secondario { height: 30px; padding: 0 10px; font-size: 12.5px; }
 
 .nte-eroe .nte-guida-controllo {
   display: flex;
@@ -984,6 +1008,7 @@
 .nte-eroe .nte-todo-box[open] summary { margin-bottom: 4px; }
 .nte-eroe .nte-controllo-fondo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .nte-eroe .nte-controllo-fondo .nte-varianti-box { flex: 1; min-width: 0; padding-top: 6px; }
+.nte-eroe .nte-guida-fine { flex: none; display: flex; align-items: center; gap: 8px; }
 .nte-eroe .nte-concludi { flex: none; }
 
 .nte-eroe .nte-confronto {
@@ -1342,6 +1367,11 @@
   cursor: not-allowed;
 }
 
+/* Con «Conferma prima di estrarre» i numeri si scelgono e il bottone sotto estrae. */
+.nte-prova .nte-estrai button[aria-pressed="false"]:not(:disabled) { background: var(--nte-superficie); color: var(--nte-accento-testo); }
+.nte-prova .nte-estrai button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--nte-carta), 0 0 0 4px var(--nte-accento); }
+.nte-prova .nte-conferma-estrai { margin-top: 2px; }
+
 .nte .nte-quanti { display: flex; gap: 6px; }
 
 .nte .nte-quanti button {
@@ -1620,4 +1650,402 @@
   height: calc(var(--control-size, 36px) * .64);
   margin: auto;
   background: url("nemeya.svg") center / contain no-repeat;
+}
+
+/* Finestra «Ricomincia la scheda» */
+.nte-finestra-reset .nte-reset { display: flex; flex-direction: column; gap: 10px; }
+.nte-finestra-reset .nte-reset .nte-nota { margin: 0; font-size: 13.5px; line-height: 1.45; }
+.nte-finestra-reset .nte-reset-parti { display: flex; flex-direction: column; gap: 4px; }
+.nte-finestra-reset .nte-reset-parti .nte-spunta { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13.5px; }
+.nte-finestra-reset .nte-reset-parti .nte-spunta:hover { background: var(--nte-accento-tenue); }
+.nte-finestra-reset .nte-reset-parti input { margin: 0; flex: none; }
+
+/* ---------------------------------------------------------------- */
+/* Sfide: elementi comuni a scheda e libreria                        */
+/* ---------------------------------------------------------------- */
+
+.nte {
+  --nte-p-poco: #B98B1E;
+  --nte-p-abbastanza: #C8692A;
+  --nte-p-molto: #B53A2E;
+  --nte-p-estremo: #7A1F1F;
+}
+
+.nte .nte-tipo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 3px 10px 3px 8px;
+  border: 1px solid var(--nte-linea-forte);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte .nte-tipo-chip i { color: var(--nte-accento-testo); }
+
+/* Difficoltà: sei gettoni neri, pieni fino al valore */
+.nte .nte-gettoni-difficolta { display: inline-flex; align-items: center; gap: 3px; }
+.nte .nte-gettoni-difficolta .g {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--nte-tenue) 40%, transparent);
+  box-sizing: border-box;
+}
+.nte .nte-gettoni-difficolta .g.pieno { background: var(--nte-inchiostro); border-color: var(--nte-inchiostro); }
+
+/* Pericolo: un bollino colorato con «esci con N ●» */
+.nte .nte-bollino-pericolo {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--nte-linea);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--nte-tenue);
+}
+.nte .nte-bollino-pericolo.poco { border-color: var(--nte-p-poco); color: var(--nte-p-poco); background: color-mix(in srgb, var(--nte-p-poco) 12%, transparent); }
+.nte .nte-bollino-pericolo.abbastanza { border-color: var(--nte-p-abbastanza); color: var(--nte-p-abbastanza); background: color-mix(in srgb, var(--nte-p-abbastanza) 14%, transparent); }
+.nte .nte-bollino-pericolo.molto { border-color: var(--nte-p-molto); color: #FFFFFF; background: var(--nte-p-molto); }
+.nte .nte-bollino-pericolo.estremo { border-color: var(--nte-p-estremo); color: #FFFFFF; background: var(--nte-p-estremo); }
+.theme-dark .nte .nte-bollino-pericolo.poco, .nte.theme-dark .nte-bollino-pericolo.poco { color: #E0B54A; border-color: #E0B54A; }
+.theme-dark .nte .nte-bollino-pericolo.abbastanza, .nte.theme-dark .nte-bollino-pericolo.abbastanza { color: #EC9257; border-color: #EC9257; }
+
+.nte .nte-impossibile {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px dashed var(--nte-linea-forte);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--nte-tenue);
+}
+
+/* Righe delle prove: nome, gettoni e bollino, «Usa» */
+.nte .nte-prove { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.nte .nte-prove li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+}
+.nte .nte-prove li.generale { border-color: var(--nte-linea-forte); box-shadow: inset 3px 0 0 var(--nte-accento); }
+.nte .nte-prove li.impossibile { border-style: dashed; background: transparent; }
+.nte .nte-prova-nome { font-weight: 600; font-size: 13.5px; line-height: 1.35; }
+.nte .nte-prova-valori { display: inline-flex; align-items: center; gap: 8px; justify-self: end; }
+.nte .nte-prove .nte-usa { height: 30px; padding: 0 10px; font-size: 12.5px; gap: 6px; }
+
+/* Sventure, complicazioni, regole speciali */
+.nte .nte-sventure-blocco h2 i, .nte .nte-sventure-blocco h3 i { color: var(--nte-p-molto); margin-right: 6px; }
+.nte .nte-complicazioni-blocco h2 i, .nte .nte-complicazioni-blocco h3 i { color: var(--nte-p-abbastanza); margin-right: 6px; }
+.nte .nte-regole-blocco {
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--nte-accento) 50%, var(--nte-linea));
+  border-radius: 8px;
+  background: var(--nte-accento-tenue);
+}
+.nte .nte-regole-blocco h2 i, .nte .nte-regole-blocco h3 i { color: var(--nte-accento-testo); margin-right: 6px; }
+.nte .nte-regole-blocco p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; }
+.nte details.nte-dettaglio-apri summary {
+  cursor: pointer;
+  font-family: var(--nte-font-titoli);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte details.nte-dettaglio-apri p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; }
+
+/* ---------------------------------------------------------------- */
+/* Scheda della sfida                                                */
+/* ---------------------------------------------------------------- */
+
+.nte-sfida .nte-comandi { flex-direction: column; align-items: flex-end; gap: 8px; }
+.nte-sfida .nte-apri-libreria { height: 32px; font-size: 13px; }
+.nte-sfida .nte-sfida-descrizione { font-size: 14.5px; }
+.nte-sfida .nte-sfida-fonte { display: flex; align-items: center; gap: 6px; margin-top: -4px; }
+.nte-sfida details.nte-blocco { padding: 0; }
+.nte-sfida details.nte-blocco[open] .nte-sfida-risposta { margin-top: 8px; }
+
+/* Passi della creazione guidata */
+.nte-sfida .nte-passi {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  padding: 10px 20px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--nte-linea);
+  background: var(--nte-carta-chiara);
+}
+.nte-sfida .nte-passo-bottone {
+  flex: 1 1 0;
+  min-width: 74px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--nte-tenue);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nte-sfida .nte-passo-bottone b {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.5px solid var(--nte-linea-forte);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--nte-tenue);
+  background: var(--nte-superficie);
+}
+.nte-sfida .nte-passo-bottone.fatto b { border-color: var(--nte-accento); color: var(--nte-accento-testo); }
+.nte-sfida .nte-passo-bottone.attivo { color: var(--nte-inchiostro); background: var(--nte-accento-tenue); }
+.nte-sfida .nte-passo-bottone.attivo b { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); }
+
+.nte-sfida .nte-passo-guida { display: flex; flex-direction: column; gap: 10px; }
+.nte-sfida .nte-passo-guida .nte-kicker { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nte-accento-testo); }
+.nte-sfida .nte-passo-guida h2 { font-family: var(--nte-font-titoli); font-size: 22px; letter-spacing: .02em; text-transform: none; color: var(--nte-inchiostro); }
+.nte-sfida .nte-passo-aiuto { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--nte-tenue); }
+.nte-sfida .nte-campo { display: flex; flex-direction: column; gap: 6px; }
+.nte-sfida .nte-nome-campo { height: 38px; padding: 0 10px; font-size: 15px; font-weight: 600; }
+
+.nte-sfida .nte-sfida-tipi { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
+.nte-sfida .nte-sfida-tipo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nte-sfida .nte-sfida-tipo i { font-size: 18px; color: var(--nte-tenue); }
+.nte-sfida .nte-sfida-tipo.attivo { border-color: var(--nte-accento); box-shadow: inset 0 0 0 1px var(--nte-accento); background: var(--nte-accento-tenue); }
+.nte-sfida .nte-sfida-tipo.attivo i { color: var(--nte-accento-testo); }
+
+.nte-sfida .nte-scelta-difficolta { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.nte-sfida .nte-scelta-difficolta button,
+.nte-sfida .nte-scelta-pericolo button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 54px;
+  padding: 6px 4px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  cursor: pointer;
+}
+.nte-sfida .nte-scelta-difficolta strong { font-family: var(--nte-font-titoli); font-size: 20px; line-height: 1; }
+.nte-sfida .nte-scelta-difficolta span,
+.nte-sfida .nte-scelta-pericolo span { font-size: 11px; color: var(--nte-tenue); text-align: center; line-height: 1.2; }
+.nte-sfida .nte-scelta-difficolta button.attivo { background: var(--nte-gettone-nero); border-color: var(--nte-anello-nero); color: #FFFFFF; }
+.nte-sfida .nte-scelta-difficolta button.attivo span { color: rgba(255, 255, 255, .8); }
+.theme-dark .nte-sfida .nte-scelta-difficolta button.attivo, .nte-sfida.theme-dark .nte-scelta-difficolta button.attivo { box-shadow: 0 0 0 2px var(--nte-anello-nero); }
+.nte-sfida .nte-scelta-difficolta button.impossibile i { font-size: 18px; color: var(--nte-tenue); }
+.nte-sfida .nte-scelta-pericolo { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.nte-sfida .nte-scelta-pericolo strong { font-size: 13px; }
+.nte-sfida .nte-scelta-pericolo button.attivo { border-width: 2px; }
+.nte-sfida .nte-scelta-pericolo button.attivo.niente { border-color: var(--nte-inchiostro); }
+.nte-sfida .nte-scelta-pericolo button.attivo.poco { border-color: var(--nte-p-poco); background: color-mix(in srgb, var(--nte-p-poco) 16%, var(--nte-superficie)); }
+.nte-sfida .nte-scelta-pericolo button.attivo.abbastanza { border-color: var(--nte-p-abbastanza); background: color-mix(in srgb, var(--nte-p-abbastanza) 18%, var(--nte-superficie)); }
+.nte-sfida .nte-scelta-pericolo button.attivo.molto { border-color: var(--nte-p-molto); background: var(--nte-p-molto); color: #FFFFFF; }
+.nte-sfida .nte-scelta-pericolo button.attivo.estremo { border-color: var(--nte-p-estremo); background: var(--nte-p-estremo); color: #FFFFFF; }
+.nte-sfida .nte-scelta-pericolo button.attivo.molto span,
+.nte-sfida .nte-scelta-pericolo button.attivo.estremo span { color: rgba(255, 255, 255, .85); }
+.nte-sfida .nte-formula {
+  display: flex;
+  gap: 8px;
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--nte-accento);
+  background: var(--nte-superficie);
+  border-radius: 0 8px 8px 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.nte-sfida .nte-formula i { color: var(--nte-accento-testo); margin-top: 3px; }
+.nte-sfida .nte-aggiungi { align-self: flex-start; height: 32px; font-size: 13px; }
+
+.nte-sfida .nte-esempi-passo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px dashed var(--nte-linea-forte);
+  border-radius: 10px;
+}
+.nte-sfida .nte-esempi-passo > .nte-etichetta { display: flex; align-items: center; gap: 6px; }
+.nte-sfida .nte-esempi-voci { display: flex; flex-direction: column; gap: 4px; }
+.nte-sfida .nte-esempio-voce {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 6px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.nte-sfida .nte-esempio-voce i { color: var(--nte-accento-testo); flex: none; }
+.nte-sfida .nte-esempio-voce:hover:not(:disabled) { border-color: var(--nte-accento); }
+.nte-sfida .nte-esempio-voce.usato { opacity: .55; }
+.nte-sfida .nte-esempio-testo { flex: 1; min-width: 0; }
+.nte-sfida .nte-esempio-valori { flex: none; display: inline-flex; align-items: center; gap: 6px; }
+.nte-sfida .nte-citazione { margin: 0; padding: 8px 12px; border-left: 3px solid var(--nte-linea-forte); background: var(--nte-superficie); border-radius: 0 6px 6px 0; }
+.nte-sfida .nte-citazione p { margin: 0; font-size: 13px; line-height: 1.5; }
+.nte-sfida .nte-citazione cite { display: block; margin-top: 4px; font-size: 11.5px; font-style: normal; color: var(--nte-tenue); }
+.nte-sfida .nte-esempi-righe { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+.nte-sfida .nte-esempi-righe li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 4px 0; border-bottom: 1px solid var(--nte-linea-tenue); font-size: 13px; }
+.nte-sfida .nte-esempi-righe li > span:first-child { flex: 1 1 200px; }
+
+.nte-sfida .nte-passo-fondo {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nte-linea);
+}
+
+/* ---------------------------------------------------------------- */
+/* Libreria delle sfide                                              */
+/* ---------------------------------------------------------------- */
+
+.nte-libreria .window-content { padding: 0; overflow: hidden; background: var(--nte-carta); container-type: inline-size; }
+.nte-libreria .nte-libreria-corpo {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 220px minmax(260px, 1fr) minmax(320px, 1.15fr);
+}
+.nte-libreria .nte-libreria-filtri {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-right: 1px solid var(--nte-linea);
+  background: var(--nte-carta-chiara);
+  overflow-y: auto;
+}
+.nte-libreria .nte-libreria-filtri input[type="search"] { height: 34px; padding: 0 10px; }
+.nte-libreria .nte-libreria-filtri .nte-etichetta { margin-top: 6px; font-size: 12px; }
+.nte-libreria .nte-libreria-tipi { display: flex; flex-direction: column; gap: 2px; }
+.nte-libreria .nte-libreria-tipo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--nte-inchiostro);
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.nte-libreria .nte-libreria-tipo i { width: 18px; text-align: center; color: var(--nte-tenue); }
+.nte-libreria .nte-libreria-tipo span:nth-child(2) { flex: 1; }
+.nte-libreria .nte-libreria-tipo.attivo { background: var(--nte-accento-tenue); box-shadow: inset 3px 0 0 var(--nte-accento); font-weight: 600; }
+.nte-libreria .nte-libreria-tipo.attivo i { color: var(--nte-accento-testo); }
+.nte .nte-conta { font-size: 11.5px; font-weight: 600; color: var(--nte-tenue); }
+.nte-libreria .nte-libreria-filtri .nte-largo { margin-top: 10px; }
+.nte-libreria .nte-libreria-fonte { margin-top: auto; font-size: 11.5px; }
+
+.nte-libreria .nte-libreria-elenco { padding: 12px 14px 20px; overflow-y: auto; border-right: 1px solid var(--nte-linea); }
+.nte-libreria .nte-libreria-trovate { margin: 0 0 8px; font-size: 12px; color: var(--nte-tenue); }
+.nte-libreria .nte-libreria-destinazione {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--nte-accento) 45%, var(--nte-linea));
+  border-radius: 8px;
+  background: var(--nte-accento-tenue);
+  font-size: 13px;
+}
+.nte-libreria .nte-libreria-destinazione span { flex: 1; }
+.nte-libreria .nte-libreria-gruppo + .nte-libreria-gruppo { margin-top: 16px; }
+.nte-libreria .nte-libreria-gruppo h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: var(--nte-inchiostro); }
+.nte-libreria .nte-libreria-gruppo h3 i { color: var(--nte-accento-testo); }
+.nte-libreria .nte-libreria-carte { display: flex; flex-direction: column; gap: 4px; }
+.nte-libreria .nte-libreria-carta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "nome valori" "ambiente valori";
+  align-items: center;
+  gap: 1px 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  text-align: left;
+  cursor: pointer;
+}
+.nte-libreria .nte-libreria-carta:hover { border-color: var(--nte-linea-forte); }
+.nte-libreria .nte-libreria-carta.scelta { border-color: var(--nte-accento); box-shadow: inset 0 0 0 1px var(--nte-accento); background: var(--nte-accento-tenue); }
+.nte-libreria .nte-carta-nome { grid-area: nome; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.nte-libreria .nte-carta-ambiente { grid-area: ambiente; font-size: 11.5px; color: var(--nte-tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nte-libreria .nte-carta-valori { grid-area: valori; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.nte .nte-avanzata { color: var(--nte-accento-testo); font-size: 11px; }
+
+.nte-libreria .nte-libreria-dettaglio { padding: 16px 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.nte-libreria .nte-dettaglio-testa { display: flex; flex-direction: column; gap: 6px; }
+.nte-libreria .nte-dettaglio-testa h2 { font-family: var(--nte-font-titoli); font-size: 24px; letter-spacing: .02em; text-transform: none; color: var(--nte-inchiostro); }
+.nte-libreria .nte-dettaglio-descrizione { margin: 0; font-size: 14px; line-height: 1.5; }
+.nte-libreria .nte-dettaglio-blocco h3 { margin-bottom: 8px; color: var(--nte-inchiostro); }
+.nte-libreria .nte-dettaglio-due { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 18px; }
+.nte-libreria .nte-elenco { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.nte-libreria .nte-elenco li { padding: 5px 2px; border-bottom: 1px solid var(--nte-linea-tenue); line-height: 1.35; }
+.nte-libreria .nte-elenco li.nte-vuoto { border: 0; }
+.nte-libreria .nte-testo-libro { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--nte-tenue); }
+.nte-libreria .nte-dettaglio-comandi { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--nte-linea); }
+.nte-libreria .nte-dettaglio-vuoto { margin: auto; max-width: 340px; text-align: center; color: var(--nte-tenue); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nte-libreria .nte-dettaglio-vuoto > i { font-size: 34px; opacity: .5; }
+.nte-libreria .nte-dettaglio-vuoto p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+.nte-libreria .nte-legenda { margin: 6px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 12.5px; }
+.nte-libreria .nte-legenda li { display: flex; align-items: center; gap: 10px; }
+
+@container (max-width: 860px) {
+  .nte-libreria .nte-libreria-corpo { grid-template-columns: 190px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+  .nte-libreria .nte-libreria-filtri { grid-row: 1 / -1; }
+  .nte-libreria .nte-libreria-elenco { border-right: 0; }
+  .nte-libreria .nte-libreria-dettaglio { grid-column: 2; border-top: 1px solid var(--nte-linea); }
 }

@@ -152,7 +152,8 @@ test("guida: elenco di quel che manca", () => {
 });
 
 import * as F from "../module/logic/sfida.mjs";
-import { SFIDE_ESEMPIO } from "../module/data/sfide-esempi.mjs";
+import { SFIDE_RACCOLTE } from "../module/data/sfide-raccolte.mjs";
+const SFIDA = id => SFIDE_RACCOLTE.find(x => x.id === id);
 
 test("sfida: l'eccezione senza pericolo eredita quello della sfida", () => {
   assert.equal(F.pericoloEffettivo(-1, 3), 3);
@@ -161,8 +162,8 @@ test("sfida: l'eccezione senza pericolo eredita quello della sfida", () => {
 });
 
 test("sfida: righe e richiesta dal Barone Cornelius", () => {
-  const b = SFIDE_ESEMPIO.find(x => x.id === "cornelius");
-  const sys = { difficolta: b.difficolta, pericolo: b.pericolo, eccezioni: b.eccezioni };
+  const b = SFIDA("il-barone-cornelius");
+  const sys = F.comeSistema(b);
   const r = F.righe(sys, t);
   assert.equal(r.length, 3);
   assert.equal(r[0].difficolta, 4);
@@ -174,23 +175,95 @@ test("sfida: righe e richiesta dal Barone Cornelius", () => {
 });
 
 test("sfida: una prova impossibile non si manda", () => {
-  const d = SFIDE_ESEMPIO.find(x => x.id === "dedalo");
-  const sys = { difficolta: d.difficolta, pericolo: d.pericolo, eccezioni: d.eccezioni };
+  const d = SFIDA("il-dedalo-del-gelido-tormento");
+  const sys = F.comeSistema(d);
   assert.equal(F.richiesta(d.nome, sys, 0, t), null);
   assert.equal(F.righe(sys, t)[1].puoUsare, false);
   assert.equal(F.richiesta(d.nome, sys, 1, t).pericolo, 0);
 });
 
-test("sfida: gli esempi del manuale rispettano i valori ammessi", () => {
-  for (const e of SFIDE_ESEMPIO) {
-    assert.ok(F.TIPI.includes(e.tipo), e.id);
-    assert.ok(F.DIFFICOLTA.includes(e.difficolta), e.id);
-    assert.ok(F.PERICOLI.includes(e.pericolo), e.id);
-    for (const x of e.eccezioni) {
-      assert.ok(F.DIFFICOLTA.includes(x.difficolta), `${e.id} ${x.prova}`);
-      assert.ok(F.PERICOLI_ECCEZIONE.includes(x.pericolo), `${e.id} ${x.prova}`);
+test("sfide raccolte: valori ammessi, la prima prova è generale, ogni sfida ha la sua fonte", () => {
+  assert.ok(SFIDE_RACCOLTE.length >= 80, `${SFIDE_RACCOLTE.length} sfide`);
+  assert.equal(new Set(SFIDE_RACCOLTE.map(s => s.id)).size, SFIDE_RACCOLTE.length);
+  for (const s of SFIDE_RACCOLTE) {
+    assert.ok(F.TIPI.includes(s.tipo), s.id);
+    assert.ok(s.nome && s.descrizione, s.id);
+    assert.ok(["Manuale", "Echoes"].includes(s.fonte.libro) && s.fonte.pagina > 0, s.id);
+    assert.ok(s.generi.length, s.id);
+    const [g, ...altre] = s.prove;
+    assert.ok(F.DIFFICOLTA.includes(g.difficolta) && F.PERICOLI.includes(g.pericolo), `${s.id}: prova generale`);
+    for (const p of altre) {
+      assert.ok(F.DIFFICOLTA_ECCEZIONE.includes(p.difficolta), `${s.id}: ${p.prova}`);
+      assert.ok(F.PERICOLI_ECCEZIONE.includes(p.pericolo), `${s.id}: ${p.prova}`);
+      assert.ok(p.prova.length <= 90 && !p.prova.includes("—"), `${s.id}: ${p.prova}`);
     }
+    for (const x of [].concat(s.sventure, s.complicazioni, s.testo, [s.descrizione, s.regole, s.approfondimenti])) assert.ok(!/\(\d b\)/.test(x), `${s.id}: simbolo b rimasto in «${x}»`);
   }
+});
+
+test("sfide raccolte: dalla libreria alla scheda, con la fonte", () => {
+  const s = SFIDE_RACCOLTE.find(x => x.id === "agenti-della-booker-s");
+  const d = F.daRaccolta(s);
+  assert.equal(d.name, "Agenti della Booker's");
+  assert.equal(d["system.difficolta"], "4");
+  assert.equal(d["system.pericolo"], 4);
+  assert.equal(d["system.eccezioni"].length, 3);
+  assert.equal(d["system.fonte"], "Echoes, p. 110 · New Orleans 1920 · Il cimitero dei marinai");
+  const r = F.richiestaDaRaccolta(s, 2, t);
+  assert.deepEqual([r.difficolta, r.pericolo], [3, 4]);
+});
+
+test("sfide: difficoltà «come la sfida» nelle eccezioni", () => {
+  const sys = { difficolta: "4", pericolo: 3, eccezioni: [{ prova: "Durante un temporale", difficolta: "come", pericolo: 2 }] };
+  const r = F.righe(sys, t);
+  assert.equal(r[1].difficolta, 4);
+  assert.equal(r[1].pericolo, 2);
+  assert.deepEqual([F.richiesta("X", sys, 0, t).difficolta, F.richiesta("X", sys, 0, t).pericolo], [4, 2]);
+  assert.deepEqual(F.gettoni("4").map(g => g.pieno), [true, true, true, true, false, false]);
+  assert.deepEqual(F.gettoni("impossibile"), []);
+  assert.equal(F.classePericolo(1), "estremo");
+});
+
+test("libreria: divisa per tipo, filtri per genere e ricerca, dettaglio con le righe", () => {
+  const tutte = F.libreria({ SFIDE: SFIDE_RACCOLTE, t });
+  assert.equal(tutte.trovate, SFIDE_RACCOLTE.length);
+  assert.equal(tutte.gruppi.reduce((n, g) => n + g.sfide.length, 0), SFIDE_RACCOLTE.length);
+  const luoghi = F.libreria({ SFIDE: SFIDE_RACCOLTE, tipo: "luogo", genere: "fiaba", t });
+  assert.ok(luoghi.gruppi.every(g => g.tipo === "luogo"));
+  assert.ok(luoghi.trovate > 0 && luoghi.trovate < tutte.trovate);
+  const cerca = F.libreria({ SFIDE: SFIDE_RACCOLTE, cerca: "sassofono", t });
+  assert.ok(cerca.gruppi.flatMap(g => g.sfide).some(s => s.id === "affrontare-la-echo-danse-macabre"));
+  const d = F.dettaglio(SFIDE_RACCOLTE, "il-barone-cornelius", t);
+  assert.equal(d.prove.length, 3);
+  assert.equal(d.prove[0].prova, "Affrontarlo");
+  assert.ok(d.regole.length > 0);
+});
+
+test("libreria: esempi per i passi della creazione, senza doppioni", () => {
+  for (const passo of ["eccezioni", "sventure", "complicazioni"]) {
+    const e = F.esempiPasso(SFIDE_RACCOLTE, "persona", passo, 12);
+    assert.equal(e.length, 12, passo);
+    assert.equal(new Set(e.map(x => x.testo.toLowerCase())).size, e.length, passo);
+  }
+  assert.ok(F.esempiPasso(SFIDE_RACCOLTE, "persona", "eccezioni").every(x => x.difficolta !== "come"));
+  assert.equal(F.esempiPasso(SFIDE_RACCOLTE, "luogo", "chi", 3).length, 3);
+});
+
+test("ricomincia: svuota solo le parti scelte e prepara l'annullamento", () => {
+  const actor = { img: "ritratto.webp", system: { frase: "Una frase", rischio: "Tutto", colore: "#123456", alveare: [{ testo: "Mago", alt: "", rafforzato: true }], risorse: [{ nome: "Bastone", rara: false }], sventure: [{ nome: "Ferito", gettoni: 1 }], cicatrici: [{ nome: "Segno" }], adrenalina: true, confusione: false } };
+  const { dati, prima } = V.reset(actor, V.RESET_DI_SERIE, { narratore: false });
+  assert.equal(dati["system.alveare"].length, 19);
+  assert.ok(dati["system.alveare"].every(e => !e.testo && !e.rafforzato));
+  assert.equal(dati["system.frase"], "");
+  assert.equal(dati["system.risorse"].length, 5);
+  assert.ok(!("system.sventure" in dati) && !("img" in dati));
+  assert.equal(prima["system.alveare"][0].testo, "Mago");
+  const segni = V.reset(actor, { segni: true, aspetto: true }, { narratore: false, ritratto: "icons/svg/mystery-man.svg" });
+  assert.ok(!("system.sventure" in segni.dati), "chi gioca non toglie le sventure");
+  assert.equal(segni.dati["system.adrenalina"], false);
+  assert.equal(segni.dati.img, "icons/svg/mystery-man.svg");
+  assert.ok("system.sventure" in V.reset(actor, { segni: true }, { narratore: true }).dati);
+  assert.deepEqual(V.nomiReset({ alveare: true, segni: true }, k => k, false), ["NTE.Reset.Breve.alveare", "NTE.Reset.Breve.segniGiocatore"]);
 });
 
 test("colore: testo bianco sui colori scuri, scuro su quelli chiari", () => {
@@ -237,6 +310,7 @@ test("ruoli: almeno 100 per genere, 3 qualità e 4 abilità, famiglie collegate 
     assert.equal(new Set(g.famiglie.map(f => f.id)).size, g.famiglie.length, `${g.id}: famiglie ripetute`);
     const raccoglitori = new Set(g.raccoglitori.map(r => r.id));
     for (const f of g.famiglie) {
+      assert.equal(f.nome.split(/\s+/).length, 1, `${g.id}/${f.id}: «${f.nome}» deve essere una parola sola`);
       for (const id of f.raccoglitori) assert.ok(raccoglitori.has(id), `${g.id}/${f.id} → ${id}`);
       for (const r of f.ruoli) {
         assert.equal(r.qualita.length, 3, `${g.id}/${r.id} qualità`);

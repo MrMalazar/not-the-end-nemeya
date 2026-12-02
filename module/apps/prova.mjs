@@ -43,6 +43,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       voce: ProvaApp.#onVoce,
       contatore: ProvaApp.#onContatore,
       estrai: ProvaApp.#onEstrai,
+      confermaEstrai: ProvaApp.#onConfermaEstrai,
       rischia: ProvaApp.#onRischia,
       chiudi: ProvaApp.#onChiudi,
       nuova: ProvaApp.#onNuova
@@ -68,6 +69,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       difficolta: 3,
       pericolo: 0,
       cruciale: false,
+      quanti: null,
       tratti: new Set(),
       sventure: new Set(),
       cicatrici: new Set(),
@@ -193,9 +195,14 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
     if (p.partecipanti) riga("Partecipanti", `${p.partecipanti} ○`);
     if (p.intralci) riga("Intralci", `${p.intralci} ●`);
 
-    // Un bottone per ogni numero di gettoni: si estrae con un clic. Con l'adrenalina resta solo il numero obbligato.
+    // Un bottone per ogni numero di gettoni: di serie si estrae con un clic.
+    // Con l'opzione «Conferma prima di estrarre» il clic sceglie il numero e si estrae con il bottone sotto.
+    // Con l'adrenalina resta solo il numero obbligato.
     const massimo = S.massimoPrima(totale);
     const forzato = componi && sys.adrenalina ? Math.min(4, Math.max(1, totale)) : null;
+    const conferma = !!game.settings.get(SISTEMA, "confermaEstrazione");
+    if (s.quanti !== null && (s.quanti > massimo || totale <= 0)) s.quanti = null;
+    const scelto = forzato ?? s.quanti;
     const probabilita = game.settings.get(SISTEMA, "probabilita") && !casuali && totale > 0;
     const estrazioni = [1, 2, 3, 4].map(n => {
       const disabilitato = totale <= 0 || (forzato !== null ? n !== forzato : n > massimo);
@@ -204,7 +211,8 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       return {
         n,
         disabilitato,
-        etichetta: t("NTE.Prova.Estrai", { n }),
+        scelto: conferma && !disabilitato && scelto === n,
+        etichetta: t(conferma ? "NTE.Prova.ScegliN" : "NTE.Prova.Estrai", { n }),
         prob: pb !== null ? `${pb}%` : "",
         suggerimento: pb !== null ? [t("NTE.Prova.ProbBianco", { p: pb }), pu !== null ? t("NTE.Prova.ProbUscita", { p: pu }) : ""].filter(Boolean).join(" · ") : ""
       };
@@ -231,6 +239,9 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       casuali,
       totale,
       estrazioni,
+      conferma,
+      confermaPronta: conferma && totale > 0 && !!scelto,
+      etichettaConferma: scelto ? t("NTE.Prova.Estrai", { n: scelto }) : t("NTE.Prova.EstraiScegli"),
       contatori: [
         { chiave: "aiuti", etichetta: t("NTE.Prova.Aiuti"), valore: s.aiuti, segno: "○" },
         { chiave: "ostacoli", etichetta: t("NTE.Prova.Ostacoli"), valore: s.ostacoli, segno: "●" }
@@ -369,12 +380,29 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
   static #onEstrai(event, target) {
     const s = this.s;
     if (s.fase !== "componi") return;
+    const n = Math.max(1, Number(target?.dataset?.n) || 1);
+    if (game.settings.get(SISTEMA, "confermaEstrazione")) {
+      s.quanti = s.quanti === n ? null : n;
+      this.render();
+      return;
+    }
+    this.#estrai(n);
+  }
+
+  static #onConfermaEstrai() {
+    const s = this.s;
+    if (s.fase !== "componi") return;
+    if (!this.actor.system.adrenalina && !s.quanti) return;
+    this.#estrai(s.quanti || 1);
+  }
+
+  #estrai(scelti) {
+    const s = this.s;
     const sys = this.actor.system;
     const p = this.#parametri();
     const comp = S.componi(p, caso);
     const totale = comp.bianchi + comp.neri;
     if (!totale) return;
-    const scelti = Math.max(1, Number(target?.dataset?.n) || 1);
     const quanti = sys.adrenalina ? Math.min(4, totale) : Math.min(scelti, S.massimoPrima(totale));
     const { estratti, resto } = S.estrai(S.riempi(comp.bianchi, comp.neri), quanti, caso);
     Object.assign(s, {

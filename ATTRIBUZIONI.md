@@ -10,7 +10,7 @@ Sono tratti dal manuale, e restano sotto la stessa licenza:
 
 - gli esempi della creazione guidata (`module/data/esempi.mjs`): frasi, archetipi, qualità, abilità, tratti alternativi, le cinque ambientazioni e le schede degli eroi;
 - le domande e le frasi della guida (`lang/it.json`, sezione `NTE.Guida`);
-- le tre sfide d'esempio e le loro regole avanzate (`module/data/sfide-esempi.mjs`) e le domande di approfondimento delle sfide;
+- le domande di approfondimento delle sfide e le domande dei passi della creazione guidata delle sfide;
 - i nomi dei livelli di difficoltà e di pericolo.
 
 Echoes, il primo compendio di Not the End, è rilasciato nella stessa licenza (CC BY-NC-SA 3.0 IT).
@@ -20,7 +20,14 @@ l'esempio di Gianni) e dalle ambientazioni di Echoes: New Orleans 1920, Palentos
 La porta sull'infinito, Il sole nero, La prima fiaccola, Kill'em all, 1722, La svastica sulla luna,
 Nel paese dei Farlocchi. Ogni raccoglitore elenca le sue fonti.
 
-Le famiglie e i 602 ruoli proposti (stesso file, chiave `famiglie`) non vengono dal manuale:
+Le sfide della libreria (`module/data/sfide-raccolte.mjs`) sono 81: 19 dal manuale (gli esempi di «Dare vita alle sfide»
+e «Sfide avanzate», Melchor e le sfide delle cinque ambientazioni) e 62 da Echoes (le indagini di New Orleans 1920 e i sogni).
+Ogni sfida riporta libro e pagina. Descrizioni, sventure, complicazioni, approfondimenti e regole sono quelli dei libri;
+le prove sono divise una per riga, con difficoltà e pericolo, e il testo originale delle righe resta nella sfida.
+Per Melchor, Il banchetto, Colloquio con i nobili e La Sfinge, che nei libri sono testo continuo, prove e regole
+sono state ricavate da quel testo.
+
+Le categorie e i 602 ruoli proposti (stesso file, chiave `famiglie`) non vengono dal manuale:
 sono esempi scritti per questo sistema, come i nomi dei ruoli che non compaiono nelle fonti.
 Nella scheda del compendio sono segnati come «proposta».
 

@@ -6,6 +6,7 @@ import { SfidaSheet } from "./sheets/sfida-sheet.mjs";
 import { ProvaApp } from "./apps/prova.mjs";
 import { SacchettoLibero } from "./apps/sacchetto-libero.mjs";
 import { GettoniNarratore, registraGettoni } from "./apps/gettoni-narratore.mjs";
+import { LibreriaSfide } from "./apps/libreria-sfide.mjs";
 import { DIMENSIONI, aggiornaDimensioni } from "./apps/dimensione.mjs";
 
 Hooks.once("init", () => {
@@ -25,6 +26,15 @@ Hooks.once("init", () => {
   game.settings.register(SISTEMA, "probabilita", {
     name: "NTE.Impostazioni.Probabilita.Nome",
     hint: "NTE.Impostazioni.Probabilita.Suggerimento",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
+  game.settings.register(SISTEMA, "confermaEstrazione", {
+    name: "NTE.Impostazioni.Conferma.Nome",
+    hint: "NTE.Impostazioni.Conferma.Suggerimento",
     scope: "client",
     config: true,
     type: Boolean,
@@ -58,6 +68,7 @@ Hooks.once("init", () => {
     percorso("templates/apps/prova.hbs"),
     percorso("templates/apps/sacchetto.hbs"),
     percorso("templates/apps/gettoni.hbs"),
+    percorso("templates/apps/libreria.hbs"),
     percorso("templates/chat/prova.hbs"),
     percorso("templates/chat/sacchetto.hbs")
   ]);
@@ -65,13 +76,14 @@ Hooks.once("init", () => {
   game.nte = {
     prova: actor => ProvaApp.perAttore(actor).render({ force: true }),
     sacchetto: () => SacchettoLibero.apri(),
-    gettoni: () => GettoniNarratore.apri()
+    gettoni: () => GettoniNarratore.apri(),
+    sfide: () => LibreriaSfide.apri()
   };
 });
 
 /**
  * Gruppo «Nemeya» nella barra dei controlli in alto a sinistra, con il marchio come icona.
- * Dentro ci sono i bottoni speciali: la prova del proprio eroe, il sacchetto libero e, per il narratore, i suoi gettoni.
+ * Dentro ci sono i bottoni speciali: la prova del proprio eroe, il sacchetto libero e, per il narratore, i suoi gettoni e la libreria delle sfide.
  * Sono tutti bottoni che aprono una finestra: il gruppo non ha uno strumento attivo e non cambia il livello della scena,
  * quindi i token restano selezionabili come prima.
  */
@@ -113,6 +125,15 @@ Hooks.on("getSceneControlButtons", controls => {
           button: true,
           visible: game.user.isGM,
           onChange: () => GettoniNarratore.apri()
+        },
+        nteSfide: {
+          name: "nteSfide",
+          order: 3,
+          title: "NTE.Nemeya.Sfide",
+          icon: "fa-solid fa-chess-knight",
+          button: true,
+          visible: game.user.isGM,
+          onChange: () => LibreriaSfide.apri()
         }
       }
     };

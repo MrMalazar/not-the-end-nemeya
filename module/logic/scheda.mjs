@@ -99,6 +99,48 @@ export function checklist(nome, sys, varianti, t) {
   ];
 }
 
+/**
+ * «Ricomincia»: le parti della scheda che si possono svuotare, e quali sono spuntate di serie.
+ * Il nome resta, perché Foundry non accetta un attore senza nome.
+ */
+export const PARTI_RESET = ["alveare", "testi", "risorse", "segni", "aspetto"];
+export const RESET_DI_SERIE = { alveare: true, testi: true, risorse: true, segni: false, aspetto: false };
+
+const copia = x => JSON.parse(JSON.stringify(x ?? null));
+
+/**
+ * L'aggiornamento che svuota le parti scelte e quello che lo annulla.
+ * Le sventure le cambia solo il narratore: per chi gioca «segni» vuol dire cicatrici e stati.
+ */
+export function reset(actor, scelte, o = {}) {
+  const sys = actor.system || {};
+  const dati = {};
+  const prima = {};
+  const metti = (k, nuovo, vecchio) => { dati[k] = nuovo; prima[k] = vecchio; };
+  if (scelte.alveare) metti("system.alveare", Array.from({ length: A.NUMERO }, A.vuoto), copia(sys.alveare));
+  if (scelte.testi) {
+    metti("system.frase", "", sys.frase ?? "");
+    metti("system.rischio", "", sys.rischio ?? "");
+  }
+  if (scelte.risorse) metti("system.risorse", Array.from({ length: 5 }, () => ({ nome: "", rara: false })), copia(sys.risorse));
+  if (scelte.segni) {
+    if (o.narratore) metti("system.sventure", [], copia(sys.sventure));
+    metti("system.cicatrici", [], copia(sys.cicatrici));
+    metti("system.adrenalina", false, !!sys.adrenalina);
+    metti("system.confusione", false, !!sys.confusione);
+  }
+  if (scelte.aspetto) {
+    metti("system.colore", "", sys.colore ?? "");
+    if (o.ritratto) metti("img", o.ritratto, actor.img);
+  }
+  return { dati, prima };
+}
+
+/** I nomi brevi delle parti svuotate, per l'avviso con «Annulla». */
+export function nomiReset(scelte, t, narratore) {
+  return PARTI_RESET.filter(k => scelte[k]).map(k => t(`NTE.Reset.Breve.${k}${k === "segni" && !narratore ? "Giocatore" : ""}`));
+}
+
 /** Il campo in cui sta scrivendo il giocatore: "frase", "nome", "rischio", "risorse" o "esagono:N". */
 export function tipoCampo(campo) {
   if (!campo) return null;
