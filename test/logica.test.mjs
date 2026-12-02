@@ -351,7 +351,7 @@ test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità acca
 
 test("carica: lo stesso id del costruttore, e i ruoli si caricano una volta sola", async () => {
   assert.equal(CARICA.slug("Città d'acciaio è già qui"), "citta-d-acciaio-e-gia-qui");
-  assert.equal(CARICA.slug("  Maestro d’armi  "), "maestro-d-armi");
+  assert.equal(CARICA.slug("  Maestro d’armi  "), "maestro-darmi");
   assert.equal(await CARICA.ruoliGenere("fiaba"), PIENI.fiaba);
   assert.equal(CARICA.ruoliCaricati("fiaba"), PIENI.fiaba);
   assert.equal(await CARICA.ruoliGenere(""), null);

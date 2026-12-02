@@ -15,9 +15,9 @@ export function sfideCaricate() {
   return sfide;
 }
 
-/** Lo stesso id che usa il costruttore dei ruoli: minuscole, senza accenti, trattini al posto del resto. */
+/** Lo stesso id che usa il costruttore dei ruoli (ruoli.py): senza accenti né altri segni non ASCII, minuscole, trattini al posto del resto. */
 export function slug(s) {
-  return String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return String(s).normalize("NFKD").replace(/[^\x00-\x7f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
 /**
