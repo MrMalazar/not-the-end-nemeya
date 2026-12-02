@@ -34,8 +34,12 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _forma = "m";
   _eroiAperti = false;
   _ambAperte = false;
+  _paroleAperte = false;
   _variantiAperte = false;
-  _todoAperto = true;
+  _fase = 1;
+  _campoVisto = null;
+  _scorriFase = null;
+  _clicGuida = 0;
   _ambiente = AMBIENTAZIONI[0]?.id ?? "";
   _altAperto = "modo";
   _cerca = "";
@@ -73,6 +77,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       ruolo: EroeSheet.#onRuolo,
       usaRuolo: EroeSheet.#onUsaRuolo,
       ruoloCaso: EroeSheet.#onRuoloCaso,
+      fase: EroeSheet.#onFase,
       base: EroeSheet.#onBase,
       come: EroeSheet.#onCome,
       forma: EroeSheet.#onForma,
@@ -182,6 +187,16 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   #contestoGuida(actor, sys, alv, generi) {
     const todo = V.checklist(actor.name, sys, this._varianti, t);
     const mancanti = todo.filter(x => x.avviso).length;
+    // Un campo scelto dalla scheda (un esagono, la frase, il nome) porta la guida alla sua fase.
+    // Se il clic arriva dalla guida stessa (una parola, un tratto del ruolo) la guida resta dov'è.
+    if (this._campo !== this._campoVisto) {
+      this._campoVisto = this._campo;
+      const fc = V.faseDelCampo(this._campo);
+      if (fc && Date.now() - this._clicGuida > 1500) {
+        this._fase = fc;
+        this._scorriFase = fc;
+      }
+    }
     const testo = V.testoGuida(this._campo, alv, this._varianti, mancanti, t);
     const tipo = V.tipoCampo(this._campo);
     const varianti = [
@@ -199,16 +214,19 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const compendio = V.contestoCompendio(opzioni);
     // Il testo su cui cerca la ricerca resta qui e non nella pagina: mille ruoli per genere la appesantirebbero.
     this._filtri = new Map(compendio.ruoli.map(x => [x.id, x.filtro]));
+    const parole = V.sezioniParole(opzioni);
     return {
       g: testo,
       todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
       varianti,
       variantiAperte: this._variantiAperte || variantiAttive,
-      todoAperto: this._todoAperto,
       todoConta: mancanti ? t("NTE.Guida.Mancano", { n: mancanti }) : t("NTE.Guida.NienteManca"),
       cerca: this._cerca,
       ...compendio,
-      parole: V.sezioniParole(opzioni),
+      ...V.fasiGuida({ todo, compendio, campo: this._campo, fase: this._fase, alveare: alv, varianti: this._varianti, t }),
+      parole,
+      paroleConta: parole.sezioni.reduce((n, x) => n + (x.chips || []).length, 0),
+      paroleAperte: this._paroleAperte,
       ...V.contestoEsempi(opzioni),
       eroiAperti: this._eroiAperti,
       ambAperte: this._ambAperte,
@@ -232,10 +250,44 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (riserva) riserva.hidden = !!this._bottoneGuida;
     this.#filtra();
     // Dopo la scelta di un ruolo la sua scheda (sotto le sfumature del suo ruolo base) entra nella vista.
+    // Dopo un'azione che porta a una fase (un esagono cliccato sulla scheda, «Usa come base») quella fase entra nella vista.
+    const fase = this._scorriFase;
+    this._scorriFase = null;
     if (this._mostraRuolo) {
       this._mostraRuolo = false;
       this.element.querySelector(".nte-guida .nte-ruolo-scheda")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    } else if (fase) this.#mostraFase(fase, true);
+  }
+
+  /**
+   * Porta in vista una fase della guida, sotto la mappa che resta in alto.
+   * soloSeNascosta: non si muove se l'inizio della fase (o il suo aiuto) si vede già.
+   */
+  #mostraFase(n, soloSeNascosta = false) {
+    const root = this.element?.querySelector(".nte-guida");
+    const sez = root?.querySelector(`.nte-fase[data-fase="${n}"]`);
+    if (!sez?.scrollIntoView) return;
+    if (soloSeNascosta && root.getBoundingClientRect) {
+      const vista = root.getBoundingClientRect();
+      const mappa = root.querySelector(".nte-mappa")?.getBoundingClientRect().height || 0;
+      const segno = (sez.querySelector(".nte-aiuto") || sez).getBoundingClientRect();
+      if (segno.top >= vista.top + mappa && segno.top <= vista.bottom - 80) return;
     }
+    sez.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  /** Segna la fase su cui si sta lavorando, nella mappa e fra le fasi, senza ridisegnare. */
+  #segnaFase(n) {
+    this._fase = n;
+    const root = this.element?.querySelector(".nte-guida");
+    if (!root) return;
+    for (const b of root.querySelectorAll(".nte-mappa-voce")) {
+      const si = Number(b.dataset.fase) === n;
+      b.classList.toggle("attiva", si);
+      if (si) b.setAttribute("aria-current", "step");
+      else b.removeAttribute("aria-current");
+    }
+    for (const sez of root.querySelectorAll(".nte-fase[data-fase]")) sez.classList.toggle("attiva", Number(sez.dataset.fase) === n);
   }
 
   _attachPartListeners(partId, html, options) {
@@ -293,12 +345,18 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     }
     const varianti = html.querySelector("[data-varianti]");
     if (varianti) varianti.addEventListener("toggle", () => { this._variantiAperte = varianti.open; });
-    const todo = html.querySelector("[data-todo]");
-    if (todo) todo.addEventListener("toggle", () => { this._todoAperto = todo.open; });
+    // Un clic dentro una fase la segna come quella su cui si sta lavorando.
+    html.addEventListener("click", ev => {
+      this._clicGuida = Date.now();
+      const sez = ev.target?.closest?.(".nte-fase[data-fase]");
+      const n = sez ? Number(sez.dataset.fase) : 0;
+      if (n >= 1 && n <= V.FASI.length && n !== this._fase) this.#segnaFase(n);
+    });
+    const aperti = { eroi: "_eroiAperti", ambientazioni: "_ambAperte", parole: "_paroleAperte" };
     for (const d of html.querySelectorAll("[data-extra]")) {
       d.addEventListener("toggle", () => {
-        if (d.dataset.extra === "eroi") this._eroiAperti = d.open;
-        else this._ambAperte = d.open;
+        const k = aperti[d.dataset.extra];
+        if (k) this[k] = d.open;
       });
     }
   }
@@ -331,8 +389,9 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const nessuno = root.querySelector("[data-nessun-ruolo]");
     if (nessuno) nessuno.hidden = !q || trovati > 0;
     root.querySelector(".nte-famiglie")?.classList.toggle("in-ricerca", !!q);
-    for (const el of root.querySelectorAll("[data-filtro]")) el.hidden = !!q && !el.dataset.filtro.includes(q);
-    for (const sez of root.querySelectorAll("[data-sezione]")) {
+    const fase = root.querySelector('.nte-fase[data-fase="4"]') || root;
+    for (const el of fase.querySelectorAll("[data-filtro]")) el.hidden = !!q && !el.dataset.filtro.includes(q);
+    for (const sez of fase.querySelectorAll("[data-sezione]")) {
       const voci = sez.querySelectorAll("[data-filtro]");
       sez.hidden = !!q && voci.length > 0 && [...voci].every(v => v.hidden);
     }
@@ -442,7 +501,12 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   static #onGuida() {
     if (!this.isEditable) return;
     this._guida = !this._guida;
-    if (this._guida) this._modo = "modifica";
+    if (this._guida) {
+      this._modo = "modifica";
+      const sys = this.actor.system;
+      this._fase = V.faseIniziale(V.checklist(this.actor.name, sys, this._varianti, t), A.normalizza(sys.alveare));
+      this._scorriFase = this._fase > 1 ? this._fase : null;
+    }
     this._campo = null;
     this._aperto = null;
     this.#allarga(this._guida);
@@ -634,6 +698,13 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.render({ parts: ["guida"] });
   }
 
+  /** La mappa delle fasi e i bottoni «Avanti» portano a una fase senza ridisegnare. */
+  static #onFase(event, target) {
+    const n = Number(target.dataset.fase);
+    if (n >= 1 && n <= V.FASI.length) this.#segnaFase(n);
+    this.#mostraFase(n);
+  }
+
   /** Un ruolo a caso: fra i ruoli base che si vedono nella categoria o, con la ricerca, fra quelli trovati. */
   static async #onRuoloCaso() {
     let scelta = null;
@@ -671,6 +742,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this._annulla = t("NTE.Guida.CopiataRuolo", { nome: V.formaRuolo(r, this._forma).nome });
     this._aperto = null;
     this._campo = null;
+    this._fase = 5;
+    this._scorriFase = 5;
     await this.actor.update({ "system.alveare": A.daTratti(V.trattiRuolo(r, this._forma)) });
   }
 
@@ -731,6 +804,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     while (risorse.length < 5) risorse.push({ nome: "", rara: false });
     this._aperto = null;
     this._campo = null;
+    this._fase = 5;
+    this._scorriFase = 5;
     await this.actor.update({ name: s.nome, "system.frase": s.frase || "", "system.alveare": A.daTratti(s.tratti), "system.risorse": risorse });
   }
 
@@ -778,6 +853,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this._aperto = null;
     this._campo = null;
     if (scelte.alveare) {
+      this._fase = 1;
+      this._scorriFase = 1;
       this._modo = "modifica";
       if (!this._guida) {
         this._guida = true;

@@ -170,6 +170,103 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
   return g;
 }
 
+/* Le fasi della creazione guidata: le prime quattro portano a un ruolo, le ultime due riempiono la scheda. */
+export const FASI = ["Storia", "Campo", "Come", "Ruolo", "Alveare", "Dettagli"];
+const CAMPI_ALVEARE = ["archetipo", "qualita", "abilita"];
+const CAMPI_DETTAGLI = ["frase", "risorse", "nome", "rischio"];
+const DA_SCRIVERE = ["frase", "risorse", "nome"];
+
+/** La fase a cui porta un campo della scheda: 5 per i tratti, 6 per frase, risorse, nome e rischio. */
+export function faseDelCampo(campo) {
+  const tipo = tipoCampo(campo);
+  if (CAMPI_ALVEARE.includes(tipo)) return 5;
+  if (CAMPI_DETTAGLI.includes(tipo)) return 6;
+  return null;
+}
+
+/**
+ * Da dove riparte la guida quando si apre: dall'inizio con l'alveare vuoto,
+ * altrimenti dalla prima fase che ha ancora qualcosa da scrivere.
+ */
+export function faseIniziale(todo, alveare) {
+  const c = A.conta(alveare);
+  if (!(c.arc + c.q + c.a)) return 1;
+  const manca = k => !!(todo || []).find(x => x.campo === k)?.avviso;
+  if (CAMPI_ALVEARE.some(manca)) return 5;
+  if (DA_SCRIVERE.some(manca)) return 6;
+  return 1;
+}
+
+/**
+ * Quello che serve alle sei fasi: titolo, cosa fare e perché, lo stato di ognuna per la mappa in alto,
+ * le voci da scrivere divise fra alveare e dettagli, e in quale fase vanno l'aiuto e le parole del campo attivo.
+ * o: { todo, compendio, campo, fase, alveare, varianti, t }
+ */
+export function fasiGuida(o) {
+  const t = o.t || (k => k);
+  const c = o.compendio || {};
+  const tipo = tipoCampo(o.campo);
+  const todo = o.todo || [];
+  const voce = k => todo.find(x => x.campo === k);
+  const conAttivo = x => Object.assign({}, x, { attivo: tipo === x.campo });
+  const statoAlveare = CAMPI_ALVEARE.map(voce).filter(Boolean).map(conAttivo);
+  const statoDettagli = CAMPI_DETTAGLI.map(voce).filter(Boolean).map(conAttivo);
+  const n = A.conta(o.alveare);
+  const L = A.limiti(o.varianti);
+  const scritti = DA_SCRIVERE.filter(k => voce(k)?.ok).length;
+  const genere = (c.generi || []).find(x => x.attivo);
+  const famiglia = (c.famiglie || []).find(x => x.attiva);
+  const paroleCome = (c.come || []).filter(x => x.attiva).map(x => x.etichetta).join(", ");
+  const tratti = t("NTE.Guida.SuN", { n: n.arc + n.q + n.a, tot: 1 + L.tot });
+  const dettagli = t("NTE.Guida.SuN", { n: scritti, tot: DA_SCRIVERE.length });
+  const stati = {
+    Storia: { valore: genere ? genere.nome : "" },
+    Campo: { valore: famiglia ? famiglia.nome : "" },
+    Come: { valore: paroleCome || t("NTE.Fase.Facoltativa"), stato: paroleCome, facoltativa: true },
+    Ruolo: { valore: c.ruolo ? c.ruolo.nome : t("NTE.Guida.DaScegliere"), stato: c.ruolo ? c.ruolo.nome : "" },
+    Alveare: { valore: tratti, stato: tratti, ok: statoAlveare.length > 0 && statoAlveare.every(x => x.ok) },
+    Dettagli: { valore: dettagli, stato: dettagli, ok: scritti === DA_SCRIVERE.length, nota: t("NTE.Fase.Dettagli.Nota") }
+  };
+  const fase = {};
+  FASI.forEach((k, i) => {
+    const num = i + 1;
+    const dopo = FASI[num];
+    fase[k] = Object.assign({
+      n: num,
+      chiave: k,
+      breve: t(`NTE.Fase.${k}.Breve`),
+      titolo: t(`NTE.Fase.${k}.Titolo`),
+      cosa: t(`NTE.Fase.${k}.Cosa`),
+      perche: t(`NTE.Fase.${k}.Perche`),
+      valore: "",
+      stato: "",
+      ok: false,
+      facoltativa: false,
+      nota: "",
+      attiva: o.fase === num,
+      prossima: dopo
+        ? { n: num + 1, etichetta: `${t("NTE.Fase.N", { n: num + 1 })} · ${t(`NTE.Fase.${dopo}.Titolo`)}` }
+        : { n: num + 1, etichetta: t("NTE.Fase.Fine.Titolo") }
+    }, stati[k]);
+  });
+  const altrove = tipo === "risorse" || tipo === "nome";
+  return {
+    fasi: FASI.map(k => fase[k]),
+    fase,
+    statoAlveare,
+    statoDettagli,
+    aiutoAlveare: CAMPI_ALVEARE.includes(tipo),
+    aiutoDettagli: CAMPI_DETTAGLI.includes(tipo),
+    paroleAlveare: !tipo || CAMPI_ALVEARE.includes(tipo),
+    paroleDettagli: DA_SCRIVERE.includes(tipo),
+    // Le ambientazioni danno tratti, e per risorse e nome le loro liste: stanno nella fase del campo.
+    ambAlveare: !altrove,
+    ambDettagli: altrove,
+    paroleCome,
+    mancano: todo.filter(x => x.avviso).map(x => x.etichetta).join(", ")
+  };
+}
+
 /**
  * Genere, famiglia e ruolo attivi. Gli id sconosciuti tornano ai primi dell'elenco;
  * il ruolo resta vuoto finché non si sceglie. Un ruolo di un'altra famiglia (dalla ricerca) si porta dietro la sua famiglia.
@@ -486,7 +583,7 @@ function sezione(o, titolo, voci, extra = {}) {
     righe: !!extra.righe,
     chiave: extra.chiave || "",
     apribile: !!extra.chiave,
-    aperta: extra.chiave ? (o.altAperto === extra.chiave || !!o.cerca) : true,
+    aperta: extra.chiave ? o.altAperto === extra.chiave : true,
     etichetta: !!extra.etichetta
   };
 }

@@ -146,7 +146,7 @@
         "Kicker": "Archetipo",
         "Titolo": "Qual è l'archetipo del mio eroe?",
         "Riga": "Scrivi un tratto che identifichi l'archetipo dell'eroe nell'esagono che si trova al centro dell'alveare.",
-        "Raccoglitori": "Se non sai da dove partire, nel compendio qui sotto scegli il genere e un ruolo: è un eroe di base che puoi copiare."
+        "Raccoglitori": "Se non sai da dove partire, torna alla fase 4: ogni ruolo è un eroe di base che puoi copiare."
       },
       "Qualita": {
         "Kicker": "Qualità",
@@ -179,10 +179,70 @@
       "Copiata": "Copiata la scheda di {nome}",
       "Annulla": "Annulla",
       "Concludi": "Concludi",
-      "Elenco": "Cosa resta",
       "Mancano": "{n} da scrivere",
       "NienteManca": "tutto scritto",
       "CopiataRuolo": "Usato «{nome}» come base dell'eroe"
+    },
+    "Fase": {
+      "Kicker": "Creazione guidata",
+      "Titolo": "Crea il tuo eroe",
+      "Spiega": "Sei fasi, una sotto l'altra. Le prime quattro ti aiutano a trovare l'idea, le ultime due riempiono la scheda. Puoi andare avanti o tornare indietro quando vuoi.",
+      "Mappa": "Fasi della creazione",
+      "N": "Fase {n}",
+      "Facoltativa": "facoltativa",
+      "Cosa": "Cosa fai",
+      "Perche": "Perché",
+      "Avanti": "Avanti:",
+      "StaiScrivendo": "Stai scrivendo · {campo}",
+      "Storia": {
+        "Breve": "Storia",
+        "Titolo": "Che storia giocate?",
+        "Cosa": "Scegli il genere della storia che giocate al tavolo.",
+        "Perche": "Ruoli, parole ed esempi delle fasi successive sono di quel genere."
+      },
+      "Campo": {
+        "Breve": "Ambito",
+        "Titolo": "Cosa vuoi fare?",
+        "Cosa": "Scegli l'ambito del tuo eroe: di cosa si occupa, in che ambiente si muove.",
+        "Perche": "Ogni ambito raccoglie una decina di ruoli base, ognuno con le sue sfumature."
+      },
+      "Come": {
+        "Breve": "Come",
+        "Titolo": "Come te la cavi?",
+        "Cosa": "Se sai già come il tuo eroe affronta i guai, scegli una o due parole. Se non lo sai, passa alla fase 4.",
+        "Perche": "Nella fase 4 restano i ruoli base che usano queste parole, prima quelli che le usano di più.",
+        "Azzera": "Togli le parole scelte"
+      },
+      "Ruolo": {
+        "Breve": "Ruolo",
+        "Titolo": "Il tuo ruolo",
+        "Cosa": "Apri un ruolo base, scegli una sfumatura e guarda i suoi tratti. Se ti convince, usala come base.",
+        "Perche": "Ogni sfumatura è un eroe già pronto: archetipo, 3 qualità e 4 abilità, da copiare tutto o da prendere a pezzi.",
+        "ConCome": "Restano i ruoli base che usano le parole della fase 3: {parole}.",
+        "Eroi": "Oppure parti da un eroe del manuale"
+      },
+      "Alveare": {
+        "Breve": "Alveare",
+        "Titolo": "L'alveare",
+        "Cosa": "Clicca un esagono della scheda e scrivi il tratto: l'archetipo al centro, 3 qualità intorno, 4 abilità nella corona esterna, vicino alle qualità.",
+        "Perche": "I tratti sono quello che l'eroe mette in gioco nelle prove. Le parole qui sotto ti aiutano a sceglierli.",
+        "Vuoto": "Clicca un esagono della scheda, o una riga qui sopra, per leggere i consigli su quel tratto.",
+        "Varianti": "Regole alternative del manuale: più o meno tratti, oppure una lezione o una cicatrice al posto di un tratto. Usale se il tavolo è d'accordo."
+      },
+      "Dettagli": {
+        "Breve": "Dettagli",
+        "Titolo": "Frase, risorse e nome",
+        "Cosa": "Descrivi l'eroe in una frase, scrivi da 3 a 5 risorse e dagli un nome. Per cosa rischia è facoltativo.",
+        "Perche": "La frase dice chi è l'eroe, le risorse cosa ha con sé, il nome come lo chiamerete al tavolo.",
+        "Nota": "Il manuale mette la frase per prima: se l'idea ce l'hai già, scrivila subito.",
+        "Vuoto": "Clicca frase, risorse o nome, qui sopra o sulla scheda, per vedere idee ed esempi."
+      },
+      "Fine": {
+        "Kicker": "Fine",
+        "Titolo": "Concludi la creazione",
+        "Pronta": "È tutto scritto. Concludi: la guida si chiude e la scheda passa al modo Gioco.",
+        "Mancano": "Mancano ancora: {voci}. Puoi concludere lo stesso e completare in sessione."
+      }
     },
     "Variante": {
       "Gruppo": "Varianti",
@@ -195,14 +255,7 @@
       "Titolo": "Varianti di creazione"
     },
     "Compendio": {
-      "Titolo": "Compendio",
       "Cerca": "Cerca un ruolo o una parola",
-      "Spiega": "Scegli il genere e cosa vuoi fare: ogni categoria ha una decina di ruoli base, ognuno con le sue sfumature. Ogni sfumatura è un eroe di base da copiare tutto o da prendere a pezzi.",
-      "Passo": {
-        "Genere": "Che storia giocate",
-        "Famiglia": "Cosa vuoi fare",
-        "Ruolo": "Il tuo ruolo"
-      },
       "NessunRuolo": "Nessun ruolo con questa parola in questo genere.",
       "Proposta": "proposta",
       "PropostaSpiega": "Ruolo scritto per questo sistema come esempio: non viene dal manuale.",
@@ -225,7 +278,6 @@
       "AmbientazioniTutte": "Il manuale non ha ambientazioni di questo genere, eccole tutte.",
       "Ambientazioni": "Ambientazioni del manuale",
       "Alternativi": "Tratti alternativi",
-      "Frasi": "Frasi",
       "RisorseDi": "Risorse di {nome}",
       "NomiEroi": "Eroi del manuale",
       "Comuni": "Comuni",
@@ -241,9 +293,6 @@
       "Fonte": "Esempi da Not the End, Fumble GDR, CC BY-NC-SA 3.0 IT",
       "BasiN": "{b} ruoli base, {n} sfumature",
       "Basi": "Ruoli base",
-      "Come": "Come te la cavi?",
-      "ComeSpiega": "Scegli una o più parole: restano i ruoli base che le usano, prima quelli che le usano di più.",
-      "ComeTutti": "Tutti",
       "Sfumature": "Sfumature di {nome}",
       "ScegliBase": "Scegli un ruolo base per vedere le sue sfumature.",
       "ScegliSfumatura": "Scegli una sfumatura per vedere il suo eroe di base: archetipo, 3 qualità e 4 abilità.",

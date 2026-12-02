@@ -530,6 +530,61 @@ test("compendio: le parole seguono il campo attivo", () => {
   assert.ok(q.sezioni.length > 0 && q.sezioni.every(s => s.apribile));
 });
 
+test("fasi: ogni campo porta alla sua fase, e la guida riparte dalla prima fase con qualcosa da scrivere", () => {
+  assert.equal(VS.faseDelCampo(null), null);
+  assert.equal(VS.faseDelCampo("esagono:0"), 5);
+  assert.equal(VS.faseDelCampo("esagono:4"), 5);
+  assert.equal(VS.faseDelCampo("esagono:15"), 5);
+  for (const c of ["frase", "risorse", "nome", "rischio"]) assert.equal(VS.faseDelCampo(c), 6);
+  const vuoto = alveareDi([]);
+  const mezzo = alveareDi([[0, "Hacker"], [1, "Astuto"]]);
+  const pieno = alveareDi([[0, "Hacker"], [1, "Astuto"], [2, "Curioso"], [3, "Freddo"], [7, "Nascondersi"], [8, "Scassinare"], [9, "Mentire"], [10, "Correre"]]);
+  const sys = (alveare, extra = {}) => Object.assign({ frase: "", rischio: "", alveare, risorse: [] }, extra);
+  const todo = (alveare, nome = "", extra) => VS.checklist(nome, sys(alveare, extra), {}, tr);
+  assert.equal(VS.faseIniziale(todo(vuoto, "Ada"), vuoto), 1);
+  assert.equal(VS.faseIniziale(todo(mezzo, "Ada"), mezzo), 5);
+  assert.equal(VS.faseIniziale(todo(pieno, ""), pieno), 6);
+  const risorse = [{ nome: "Coltello" }, { nome: "Corda" }, { nome: "Mappa" }];
+  assert.equal(VS.faseIniziale(todo(pieno, "Ada", { frase: "Una ladra gentile", risorse }), pieno), 1);
+});
+
+test("fasi: sei fasi in fila, stato per la mappa, voci divise fra alveare e dettagli, aiuto e parole nella fase del campo", () => {
+  const generi = conRuoliDi("mondo-reale");
+  const compendio = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", come: ["Mani"], t: tr });
+  const alv = alveareDi([[0, "Cuoco"], [1, "Generoso"], [2, "Irascibile"], [3, "Palato fine"], [7, "Cucinare"], [8, "Gestire la brigata"], [9, "Coltelli da cucina"], [10, "Fare la spesa"]]);
+  const todo = VS.checklist("Bruno", { frase: "", rischio: "", alveare: alv, risorse: [] }, {}, tr);
+  const f = VS.fasiGuida({ todo, compendio, campo: null, fase: 4, alveare: alv, varianti: {}, t: tr });
+  assert.deepEqual(f.fasi.map(x => x.chiave), VS.FASI);
+  assert.deepEqual(f.fasi.map(x => x.n), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(f.fasi.map(x => x.prossima.n), [2, 3, 4, 5, 6, 7]);
+  assert.equal(f.fasi[5].prossima.etichetta, "NTE.Fase.Fine.Titolo");
+  assert.deepEqual(f.fasi.filter(x => x.attiva).map(x => x.n), [4]);
+  assert.equal(f.fase.Campo.valore, "Cucina");
+  assert.equal(f.fase.Ruolo.valore, "Cuoco");
+  assert.equal(f.paroleCome, "NTE.Come.Mani");
+  assert.equal(f.fase.Come.facoltativa, true);
+  // L'alveare è completo: fase 5 fatta. Dei dettagli c'è solo il nome.
+  assert.equal(f.fase.Alveare.ok, true);
+  assert.equal(f.fase.Alveare.valore, 'NTE.Guida.SuN:{"n":8,"tot":8}');
+  assert.equal(f.fase.Dettagli.ok, false);
+  assert.equal(f.fase.Dettagli.valore, 'NTE.Guida.SuN:{"n":1,"tot":3}');
+  assert.deepEqual(f.statoAlveare.map(x => x.campo), ["archetipo", "qualita", "abilita"]);
+  assert.deepEqual(f.statoDettagli.map(x => x.campo), ["frase", "risorse", "nome", "rischio"]);
+  assert.equal(f.mancano, "NTE.Campo.Frase, NTE.Campo.Risorse");
+  // Senza campo: niente aiuto, parole della categoria nella fase 5, ambientazioni con loro.
+  assert.deepEqual([f.aiutoAlveare, f.aiutoDettagli, f.paroleAlveare, f.paroleDettagli, f.ambAlveare, f.ambDettagli], [false, false, true, false, true, false]);
+  const q = VS.fasiGuida({ todo, compendio, campo: "esagono:2", fase: 5, alveare: alv, varianti: {}, t: tr });
+  assert.deepEqual([q.aiutoAlveare, q.aiutoDettagli, q.paroleAlveare], [true, false, true]);
+  assert.deepEqual(q.statoAlveare.filter(x => x.attivo).map(x => x.campo), ["qualita"]);
+  const r = VS.fasiGuida({ todo, compendio, campo: "risorse", fase: 6, alveare: alv, varianti: {}, t: tr });
+  assert.deepEqual([r.aiutoAlveare, r.aiutoDettagli, r.paroleAlveare, r.paroleDettagli, r.ambAlveare, r.ambDettagli], [false, true, false, true, false, true]);
+  const k = VS.fasiGuida({ todo, compendio, campo: "rischio", fase: 6, alveare: alv, varianti: {}, t: tr });
+  assert.deepEqual([k.aiutoDettagli, k.paroleDettagli, k.ambAlveare], [true, false, true]);
+  // Con più tratti (variante del manuale) il conto dell'alveare cambia.
+  const piu = VS.fasiGuida({ todo, compendio, campo: null, fase: 1, alveare: alv, varianti: { conta: "piu" }, t: tr });
+  assert.equal(piu.fase.Alveare.valore, 'NTE.Guida.SuN:{"n":8,"tot":12}');
+});
+
 test("compendio: eroi d'esempio e ambientazioni del genere, tutti se il manuale non ne ha", () => {
   const base = { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr, campo: null, confronto: [] };
   const fantasy = VS.contestoEsempi(Object.assign({}, base, { genere: "fantasy" }));
