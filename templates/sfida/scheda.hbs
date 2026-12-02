@@ -1,0 +1,160 @@
+<section class="nte-sfida-scheda{{#if modifica}} in-modifica{{/if}}">
+  <header class="nte-testata">
+    <div class="nte-ritratto-box">
+      <button type="button" class="nte-ritratto" data-action="ritratto" {{#unless modifica}}disabled{{/unless}} aria-label="{{localize 'NTE.Ritratto.Cambia'}}">
+        <img src="{{actor.img}}" alt="">
+      </button>
+    </div>
+    <div class="nte-identita">
+      {{#if modifica}}
+      <input type="text" class="nte-nome" name="name" value="{{actor.name}}" placeholder="{{localize 'NTE.Campo.Nome'}}" aria-label="{{localize 'NTE.Sfida.Nome'}}">
+      <label class="nte-campo-riga">
+        <span class="nte-etichetta">{{localize "NTE.Sfida.TipoEtichetta"}}</span>
+        <select name="system.tipo">{{#each tipi}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+      </label>
+      {{else}}
+      <h1 class="nte-nome">{{actor.name}}</h1>
+      <span class="nte-sfida-tipo">{{etichettaTipo}}</span>
+      {{/if}}
+    </div>
+    {{#if editable}}
+    <div class="nte-comandi">
+      <div class="nte-modi" role="group" aria-label="{{localize 'NTE.Modo.Gruppo'}}">
+        <button type="button" data-action="modo" data-modo="gioco" aria-pressed="{{gioco}}">{{localize "NTE.Modo.Gioco"}}</button>
+        <button type="button" data-action="modo" data-modo="modifica" aria-pressed="{{modifica}}">{{localize "NTE.Modo.Modifica"}}</button>
+      </div>
+    </div>
+    {{/if}}
+  </header>
+
+  <div class="nte-sfida-corpo">
+    {{#if modifica}}{{#if vuota}}
+    <section class="nte-blocco nte-sfida-esempi">
+      <h2>{{localize "NTE.Sfida.Esempi"}}</h2>
+      <p class="nte-nota">{{localize "NTE.Sfida.EsempiNota"}}</p>
+      <div class="nte-chips">{{#each esempi}}<button type="button" class="nte-chip" data-action="esempio" data-id="{{id}}">{{nome}}</button>{{/each}}</div>
+    </section>
+    {{/if}}{{/if}}
+
+    <section class="nte-blocco">
+      <h2>{{localize "NTE.Sfida.Descrizione"}}</h2>
+      {{#if modifica}}
+      <textarea name="system.descrizione" rows="3" placeholder="{{localize 'NTE.Sfida.DescrizionePlaceholder'}}" aria-label="{{localize 'NTE.Sfida.Descrizione'}}">{{system.descrizione}}</textarea>
+      {{else if system.descrizione}}
+      <p class="nte-sfida-testo">{{system.descrizione}}</p>
+      {{else}}
+      <p class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</p>
+      {{/if}}
+    </section>
+
+    <section class="nte-blocco">
+      <h2>{{localize "NTE.Sfida.Prove"}}</h2>
+      {{#if modifica}}
+      <div class="nte-sfida-generale">
+        <span>{{localize "NTE.Sfida.AffrontareE"}}</span>
+        <select name="system.difficolta" aria-label="{{localize 'NTE.Prova.Difficolta'}}">{{#each difficolta}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+        <select name="system.pericolo" aria-label="{{localize 'NTE.Prova.Pericolo'}}">{{#each pericoli}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+      </div>
+      <div class="nte-blocco-testa">
+        <h3>{{localize "NTE.Sfida.Eccezioni"}}</h3>
+        <button type="button" class="nte-icona" data-action="aggiungi" data-lista="eccezioni" aria-label="{{localize 'NTE.Sfida.AggiungiEccezione'}}" title="{{localize 'NTE.Sfida.AggiungiEccezione'}}"><i class="fa-solid fa-plus" inert></i></button>
+      </div>
+      {{#each eccezioni}}
+      <div class="nte-sfida-eccezione">
+        <input type="text" id="{{id}}" value="{{prova}}" data-lista="eccezioni" data-indice="{{i}}" data-chiave="prova" placeholder="{{localize 'NTE.Sfida.Eccezione'}}" aria-label="{{localize 'NTE.Sfida.Eccezione'}}">
+        <select data-lista="eccezioni" data-indice="{{i}}" data-chiave="difficolta" aria-label="{{localize 'NTE.Prova.Difficolta'}}">{{#each difficolta}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+        <select data-lista="eccezioni" data-indice="{{i}}" data-chiave="pericolo" data-numero aria-label="{{localize 'NTE.Prova.Pericolo'}}">{{#each pericoli}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+        <button type="button" class="nte-icona" data-action="togli" data-lista="eccezioni" data-indice="{{i}}" aria-label="{{localize 'NTE.Sfida.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      {{else}}
+      <p class="nte-nota">{{localize "NTE.Sfida.EccezioniNota"}}</p>
+      {{/each}}
+      {{else}}
+      <ul class="nte-sfida-righe">
+        {{#each righe}}
+        <li class="{{#if impossibile}}impossibile{{/if}}">
+          <span class="nte-sfida-prova">{{prova}}</span>
+          <span class="nte-sfida-valori">{{etichettaDifficolta}}{{#if etichettaPericolo}} · {{etichettaPericolo}}{{/if}}</span>
+          {{#if puoUsare}}<button type="button" class="nte-secondario nte-usa" data-action="usa" data-indice="{{indice}}" title="{{localize 'NTE.Sfida.UsaTitolo'}}">{{localize "NTE.Sfida.Usa"}}</button>{{/if}}
+        </li>
+        {{/each}}
+      </ul>
+      {{/if}}
+    </section>
+
+    <div class="nte-sfida-due">
+      <section class="nte-blocco">
+        <div class="nte-blocco-testa">
+          <h2>{{localize "NTE.Sfida.Sventure"}}</h2>
+          {{#if modifica}}<button type="button" class="nte-icona" data-action="aggiungi" data-lista="sventure" aria-label="{{localize 'NTE.Sfida.AggiungiSventura'}}" title="{{localize 'NTE.Sfida.AggiungiSventura'}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+        </div>
+        {{#if modifica}}
+        {{#each sventure}}
+        <div class="nte-riga-modifica">
+          <input type="text" id="{{id}}" value="{{testo}}" data-lista="sventure" data-indice="{{i}}" data-chiave="testo" aria-label="{{localize 'NTE.Sfida.Sventure'}}">
+          <button type="button" class="nte-icona" data-action="togli" data-lista="sventure" data-indice="{{i}}" aria-label="{{localize 'NTE.Sfida.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        {{/each}}
+        {{else}}
+        <ul class="nte-elenco">{{#each sventure}}<li>{{testo}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</li>{{/each}}</ul>
+        {{/if}}
+      </section>
+
+      <section class="nte-blocco">
+        <div class="nte-blocco-testa">
+          <h2>{{localize "NTE.Sfida.Complicazioni"}}</h2>
+          {{#if modifica}}<button type="button" class="nte-icona" data-action="aggiungi" data-lista="complicazioni" aria-label="{{localize 'NTE.Sfida.AggiungiComplicazione'}}" title="{{localize 'NTE.Sfida.AggiungiComplicazione'}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+        </div>
+        {{#if modifica}}
+        {{#each complicazioni}}
+        <div class="nte-riga-modifica">
+          <input type="text" id="{{id}}" value="{{testo}}" data-lista="complicazioni" data-indice="{{i}}" data-chiave="testo" aria-label="{{localize 'NTE.Sfida.Complicazioni'}}">
+          <button type="button" class="nte-icona" data-action="togli" data-lista="complicazioni" data-indice="{{i}}" aria-label="{{localize 'NTE.Sfida.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        {{/each}}
+        {{else}}
+        <ul class="nte-elenco">{{#each complicazioni}}<li>{{testo}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</li>{{/each}}</ul>
+        {{/if}}
+      </section>
+    </div>
+
+    <section class="nte-blocco">
+      <div class="nte-blocco-testa">
+        <h2>{{localize "NTE.Sfida.Approfondimenti"}}</h2>
+        {{#if modifica}}<button type="button" class="nte-icona" data-action="aggiungi" data-lista="approfondimenti" aria-label="{{localize 'NTE.Sfida.AggiungiApprofondimento'}}" title="{{localize 'NTE.Sfida.AggiungiApprofondimento'}}"><i class="fa-solid fa-plus" inert></i></button>{{/if}}
+      </div>
+      {{#if modifica}}
+      {{#each approfondimenti}}
+      <div class="nte-sfida-approfondimento">
+        <div class="nte-riga-modifica">
+          <select data-lista="approfondimenti" data-indice="{{i}}" data-chiave="domanda" aria-label="{{localize 'NTE.Sfida.DomandaEtichetta'}}">{{#each domande}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
+          <button type="button" class="nte-icona" data-action="togli" data-lista="approfondimenti" data-indice="{{i}}" aria-label="{{localize 'NTE.Sfida.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        <textarea id="{{id}}" rows="3" data-lista="approfondimenti" data-indice="{{i}}" data-chiave="risposta" aria-label="{{localize 'NTE.Sfida.Risposta'}}">{{risposta}}</textarea>
+      </div>
+      {{/each}}
+      {{else}}
+      {{#each approfondimenti}}
+      <div class="nte-sfida-risposta">
+        {{#if domanda}}<strong>{{domanda}}</strong>{{/if}}
+        <p class="nte-sfida-testo">{{risposta}}</p>
+      </div>
+      {{else}}
+      <p class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</p>
+      {{/each}}
+      {{/if}}
+    </section>
+
+    <section class="nte-blocco">
+      <h2>{{localize "NTE.Sfida.Regole"}}</h2>
+      {{#if modifica}}
+      <p class="nte-nota">{{localize "NTE.Sfida.RegoleNota"}}</p>
+      <textarea name="system.regole" rows="3" aria-label="{{localize 'NTE.Sfida.Regole'}}">{{system.regole}}</textarea>
+      {{else if system.regole}}
+      <p class="nte-sfida-testo">{{system.regole}}</p>
+      {{else}}
+      <p class="nte-vuoto">{{localize "NTE.Sfida.NessunaVoce"}}</p>
+      {{/if}}
+    </section>
+  </div>
+</section>

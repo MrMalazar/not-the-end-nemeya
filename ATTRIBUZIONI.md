@@ -10,6 +10,7 @@ Sono tratti dal manuale, e restano sotto la stessa licenza:
 
 - gli esempi della creazione guidata (`module/data/esempi.mjs`): frasi, archetipi, qualità, abilità, tratti alternativi, le cinque ambientazioni e le schede degli eroi;
 - le domande e le frasi della guida (`lang/it.json`, sezione `NTE.Guida`);
+- le tre sfide d'esempio e le loro regole avanzate (`module/data/sfide-esempi.mjs`) e le domande di approfondimento delle sfide;
 - i nomi dei livelli di difficoltà e di pericolo.
 
 Licenza: https://creativecommons.org/licenses/by-nc-sa/3.0/it/

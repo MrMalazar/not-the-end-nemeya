@@ -150,3 +150,52 @@ test("guida: elenco di quel che manca", () => {
   assert.equal(g.motivo, "NTE.Guida.Blocco.Abilita");
   assert.equal(V.testoGuida("esagono:18", sys.alveare, {}, 0, t).motivo, "NTE.Guida.Blocco.Vicina");
 });
+
+import * as F from "../module/logic/sfida.mjs";
+import { SFIDE_ESEMPIO } from "../module/data/sfide-esempi.mjs";
+
+test("sfida: l'eccezione senza pericolo eredita quello della sfida", () => {
+  assert.equal(F.pericoloEffettivo(-1, 3), 3);
+  assert.equal(F.pericoloEffettivo(0, 3), 0);
+  assert.equal(F.pericoloEffettivo(2, 3), 2);
+});
+
+test("sfida: righe e richiesta dal Barone Cornelius", () => {
+  const b = SFIDE_ESEMPIO.find(x => x.id === "cornelius");
+  const sys = { difficolta: b.difficolta, pericolo: b.pericolo, eccezioni: b.eccezioni };
+  const r = F.righe(sys, t);
+  assert.equal(r.length, 3);
+  assert.equal(r[0].difficolta, 4);
+  assert.equal(r[0].pericolo, 3);
+  assert.equal(r[2].pericolo, 3);
+  const req = F.richiesta(b.nome, sys, 0, t);
+  assert.deepEqual([req.difficolta, req.pericolo], [5, 2]);
+  assert.equal(req.obiettivo, "Affrontarlo in duello · Il Barone Cornelius");
+});
+
+test("sfida: una prova impossibile non si manda", () => {
+  const d = SFIDE_ESEMPIO.find(x => x.id === "dedalo");
+  const sys = { difficolta: d.difficolta, pericolo: d.pericolo, eccezioni: d.eccezioni };
+  assert.equal(F.richiesta(d.nome, sys, 0, t), null);
+  assert.equal(F.righe(sys, t)[1].puoUsare, false);
+  assert.equal(F.richiesta(d.nome, sys, 1, t).pericolo, 0);
+});
+
+test("sfida: gli esempi del manuale rispettano i valori ammessi", () => {
+  for (const e of SFIDE_ESEMPIO) {
+    assert.ok(F.TIPI.includes(e.tipo), e.id);
+    assert.ok(F.DIFFICOLTA.includes(e.difficolta), e.id);
+    assert.ok(F.PERICOLI.includes(e.pericolo), e.id);
+    for (const x of e.eccezioni) {
+      assert.ok(F.DIFFICOLTA.includes(x.difficolta), `${e.id} ${x.prova}`);
+      assert.ok(F.PERICOLI_ECCEZIONE.includes(x.pericolo), `${e.id} ${x.prova}`);
+    }
+  }
+});
+
+test("colore: testo bianco sui colori scuri, scuro su quelli chiari", () => {
+  assert.equal(V.testoSopra("#9A521F"), "#FFFFFF");
+  assert.equal(V.testoSopra("#1F6E68"), "#FFFFFF");
+  assert.equal(V.testoSopra("#F2D14B"), "#15161B");
+  assert.equal(V.testoSopra("nonsense"), "#FFFFFF");
+});

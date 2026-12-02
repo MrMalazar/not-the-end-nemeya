@@ -104,6 +104,20 @@ export class ProvaApp extends HandlebarsApplicationMixin(ApplicationV2) {
     this.#aggiornaScheda();
   }
 
+  /** Dalla richiesta del narratore in chat: obiettivo, difficoltà e pericolo già compilati. */
+  impostaRichiesta(r) {
+    if (this.s.fase !== "componi") this.nuova();
+    const d = Number(r?.difficolta);
+    const p = Number(r?.pericolo);
+    Object.assign(this.s, {
+      obiettivo: String(r?.obiettivo ?? ""),
+      difficolta: NTE.difficolta.includes(d) ? d : 3,
+      pericolo: NTE.pericoli.includes(p) ? p : 0
+    });
+    this.render({ force: true });
+    this.#aggiornaScheda();
+  }
+
   trattiInGioco() {
     return this.s.fase === "chiusa" ? new Set() : this.s.tratti;
   }

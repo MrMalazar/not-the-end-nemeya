@@ -4,6 +4,18 @@
  */
 import * as A from "./alveare.mjs";
 
+/** Testo bianco o scuro sopra un colore, quello che si legge meglio (WCAG). */
+export function testoSopra(colore) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(colore || "").trim());
+  if (!m) return "#FFFFFF";
+  const lin = c => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const [r, g, b] = [0, 2, 4].map(i => lin(parseInt(m[1].slice(i, i + 2), 16)));
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const conBianco = 1.05 / (L + 0.05);
+  const conScuro = (L + 0.05) / (0.0105 + 0.05);
+  return conBianco >= conScuro ? "#FFFFFF" : "#15161B";
+}
+
 export function esagoni(alveare, o) {
   const alv = A.normalizza(alveare);
   return A.POSIZIONI.map((p, i) => {
@@ -30,6 +42,8 @@ export function esagoni(alveare, o) {
       i,
       x: p[0],
       y: p[1],
+      sx: (p[0] / A.LARGHEZZA * 100).toFixed(3),
+      sy: (p[1] / A.ALTEZZA * 100).toFixed(3),
       tipo,
       testo: e.testo,
       tag,

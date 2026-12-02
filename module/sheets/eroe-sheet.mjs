@@ -118,6 +118,7 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     Object.assign(ctx, {
       actor,
       system: sys,
+      coloreLibero: !NTE.colori.some(c => c.valore.toLowerCase() === String(accento).toLowerCase()),
       modifica,
       gioco: !modifica,
       editable: this.isEditable,
@@ -178,6 +179,9 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // Il colore dell'eroe vale per tutta la finestra: intestazione, sfondo, alveare, guida.
+    this.element.style.setProperty("--nte-accento", context.accento);
+    this.element.style.setProperty("--nte-su-accento", V.testoSopra(context.accento));
     this.element.classList.toggle("con-guida", !!context.guida);
     if (this._bottoneGuida) {
       this._bottoneGuida.setAttribute("aria-pressed", String(!!context.guida));

@@ -1,6 +1,8 @@
-import { SISTEMA, NTE, percorso, precarica } from "./config.mjs";
+import { SISTEMA, NTE, percorso, precarica, t } from "./config.mjs";
 import { EroeData } from "./data/eroe.mjs";
+import { SfidaData } from "./data/sfida.mjs";
 import { EroeSheet } from "./sheets/eroe-sheet.mjs";
+import { SfidaSheet } from "./sheets/sfida-sheet.mjs";
 import { ProvaApp } from "./apps/prova.mjs";
 import { SacchettoLibero } from "./apps/sacchetto-libero.mjs";
 import { GettoniNarratore, registraGettoni } from "./apps/gettoni-narratore.mjs";
@@ -8,12 +10,16 @@ import { GettoniNarratore, registraGettoni } from "./apps/gettoni-narratore.mjs"
 Hooks.once("init", () => {
   CONFIG.NTE = NTE;
   CONFIG.Actor.dataModels.eroe = EroeData;
+  CONFIG.Actor.dataModels.sfida = SfidaData;
 
-  const opzioniScheda = { types: ["eroe"], makeDefault: true, label: "NTE.Scheda.Eroe" };
   const ConfigScheda = foundry.applications?.apps?.DocumentSheetConfig;
   const ClasseAttore = foundry.documents?.Actor ?? globalThis.Actor;
-  if (ConfigScheda?.registerSheet && ClasseAttore) ConfigScheda.registerSheet(ClasseAttore, SISTEMA, EroeSheet, opzioniScheda);
-  else (foundry.documents?.collections?.Actors ?? globalThis.Actors).registerSheet(SISTEMA, EroeSheet, opzioniScheda);
+  const registra = (classe, opzioni) => {
+    if (ConfigScheda?.registerSheet && ClasseAttore) ConfigScheda.registerSheet(ClasseAttore, SISTEMA, classe, opzioni);
+    else (foundry.documents?.collections?.Actors ?? globalThis.Actors).registerSheet(SISTEMA, classe, opzioni);
+  };
+  registra(EroeSheet, { types: ["eroe"], makeDefault: true, label: "NTE.Scheda.Eroe" });
+  registra(SfidaSheet, { types: ["sfida"], makeDefault: true, label: "NTE.Scheda.Sfida" });
 
   game.settings.register(SISTEMA, "probabilita", {
     name: "NTE.Impostazioni.Probabilita.Nome",
@@ -35,6 +41,8 @@ Hooks.once("init", () => {
   precarica([
     percorso("templates/eroe/scheda.hbs"),
     percorso("templates/eroe/guida.hbs"),
+    percorso("templates/sfida/scheda.hbs"),
+    percorso("templates/chat/richiesta.hbs"),
     percorso("templates/apps/prova.hbs"),
     percorso("templates/apps/sacchetto.hbs"),
     percorso("templates/apps/gettoni.hbs"),
@@ -83,3 +91,28 @@ Hooks.on("createChatMessage", message => {
   const dati = message.getFlag(SISTEMA, "alNarratore");
   if (dati) registraGettoni(dati);
 });
+
+/** Il bottone «Affronta» della richiesta di prova apre la prova per l'eroe di chi clicca. */
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const r = message.getFlag(SISTEMA, "richiesta");
+  const bottone = r && html?.querySelector?.(".nte-affronta");
+  if (!bottone) return;
+  bottone.addEventListener("click", ev => {
+    ev.preventDefault();
+    const eroe = eroeDellUtente();
+    if (!eroe) {
+      ui.notifications.warn(t("NTE.Richiesta.NessunEroe"));
+      return;
+    }
+    ProvaApp.perAttore(eroe).impostaRichiesta(r);
+  });
+});
+
+function eroeDellUtente() {
+  const daToken = (globalThis.canvas?.tokens?.controlled ?? []).map(tk => tk.actor).find(a => a?.type === "eroe" && a.isOwner);
+  if (daToken) return daToken;
+  const pg = game.user.character;
+  if (pg?.type === "eroe" && pg.isOwner) return pg;
+  if (game.user.isGM) return null;
+  return game.actors.find(a => a.type === "eroe" && a.isOwner) ?? null;
+}

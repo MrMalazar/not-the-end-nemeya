@@ -34,19 +34,26 @@
       <button type="button" class="nte-primario" data-action="prova"><i class="fa-solid fa-circle-half-stroke" inert></i>{{localize "NTE.Prova.Nuova"}}</button>
       {{/if}}
       {{#if modifica}}
-      <div class="nte-colori" role="group" aria-label="{{localize 'NTE.Colore.Gruppo'}}">
-        {{#each colori}}
-        <button type="button" class="nte-colore" data-action="colore" data-colore="{{valore}}" aria-pressed="{{scelto}}" aria-label="{{etichetta}}" title="{{etichetta}}" style="--c: {{valore}};"></button>
-        {{/each}}
+      <div class="nte-colori-box">
+        <span class="nte-etichetta" id="{{idBase}}-colore">{{localize "NTE.Colore.Titolo"}}</span>
+        <div class="nte-colori" role="group" aria-labelledby="{{idBase}}-colore">
+          {{#each colori}}
+          <button type="button" class="nte-colore" data-action="colore" data-colore="{{valore}}" aria-pressed="{{scelto}}" aria-label="{{etichetta}}" title="{{etichetta}}" style="--c: {{valore}};"></button>
+          {{/each}}
+          <label class="nte-colore-libero{{#if coloreLibero}} attivo{{/if}}" title="{{localize 'NTE.Colore.Libero'}}">
+            <input type="color" name="system.colore" value="{{accento}}" aria-label="{{localize 'NTE.Colore.Libero'}}">
+          </label>
+        </div>
       </div>
       {{/if}}
     </div>
   </header>
 
   <div class="nte-scheda-corpo">
+    <div class="nte-alveare-box">
     <div class="nte-alveare" role="group" aria-label="{{localize 'NTE.Alveare'}}">
       {{#each esagoni}}
-      <div class="nte-esagono {{classi}}" style="left: {{x}}px; top: {{y}}px;">
+      <div class="nte-esagono {{classi}}" style="left: {{sx}}%; top: {{sy}}%;">
         <svg class="nte-esagono-forma" viewBox="0 0 104 90" aria-hidden="true">
           <polygon class="esterno" points="{{@root.puntiEsterni}}"></polygon>
           <polygon class="interno" points="{{@root.puntiInterni}}"></polygon>
@@ -67,6 +74,7 @@
         {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}" aria-label="{{avviso}}">!</span>{{/if}}
       </div>
       {{/each}}
+    </div>
     </div>
 
     <div class="nte-colonna">

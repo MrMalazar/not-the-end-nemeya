@@ -1,11 +1,15 @@
 {
   "TYPES": {
     "Actor": {
-      "eroe": "Eroe"
+      "eroe": "Eroe",
+      "sfida": "Sfida (PNG)"
     }
   },
   "NTE": {
-    "Scheda": { "Eroe": "Scheda dell'eroe" },
+    "Scheda": {
+      "Eroe": "Scheda dell'eroe",
+      "Sfida": "Scheda della sfida"
+    },
     "Alveare": "Alveare",
     "Meno": "Meno",
     "Piu": "Più",
@@ -45,7 +49,9 @@
       "Togli": "Togli il rafforzamento",
       "Titolo": "Rafforzato: aggiunge 1 ○"
     },
-    "Ritratto": { "Cambia": "Cambia il ritratto" },
+    "Ritratto": {
+      "Cambia": "Cambia il ritratto"
+    },
     "Campo": {
       "Nome": "Nome",
       "NomeEroe": "Nome dell'eroe",
@@ -65,7 +71,9 @@
       "petrolio": "Petrolio",
       "blu": "Blu",
       "viola": "Viola",
-      "oliva": "Oliva"
+      "oliva": "Oliva",
+      "Titolo": "Colore della scheda",
+      "Libero": "Scegli un altro colore"
     },
     "Sventura": {
       "Titolo": "Sventure",
@@ -344,6 +352,66 @@
         "Nome": "Mostra le probabilità",
         "Suggerimento": "Nella finestra della prova mostra la probabilità di estrarre almeno un ○ e di uscire di scena. Opzione personale di ogni giocatore."
       }
+    },
+    "Sfida": {
+      "Nome": "Nome della sfida",
+      "TipoEtichetta": "Tipo",
+      "Tipo": {
+        "persona": "Persona",
+        "gruppo": "Gruppo",
+        "luogo": "Luogo",
+        "oggetto": "Oggetto",
+        "situazione": "Situazione",
+        "fazione": "Fazione"
+      },
+      "Esempi": "Esempi del manuale",
+      "EsempiNota": "Riempie la scheda con una delle sfide d'esempio del manuale.",
+      "Descrizione": "Chi o cosa è",
+      "DescrizionePlaceholder": "Che cosa è, che aspetto ha, le sue caratteristiche salienti",
+      "Prove": "Difficoltà e pericolo delle prove",
+      "Affrontare": "Affrontare questa sfida",
+      "AffrontareE": "Affrontare questa sfida è",
+      "Eccezioni": "Eccezioni",
+      "EccezioniNota": "Le prove che fanno eccezione: punti di forza e di debolezza della sfida.",
+      "Eccezione": "Prova",
+      "AggiungiEccezione": "Aggiungi un'eccezione",
+      "Usa": "Usa",
+      "UsaTitolo": "Manda in chat la richiesta di prova",
+      "Impossibile": "Impossibile",
+      "Esci": "esci con {n} ●",
+      "PerNiente": "per niente pericolosa",
+      "ComeSfida": "(come la sfida)",
+      "PericoloCome": "Pericolo come la sfida",
+      "Sventure": "Possibili sventure",
+      "Complicazioni": "Possibili complicazioni",
+      "AggiungiSventura": "Aggiungi una sventura possibile",
+      "AggiungiComplicazione": "Aggiungi una complicazione possibile",
+      "Approfondimenti": "Approfondimenti",
+      "AggiungiApprofondimento": "Aggiungi un approfondimento",
+      "DomandaEtichetta": "Domanda",
+      "Risposta": "Risposta",
+      "Domanda": {
+        "nota": "Nota libera",
+        "segreti": "Quali sono i suoi segreti?",
+        "debolezze": "Quali sono le sue debolezze?",
+        "ragione": "Qual è la sua ragion d'essere?",
+        "chiSa": "Chi sa tutto sul suo conto?",
+        "dove": "Dove si trova?",
+        "come": "Come agisce?",
+        "origini": "Quali sono le sue origini?",
+        "momenti": "Quali momenti hanno definito ciò che è?",
+        "custodisce": "Cosa custodisce di prezioso?",
+        "beneRovina": "Chi farebbe di tutto per il suo bene o per la sua rovina?"
+      },
+      "Regole": "Regole speciali",
+      "RegoleNota": "Per le sfide avanzate: uno o due modi particolari in cui i giocatori potranno o dovranno spendere ●.",
+      "Togli": "Rimuovi",
+      "NessunaVoce": "Niente da segnare"
+    },
+    "Richiesta": {
+      "Titolo": "Richiesta di prova",
+      "Affronta": "Affronta",
+      "NessunEroe": "Seleziona il token del tuo eroe, oppure assegnati un eroe come personaggio."
     }
   }
 }

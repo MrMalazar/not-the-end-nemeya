@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
 Sistema per Foundry VTT (versione 13) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.1.0, prima prova.
+Non è un prodotto ufficiale. Versione 0.2.0, in prova.
 
 ## Installazione
 
@@ -17,10 +17,12 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 
 | Parte | Cosa fa |
 | --- | --- |
-| Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, colore, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati |
+| Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati; il colore scelto tinge tutta la scheda, che si adatta alla larghezza della finestra |
 | Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
 | Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti, compendio con esempi, ambientazioni e schede da confrontare |
 | Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo, estrazione da 1 a 4, rischio fino a 5, spesa dei gettoni, riepilogo in chat |
+| Sfida (PNG) | Scheda del narratore con i cinque passi del manuale: descrizione, difficoltà e pericolo, eccezioni con «Usa», sventure e complicazioni possibili, approfondimenti, regole speciali; tre esempi del manuale |
+| Richiesta di prova | «Usa» manda la prova in chat; chi gioca la apre con «Affronta», già compilata per il suo eroe |
 | Sacchetto libero | Estrazione a mano con il rischio, visibile a tutti, al narratore o solo a sé |
 | Gettoni del narratore | I ● del rischio e delle complicazioni, da spendere sugli eroi |
 
