@@ -1125,7 +1125,93 @@
 .nte-eroe .nte-famiglia.attiva { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); }
 .nte-eroe .nte-famiglia.attiva .nte-famiglia-conta { color: inherit; opacity: .8; }
 
-.nte-eroe .nte-ruoli { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 6px; }
+/* Ruoli: cento per categoria, in ordine alfabetico e divisi per lettera */
+.nte-eroe .nte-ruoli-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.nte-eroe .nte-ruoli-conta { font-size: 12.5px; font-weight: 600; color: var(--nte-tenue); }
+
+.nte-eroe .nte-caso {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--nte-linea-forte);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nte-eroe .nte-caso:hover { border-color: var(--nte-accento); }
+
+.nte-eroe .nte-indice {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin: 0 -4px;
+  padding: 4px;
+  background: var(--nte-carta-chiara);
+  border-bottom: 1px solid var(--nte-linea);
+}
+
+.nte-eroe .nte-indice button {
+  flex: none;
+  width: 22px;
+  min-width: 0;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--nte-inchiostro);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.nte-eroe .nte-indice button:hover { border-color: var(--nte-accento); }
+.nte-eroe .nte-indice button:disabled { opacity: .28; cursor: default; border-color: transparent; }
+
+.nte-eroe .nte-ruoli { display: flex; flex-direction: column; gap: 10px; }
+
+.nte-eroe .nte-gruppo {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 8px;
+  scroll-margin-top: 64px;
+}
+
+.nte-eroe .nte-lettera {
+  padding-top: 8px;
+  font-family: var(--nte-font-titoli);
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--nte-accento-testo);
+}
+
+.nte-eroe .nte-ruoli-altri { grid-template-columns: minmax(0, 1fr); padding-top: 8px; border-top: 1px dashed var(--nte-linea-forte); }
+
+.nte-eroe .nte-lettera-lunga {
+  padding: 0;
+  font-size: 11.5px;
+  letter-spacing: .08em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+
+.nte-eroe .nte-ruoli-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.nte-eroe .nte-ruolo-famiglia { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; color: var(--nte-tenue); }
+.nte-eroe .nte-ruolo.attivo .nte-ruolo-famiglia { color: inherit; opacity: .8; }
 
 .nte-eroe .nte-ruolo {
   width: 100%;

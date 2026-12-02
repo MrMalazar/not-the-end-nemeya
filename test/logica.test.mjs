@@ -276,6 +276,11 @@ test("colore: testo bianco sui colori scuri, scuro su quelli chiari", () => {
 /* Raccoglitori per genere */
 
 const { GENERI } = await import("../module/data/raccoglitori.mjs");
+const CARICA = await import("../module/data/carica.mjs");
+// I ruoli stanno in un file per genere: qui si caricano tutti, come farebbe il compendio aprendo ogni genere.
+const PIENI = {};
+for (const g of GENERI) PIENI[g.id] = await CARICA.ruoliGenere(g.id);
+const conRuoliDi = id => VS.conRuoli(GENERI, id, PIENI[id]);
 const { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH } = await import("../module/data/esempi.mjs");
 const VS = await import("../module/logic/scheda.mjs");
 const tr = (k, d) => (d ? `${k}:${JSON.stringify(d)}` : k);
@@ -302,20 +307,30 @@ test("raccoglitori: id unici, almeno un archetipo, niente parole ripetute", () =
   assert.deepEqual(GENERI.map(g => g.id), ["fantasy", "fantascienza", "mondo-reale", "storico", "horror", "fiaba"]);
 });
 
-test("ruoli: almeno 100 per genere, 3 qualità e 4 abilità, famiglie collegate a raccoglitori veri", () => {
+test("ruoli: cento per categoria, 3 qualità e 4 abilità, nomi unici nel genere, categorie di una parola", () => {
   for (const g of GENERI) {
-    const ruoli = g.famiglie.flatMap(f => f.ruoli);
-    assert.ok(ruoli.length >= 100, `${g.id}: ${ruoli.length} ruoli`);
+    const famiglie = PIENI[g.id];
+    assert.ok(famiglie, `${g.id}: file dei ruoli mancante`);
+    // Le famiglie del file sono quelle di raccoglitori.mjs, nello stesso ordine e con lo stesso conto.
+    assert.deepEqual(famiglie.map(f => f.id), g.famiglie.map(f => f.id), `${g.id}: famiglie diverse`);
+    assert.deepEqual(famiglie.map(f => f.n), g.famiglie.map(f => f.n), `${g.id}: conti diversi`);
+    const ruoli = famiglie.flatMap(f => f.ruoli);
+    assert.equal(ruoli.length, 1000, `${g.id}: ${ruoli.length} ruoli`);
     assert.equal(new Set(ruoli.map(r => r.id)).size, ruoli.length, `${g.id}: id ripetuti`);
-    assert.equal(new Set(g.famiglie.map(f => f.id)).size, g.famiglie.length, `${g.id}: famiglie ripetute`);
+    assert.equal(new Set(ruoli.map(r => r.nome.toLowerCase())).size, ruoli.length, `${g.id}: nomi ripetuti`);
+    assert.equal(new Set(famiglie.map(f => f.id)).size, famiglie.length, `${g.id}: famiglie ripetute`);
     const raccoglitori = new Set(g.raccoglitori.map(r => r.id));
-    for (const f of g.famiglie) {
+    for (const f of famiglie) {
+      assert.equal(f.ruoli.length, 100, `${g.id}/${f.id}: ${f.ruoli.length} ruoli`);
       assert.equal(f.nome.split(/\s+/).length, 1, `${g.id}/${f.id}: «${f.nome}» deve essere una parola sola`);
       for (const id of f.raccoglitori) assert.ok(raccoglitori.has(id), `${g.id}/${f.id} → ${id}`);
       for (const r of f.ruoli) {
+        assert.ok(r.id, `${g.id}: ruolo senza id («${r.nome}»)`);
         assert.equal(r.qualita.length, 3, `${g.id}/${r.id} qualità`);
         assert.equal(r.abilita.length, 4, `${g.id}/${r.id} abilità`);
-        for (const x of [r.nome, ...r.qualita, ...r.abilita]) assert.ok(x.length <= 26 && !x.includes("—"), `${g.id}/${r.id}: «${x}»`);
+        const tratti = [r.nome, ...r.qualita, ...r.abilita];
+        for (const x of tratti) assert.ok(x && x.length <= 26 && !/[—–]/.test(x), `${g.id}/${r.id}: «${x}»`);
+        assert.equal(new Set(tratti.map(x => x.toLowerCase())).size, tratti.length, `${g.id}/${r.id}: tratto ripetuto`);
       }
     }
   }
@@ -323,7 +338,7 @@ test("ruoli: almeno 100 per genere, 3 qualità e 4 abilità, famiglie collegate 
 
 test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità accanto a una qualità", () => {
   for (const g of GENERI) {
-    for (const r of g.famiglie.flatMap(f => f.ruoli)) {
+    for (const r of PIENI[g.id].flatMap(f => f.ruoli)) {
       const alv = A.daTratti(VS.trattiRuolo(r));
       const c = A.conta(alv);
       assert.equal(alv[0].testo, r.nome);
@@ -334,23 +349,64 @@ test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità acca
   }
 });
 
+test("carica: lo stesso id del costruttore, e i ruoli si caricano una volta sola", async () => {
+  assert.equal(CARICA.slug("Città d'acciaio è già qui"), "citta-d-acciaio-e-gia-qui");
+  assert.equal(CARICA.slug("  Maestro d’armi  "), "maestro-d-armi");
+  assert.equal(await CARICA.ruoliGenere("fiaba"), PIENI.fiaba);
+  assert.equal(CARICA.ruoliCaricati("fiaba"), PIENI.fiaba);
+  assert.equal(await CARICA.ruoliGenere(""), null);
+  // Senza ruoli caricati GENERI resta com'è; con i ruoli cambia solo il genere chiesto.
+  assert.equal(VS.conRuoli(GENERI, "fiaba", null), GENERI);
+  const pieni = conRuoliDi("fiaba");
+  assert.equal(pieni.find(g => g.id === "fiaba").famiglie, PIENI.fiaba);
+  assert.equal(pieni.find(g => g.id === "fantasy"), GENERI.find(g => g.id === "fantasy"));
+});
+
 test("compendio: id sconosciuti tornano ai primi, il ruolo della ricerca porta con sé la famiglia", () => {
   const vuoto = VS.scegliRuolo(GENERI, "nessuno", "nessuna", null);
   assert.equal(vuoto.g.id, "fantasy");
   assert.equal(vuoto.f.id, GENERI[0].famiglie[0].id);
   assert.equal(vuoto.r, null);
-  const cuoco = VS.scegliRuolo(GENERI, "mondo-reale", "uffici", "cuoco");
+  // Senza ruoli caricati nessun ruolo si trova, ma niente si rompe.
+  assert.equal(VS.scegliRuolo(GENERI, "mondo-reale", "cucina", "cuoco").r, null);
+  const generi = conRuoliDi("mondo-reale");
+  const cuoco = VS.scegliRuolo(generi, "mondo-reale", "uffici", "cuoco");
   assert.equal(cuoco.f.id, "cucina");
   assert.equal(cuoco.r.nome, "Cuoco");
-  const c = VS.contestoCompendio({ GENERI, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
+  const c = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
   assert.equal(c.generi.filter(x => x.attivo).length, 1);
   assert.equal(c.famiglie.find(x => x.attiva).id, "cucina");
-  assert.equal(c.ruoli.length, 100);
-  assert.equal(c.ruoli.filter(x => !x.altra).length, 10);
+  assert.ok(c.famiglie.every(x => x.n === 100));
+  assert.equal(c.ruoli.length, 1000);
+  assert.equal(c.nGenere, 1000);
+  assert.equal(c.nRuoli, 100);
+  assert.equal(c.ruoli.filter(x => !x.altra).length, 100);
+  assert.equal(c.altriRuoli.length, 900);
+  assert.ok(c.altriRuoli.every(x => x.famigliaNome && x.famiglia !== "cucina"));
   assert.ok(c.ruoli.find(x => x.id === "cuoco").attivo);
   assert.ok(c.ruoli.find(x => x.id === "cuoco").filtro.includes("cucinare"));
   assert.equal(c.ruolo.nome, "Cuoco");
   assert.equal(c.ruolo.miniatura.filter(m => m.tipo !== "vuoto").length, 8);
+});
+
+test("compendio: i cento ruoli vanno in ordine alfabetico, divisi per lettera, con la scheda sotto la sua lettera", () => {
+  const generi = conRuoliDi("mondo-reale");
+  const c = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
+  const nomi = c.gruppiRuoli.flatMap(gr => gr.ruoli.map(x => x.nome));
+  assert.equal(nomi.length, 100);
+  assert.deepEqual(nomi, nomi.slice().sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" })));
+  assert.deepEqual(c.indiceRuoli, c.gruppiRuoli.map(gr => gr.lettera));
+  assert.equal(new Set(c.indiceRuoli).size, c.indiceRuoli.length);
+  for (const gr of c.gruppiRuoli) for (const x of gr.ruoli) assert.equal(VS.letteraIndice(x.nome), gr.lettera);
+  assert.deepEqual(c.gruppiRuoli.filter(gr => gr.attivo).map(gr => gr.lettera), ["C"]);
+  assert.equal(c.ruoloInCima, false);
+  // Un ruolo che non è nella categoria scelta non ha una lettera: la sua scheda va in cima.
+  const fuori = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "uffici", ruolo: "cuoco", t: tr });
+  assert.equal(fuori.ruolo.nome, "Cuoco");
+  assert.equal(fuori.famiglie.find(x => x.attiva).id, "cucina");
+  assert.equal(fuori.ruoloInCima, false);
+  assert.equal(VS.letteraIndice("Èra"), "E");
+  assert.equal(VS.letteraIndice("42"), "#");
 });
 
 test("compendio: le parole seguono il campo attivo", () => {

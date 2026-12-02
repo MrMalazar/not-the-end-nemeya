@@ -197,18 +197,24 @@
     "Compendio": {
       "Titolo": "Compendio",
       "Cerca": "Cerca un ruolo o una parola",
-      "Spiega": "Scegli il genere e cosa vuoi fare: ogni ruolo è un eroe di base da copiare tutto o da prendere a pezzi.",
+      "Spiega": "Scegli il genere e cosa vuoi fare: ogni categoria ha cento ruoli, e ogni ruolo è un eroe di base da copiare tutto o da prendere a pezzi.",
       "Passo": {
         "Genere": "Che storia giocate",
         "Famiglia": "Cosa vuoi fare",
         "Ruolo": "Il tuo ruolo"
       },
-      "NessunRuolo": "Nessun ruolo con questa parola in questo genere",
+      "NessunRuolo": "Nessun ruolo con questa parola in questo genere.",
       "Proposta": "proposta",
       "PropostaSpiega": "Ruolo scritto per questo sistema come esempio: non viene dal manuale.",
       "UsaBase": "Usa come base",
       "UsaBaseNota": "Riempie archetipo, 3 qualità e 4 abilità, e puoi annullare. Un clic su una parola mette solo quella.",
       "ScegliRuolo": "Scegli un ruolo per vedere il suo eroe di base: archetipo, 3 qualità e 4 abilità.",
+      "RuoliN": "{n} ruoli in questa categoria",
+      "Trovati": "Trovati: {n}",
+      "Caso": "A caso",
+      "CasoSpiega": "Sceglie un ruolo fra quelli che vedi: la categoria scelta oppure i risultati della ricerca.",
+      "Indice": "Salta alla lettera",
+      "AltreCategorie": "Dalle altre categorie",
       "Parole": {
         "Fonti": "Parole del manuale e di Echoes · {famiglia}",
         "Frasi": "Frasi d'esempio",

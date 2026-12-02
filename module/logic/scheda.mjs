@@ -182,7 +182,7 @@ export function scegliRuolo(GENERI, genere, famiglia, ruolo) {
   let r = null;
   if (ruolo) {
     for (const fx of (f ? [f].concat(famiglie) : famiglie)) {
-      r = fx.ruoli.find(x => x.id === ruolo) || null;
+      r = (fx.ruoli || []).find(x => x.id === ruolo) || null;
       if (r) {
         f = fx;
         break;
@@ -191,6 +191,25 @@ export function scegliRuolo(GENERI, genere, famiglia, ruolo) {
   }
   return { g, f: f || famiglie[0] || null, r };
 }
+
+/**
+ * GENERI con i ruoli di un genere al posto delle sole famiglie: raccoglitori.mjs dice quanti ruoli ha ogni famiglia,
+ * i ruoli veri arrivano da module/data/ruoli/<genere>.mjs (caricati a parte). Senza ruoli caricati resta GENERI.
+ */
+export function conRuoli(GENERI, id, famiglie) {
+  if (!famiglie) return GENERI;
+  return (GENERI || []).map(g => (g.id === id ? Object.assign({}, g, { famiglie }) : g));
+}
+
+/** La lettera sotto cui va un nome nell'indice: maiuscola e senza accento. */
+export function letteraIndice(nome) {
+  const c = String(nome).trim().charAt(0).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  return /[A-Z]/.test(c) ? c : "#";
+}
+
+// Un solo Intl.Collator: localeCompare con le opzioni ne crea uno a ogni confronto, e i ruoli di un genere sono mille.
+const ORDINE = new Intl.Collator("it", { sensitivity: "base" });
+const perNome = (a, b) => ORDINE.compare(a.nome, b.nome);
 
 /** Dove va ogni tratto di un ruolo: le posizioni più usate dagli eroi del manuale (centro, 1-3, 7-10). */
 export const POSTI_RUOLO = { qualita: [1, 2, 3], abilita: [7, 8, 9, 10] };
@@ -223,28 +242,50 @@ export function paroleFamiglia(g, f) {
   return out;
 }
 
-/** I tre passi del compendio (genere, famiglia, ruolo) e la scheda del ruolo scelto. */
+/**
+ * I tre passi del compendio (genere, famiglia, ruolo) e la scheda del ruolo scelto.
+ * I ruoli della famiglia scelta vanno in ordine alfabetico e divisi per lettera, con un indice per saltare;
+ * quelli delle altre famiglie del genere servono alla ricerca (restano nascosti finché non si cerca).
+ * ruoli: tutti i ruoli del genere in un elenco piatto, con il testo su cui cerca la ricerca.
+ */
 export function contestoCompendio(o) {
   const { g, f, r } = scegliRuolo(o.GENERI, o.genere, o.famiglia, o.ruolo);
   const ruoli = [];
   for (const fx of (g && g.famiglie) || []) {
-    for (const rx of fx.ruoli) {
+    for (const rx of fx.ruoli || []) {
       ruoli.push({
         id: rx.id,
         nome: rx.nome,
         famiglia: fx.id,
+        famigliaNome: fx.nome,
         filtro: [rx.nome].concat(rx.qualita, rx.abilita).join(" · ").toLowerCase(),
         attivo: !!r && rx.id === r.id,
         altra: !f || fx.id !== f.id
       });
     }
   }
+  const gruppi = [];
+  for (const x of ruoli.filter(x => !x.altra).sort(perNome)) {
+    const lettera = letteraIndice(x.nome);
+    let gr = gruppi[gruppi.length - 1];
+    if (!gr || gr.lettera !== lettera) gruppi.push(gr = { lettera, ruoli: [], attivo: false });
+    gr.ruoli.push(x);
+    if (x.attivo) gr.attivo = true;
+  }
+  const scheda = r ? { id: r.id, nome: r.nome, qualita: r.qualita, abilita: r.abilita, famiglia: f.nome, miniatura: A.miniatura(trattiRuolo(r)) } : null;
   return {
     generi: (o.GENERI || []).map(x => ({ id: x.id, nome: x.nome, attivo: !!g && x.id === g.id })),
     descrizioneGenere: g ? g.descrizione : "",
-    famiglie: ((g && g.famiglie) || []).map(x => ({ id: x.id, nome: x.nome, n: x.ruoli.length, attiva: !!f && x.id === f.id })),
+    famiglie: ((g && g.famiglie) || []).map(x => ({ id: x.id, nome: x.nome, n: x.n ?? (x.ruoli || []).length, attiva: !!f && x.id === f.id })),
     ruoli,
-    ruolo: r ? { id: r.id, nome: r.nome, qualita: r.qualita, abilita: r.abilita, famiglia: f.nome, miniatura: A.miniatura(trattiRuolo(r)) } : null
+    gruppiRuoli: gruppi,
+    indiceRuoli: gruppi.map(gr => gr.lettera),
+    altriRuoli: ruoli.filter(x => x.altra).sort(perNome),
+    nRuoli: ruoli.filter(x => !x.altra).length,
+    nGenere: ruoli.length,
+    ruolo: scheda,
+    // La scheda del ruolo compare sotto la sua lettera; se la lettera non c'è (ruolo di un'altra famiglia) va in cima.
+    ruoloInCima: !!scheda && !gruppi.some(gr => gr.attivo)
   };
 }
 

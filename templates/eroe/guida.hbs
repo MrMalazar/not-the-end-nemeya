@@ -1,3 +1,26 @@
+{{#*inline "schedaRuolo"}}
+      <article class="nte-ruolo-scheda" aria-label="{{@root.ruolo.nome}}">
+        <header>
+          <svg viewBox="0 0 448 485" width="52" height="56" aria-hidden="true">{{#each @root.ruolo.miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
+          <div>
+            <span class="nte-kicker" title="{{localize 'NTE.Compendio.PropostaSpiega'}}">{{@root.ruolo.famiglia}} · {{localize "NTE.Compendio.Proposta"}}</span>
+            <h3>{{@root.ruolo.nome}}</h3>
+          </div>
+        </header>
+        <div class="nte-ruolo-tratti">
+          <span class="nte-etichetta">{{localize "NTE.Tipo.archetipo"}}</span>
+          <div class="nte-chips"><button type="button" class="nte-chip" data-action="esempio" data-testo="{{@root.ruolo.nome}}" data-tipo="archetipo" data-cat="tratto">{{@root.ruolo.nome}}</button></div>
+          <span class="nte-etichetta">{{localize "NTE.Tipo.qualitaPlurale"}}</span>
+          <div class="nte-chips">{{#each @root.ruolo.qualita}}<button type="button" class="nte-chip" data-action="esempio" data-testo="{{this}}" data-tipo="qualita" data-cat="tratto">{{this}}</button>{{/each}}</div>
+          <span class="nte-etichetta">{{localize "NTE.Tipo.abilitaPlurale"}}</span>
+          <div class="nte-chips">{{#each @root.ruolo.abilita}}<button type="button" class="nte-chip" data-action="esempio" data-testo="{{this}}" data-tipo="abilita" data-cat="tratto">{{this}}</button>{{/each}}</div>
+        </div>
+        <div class="nte-ruolo-comandi">
+          <button type="button" class="nte-primario" data-action="usaRuolo" data-ruolo="{{@root.ruolo.id}}"><i class="fa-solid fa-file-import" inert></i>{{localize "NTE.Compendio.UsaBase"}}</button>
+          <span class="nte-passo-nota">{{localize "NTE.Compendio.UsaBaseNota"}}</span>
+        </div>
+      </article>
+{{/inline}}
 <aside class="nte-guida{{#unless guida}} nascosta{{/unless}}" aria-label="{{localize 'NTE.Guida.Bottone'}}">
   {{#if guida}}
   <section class="nte-guida-testa">
@@ -98,37 +121,36 @@
 
       <div class="nte-passo">
         <span class="nte-passo-titolo"><b aria-hidden="true">3</b>{{localize "NTE.Compendio.Passo.Ruolo"}}</span>
+        <div class="nte-ruoli-testa">
+          <span class="nte-ruoli-conta" data-conta-ruoli="{{localize 'NTE.Compendio.RuoliN' n=nRuoli}}" aria-live="polite">{{localize "NTE.Compendio.RuoliN" n=nRuoli}}</span>
+          <button type="button" class="nte-caso" data-action="ruoloCaso" title="{{localize 'NTE.Compendio.CasoSpiega'}}"><i class="fa-solid fa-dice" inert></i>{{localize "NTE.Compendio.Caso"}}</button>
+        </div>
+        {{#if indiceRuoli.length}}
+        <nav class="nte-indice" aria-label="{{localize 'NTE.Compendio.Indice'}}">
+          {{#each indiceRuoli}}<button type="button" data-action="lettera" data-lettera="{{this}}">{{this}}</button>{{/each}}
+        </nav>
+        {{/if}}
+        {{#unless ruolo}}<p class="nte-passo-nota nte-ruolo-vuoto">{{localize "NTE.Compendio.ScegliRuolo"}}</p>{{/unless}}
+        {{#if ruoloInCima}}{{> schedaRuolo}}{{/if}}
         <div class="nte-ruoli" role="group" aria-label="{{localize 'NTE.Compendio.Passo.Ruolo'}}">
-          {{#each ruoli}}<button type="button" class="nte-ruolo{{#if attivo}} attivo{{/if}}" data-action="ruolo" data-ruolo="{{id}}" data-famiglia="{{famiglia}}" data-filtro-ruolo="{{filtro}}" aria-pressed="{{attivo}}"{{#if altra}} data-altra hidden{{/if}}>{{nome}}</button>{{/each}}
+          {{#each gruppiRuoli}}
+          <section class="nte-gruppo" data-gruppo="{{lettera}}" aria-label="{{lettera}}">
+            <span class="nte-lettera" aria-hidden="true">{{lettera}}</span>
+            <div class="nte-ruoli-griglia">
+              {{#each ruoli}}<button type="button" class="nte-ruolo{{#if attivo}} attivo{{/if}}" data-action="ruolo" data-ruolo="{{id}}" data-famiglia="{{famiglia}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}
+            </div>
+          </section>
+          {{#if attivo}}{{> schedaRuolo}}{{/if}}
+          {{/each}}
+          <section class="nte-gruppo nte-ruoli-altri" data-altri hidden>
+            <span class="nte-lettera nte-lettera-lunga">{{localize "NTE.Compendio.AltreCategorie"}}</span>
+            <div class="nte-ruoli-griglia">
+              {{#each altriRuoli}}<button type="button" class="nte-ruolo" data-action="ruolo" data-ruolo="{{id}}" data-famiglia="{{famiglia}}" aria-pressed="false" data-altra hidden>{{nome}}<span class="nte-ruolo-famiglia">{{famigliaNome}}</span></button>{{/each}}
+            </div>
+          </section>
         </div>
         <p class="nte-vuoto" data-nessun-ruolo hidden>{{localize "NTE.Compendio.NessunRuolo"}}</p>
       </div>
-
-      {{#if ruolo}}
-      <article class="nte-ruolo-scheda" aria-label="{{ruolo.nome}}">
-        <header>
-          <svg viewBox="0 0 448 485" width="52" height="56" aria-hidden="true">{{#each ruolo.miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
-          <div>
-            <span class="nte-kicker" title="{{localize 'NTE.Compendio.PropostaSpiega'}}">{{ruolo.famiglia}} · {{localize "NTE.Compendio.Proposta"}}</span>
-            <h3>{{ruolo.nome}}</h3>
-          </div>
-        </header>
-        <div class="nte-ruolo-tratti">
-          <span class="nte-etichetta">{{localize "NTE.Tipo.archetipo"}}</span>
-          <div class="nte-chips"><button type="button" class="nte-chip" data-action="esempio" data-testo="{{ruolo.nome}}" data-tipo="archetipo" data-cat="tratto">{{ruolo.nome}}</button></div>
-          <span class="nte-etichetta">{{localize "NTE.Tipo.qualitaPlurale"}}</span>
-          <div class="nte-chips">{{#each ruolo.qualita}}<button type="button" class="nte-chip" data-action="esempio" data-testo="{{this}}" data-tipo="qualita" data-cat="tratto">{{this}}</button>{{/each}}</div>
-          <span class="nte-etichetta">{{localize "NTE.Tipo.abilitaPlurale"}}</span>
-          <div class="nte-chips">{{#each ruolo.abilita}}<button type="button" class="nte-chip" data-action="esempio" data-testo="{{this}}" data-tipo="abilita" data-cat="tratto">{{this}}</button>{{/each}}</div>
-        </div>
-        <div class="nte-ruolo-comandi">
-          <button type="button" class="nte-primario" data-action="usaRuolo" data-ruolo="{{ruolo.id}}"><i class="fa-solid fa-file-import" inert></i>{{localize "NTE.Compendio.UsaBase"}}</button>
-          <span class="nte-passo-nota">{{localize "NTE.Compendio.UsaBaseNota"}}</span>
-        </div>
-      </article>
-      {{else}}
-      <p class="nte-passo-nota nte-ruolo-vuoto">{{localize "NTE.Compendio.ScegliRuolo"}}</p>
-      {{/if}}
 
       {{#if parole.sezioni.length}}
       <div class="nte-parole">
