@@ -1,4 +1,5 @@
 import { SISTEMA, percorso, t } from "../config.mjs";
+import { ConDimensione } from "./dimensione.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -29,7 +30,7 @@ export async function registraGettoni(dati) {
 }
 
 /** Gettoni del narratore: i ● ricevuti, da spendere sugli eroi o sulla scena. */
-export class GettoniNarratore extends HandlebarsApplicationMixin(ApplicationV2) {
+export class GettoniNarratore extends ConDimensione(HandlebarsApplicationMixin(ApplicationV2)) {
   static #istanza = null;
 
   static apri() {

@@ -13,6 +13,19 @@ Sono tratti dal manuale, e restano sotto la stessa licenza:
 - le tre sfide d'esempio e le loro regole avanzate (`module/data/sfide-esempi.mjs`) e le domande di approfondimento delle sfide;
 - i nomi dei livelli di difficoltà e di pericolo.
 
+Echoes, il primo compendio di Not the End, è rilasciato nella stessa licenza (CC BY-NC-SA 3.0 IT).
+I raccoglitori per genere (`module/data/raccoglitori.mjs`) mettono insieme archetipi, qualità, abilità,
+tratti alternativi e nomi presi dal manuale (esempi della creazione, eroi d'esempio, le cinque ambientazioni,
+l'esempio di Gianni) e dalle ambientazioni di Echoes: New Orleans 1920, Palentos, Uragiri, Il branco assetato,
+La porta sull'infinito, Il sole nero, La prima fiaccola, Kill'em all, 1722, La svastica sulla luna,
+Nel paese dei Farlocchi. Ogni raccoglitore elenca le sue fonti.
+
+## Materiale della community
+
+Le liste delle ambientazioni della community (Hybris: Damnatio Fidei, Not the Outer Space: 1992,
+il manuale d'ambientazione di Isekai_gdr, Play with Pride) stanno solo nel documento di raccolta:
+nel sistema entrano con il permesso dei loro autori.
+
 Licenza: https://creativecommons.org/licenses/by-nc-sa/3.0/it/
 
 ## Play with Pride

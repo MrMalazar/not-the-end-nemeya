@@ -2,7 +2,9 @@ import { NTE, percorso, t } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as V from "../logic/scheda.mjs";
 import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
+import { GENERI } from "../data/raccoglitori.mjs";
 import { ProvaApp } from "../apps/prova.mjs";
+import { ConDimensione, fattore, misura } from "../apps/dimensione.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -17,13 +19,17 @@ const LISTE = ["risorse", "sventure", "cicatrici"];
  * Due modi: Gioco (si clicca un tratto per metterlo nella prova) e Modifica (si scrive negli esagoni).
  * Il bottone «Creazione guidata» nell'intestazione apre guida e compendio accanto alla scheda.
  */
-export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorSheetV2)) {
   _modo = null;
   _guida = false;
   _aperto = null;
   _campo = null;
   _risorsaAttiva = -1;
-  _tab = "esempi";
+  _tab = "raccoglitori";
+  _genere = GENERI[0]?.id ?? "";
+  _raccoglitore = GENERI[0]?.raccoglitori[0]?.id ?? "";
+  _variantiAperte = false;
+  _todoAperto = true;
   _ambiente = AMBIENTAZIONI[0]?.id ?? "";
   _altAperto = "modo";
   _cerca = "";
@@ -55,6 +61,8 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       campo: EroeSheet.#onCampo,
       tab: EroeSheet.#onTab,
       ambiente: EroeSheet.#onAmbiente,
+      genere: EroeSheet.#onGenere,
+      raccoglitore: EroeSheet.#onRaccoglitore,
       gruppoAlt: EroeSheet.#onGruppoAlt,
       esempio: EroeSheet.#onEsempio,
       variante: EroeSheet.#onVariante,
@@ -155,20 +163,26 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { chiave: "lezione", etichetta: t("NTE.Variante.Lezione"), attiva: this._varianti.lezione },
       { chiave: "cicatrice", etichetta: t("NTE.Variante.Cicatrice"), attiva: this._varianti.cicatrice }
     ];
-    const tabs = ["esempi", "ambientazioni", "schede"].map(k => ({ chiave: k, etichetta: t(`NTE.Compendio.Tab.${k}`), attiva: this._tab === k }));
+    const tabs = ["raccoglitori", "esempi", "ambientazioni", "schede"].map(k => ({ chiave: k, etichetta: t(`NTE.Compendio.Tab.${k}`), attiva: this._tab === k }));
+    const variantiAttive = this._varianti.conta !== "otto" || this._varianti.lezione || this._varianti.cicatrice;
     return {
       g: testo,
       todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
       varianti,
+      variantiAperte: this._variantiAperte || variantiAttive,
+      todoAperto: this._todoAperto,
+      todoConta: mancanti ? t("NTE.Guida.Mancano", { n: mancanti }) : t("NTE.Guida.NienteManca"),
       tabs,
       cerca: this._cerca,
       isEsempi: this._tab === "esempi",
+      isRaccoglitori: this._tab === "raccoglitori",
+      ...V.contestoRaccoglitori(GENERI, this._genere, this._raccoglitore, t),
       isAmbientazioni: this._tab === "ambientazioni",
       isSchede: this._tab === "schede",
       ambienti: AMBIENTAZIONI.map(a => ({ id: a.id, nome: a.nome, attivo: a.id === this._ambiente })),
       sezioni: this._tab === "schede" ? [] : V.sezioniCompendio({
         tab: this._tab, campo: this._campo, ambiente: this._ambiente, altAperto: this._altAperto,
-        cerca: this._cerca, ESEMPI, AMBIENTAZIONI, SCHEDE, t
+        cerca: this._cerca, genere: this._genere, raccoglitore: this._raccoglitore, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI, t
       }),
       gruppiSchede: V.gruppiSchede(SCHEDE, this._confronto),
       confronto: V.colonneConfronto(SCHEDE, this._confronto, t),
@@ -246,6 +260,10 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       });
       cerca.addEventListener("change", ev => ev.stopPropagation());
     }
+    const varianti = html.querySelector("[data-varianti]");
+    if (varianti) varianti.addEventListener("toggle", () => { this._variantiAperte = varianti.open; });
+    const todo = html.querySelector("[data-todo]");
+    if (todo) todo.addEventListener("toggle", () => { this._todoAperto = todo.open; });
   }
 
   /** La ricerca nasconde le voci senza ridisegnare, così il campo non perde il fuoco. */
@@ -367,8 +385,17 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (this._guida) this._modo = "modifica";
     this._campo = null;
     this._aperto = null;
-    this.setPosition({ width: this._guida ? LARGHEZZA + LARGHEZZA_GUIDA : LARGHEZZA });
+    this.#allarga(this._guida);
     this.render();
+  }
+
+  /** Aggiunge o toglie la larghezza della guida, rispettando la misura che il giocatore ha dato alla finestra. */
+  #allarga(conGuida) {
+    const guida = Math.round(LARGHEZZA_GUIDA * fattore());
+    const ora = typeof this.position?.width === "number" ? this.position.width : misura(LARGHEZZA, "w");
+    const base = misura(LARGHEZZA, "w");
+    const larghezza = conGuida ? ora + guida : Math.max(base, ora - guida);
+    this.setPosition({ width: misura(larghezza, "w", 1) });
   }
 
   static #onEsagono(event, target) {
@@ -498,6 +525,19 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.render({ parts: ["guida"] });
   }
 
+  static #onGenere(event, target) {
+    const { g } = V.scegliRaccoglitore(GENERI, target.dataset.genere, null);
+    if (!g) return;
+    this._genere = g.id;
+    this._raccoglitore = g.raccoglitori[0]?.id ?? "";
+    this.render({ parts: ["guida"] });
+  }
+
+  static #onRaccoglitore(event, target) {
+    this._raccoglitore = target.dataset.raccoglitore;
+    this.render({ parts: ["guida"] });
+  }
+
   static #onGruppoAlt(event, target) {
     const k = target.dataset.chiave;
     this._altAperto = this._altAperto === k ? null : k;
@@ -583,7 +623,7 @@ export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this._aperto = null;
     this._copiata = "";
     this._precedente = null;
-    this.setPosition({ width: LARGHEZZA });
+    this.#allarga(false);
     this.render();
   }
 }

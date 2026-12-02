@@ -6,6 +6,7 @@ import { SfidaSheet } from "./sheets/sfida-sheet.mjs";
 import { ProvaApp } from "./apps/prova.mjs";
 import { SacchettoLibero } from "./apps/sacchetto-libero.mjs";
 import { GettoniNarratore, registraGettoni } from "./apps/gettoni-narratore.mjs";
+import { DIMENSIONI, aggiornaDimensioni } from "./apps/dimensione.mjs";
 
 Hooks.once("init", () => {
   CONFIG.NTE = NTE;
@@ -28,6 +29,17 @@ Hooks.once("init", () => {
     config: true,
     type: Boolean,
     default: false
+  });
+
+  game.settings.register(SISTEMA, "dimensione", {
+    name: "NTE.Impostazioni.Dimensione.Nome",
+    hint: "NTE.Impostazioni.Dimensione.Suggerimento",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: Object.fromEntries(DIMENSIONI.map(d => [d, `NTE.Dimensione.${d}`])),
+    default: "media",
+    onChange: d => aggiornaDimensioni(d)
   });
 
   game.settings.register(SISTEMA, "gettoni", {

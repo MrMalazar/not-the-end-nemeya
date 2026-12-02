@@ -145,7 +145,8 @@
       "Archetipo": {
         "Kicker": "Archetipo",
         "Titolo": "Qual è l'archetipo del mio eroe?",
-        "Riga": "Scrivi un tratto che identifichi l'archetipo dell'eroe nell'esagono che si trova al centro dell'alveare."
+        "Riga": "Scrivi un tratto che identifichi l'archetipo dell'eroe nell'esagono che si trova al centro dell'alveare.",
+        "Raccoglitori": "Se non sai da dove partire, nel compendio apri Raccoglitori: scegli il genere e cosa vuoi giocare."
       },
       "Qualita": {
         "Kicker": "Qualità",
@@ -177,7 +178,10 @@
       "NessunPosto": "Nessun posto libero per questo tratto.",
       "Copiata": "Copiata la scheda di {nome}",
       "Annulla": "Annulla",
-      "Concludi": "Concludi"
+      "Concludi": "Concludi",
+      "Elenco": "Cosa resta",
+      "Mancano": "{n} da scrivere",
+      "NienteManca": "tutto scritto"
     },
     "Variante": {
       "Gruppo": "Varianti",
@@ -186,13 +190,15 @@
       "Lezione": "Lezione al posto di un tratto",
       "Cicatrice": "Cicatrice al posto di un tratto",
       "Sventure": "Sventure iniziali",
-      "SventureSpiegazione": "Le impone il narratore"
+      "SventureSpiegazione": "Le impone il narratore",
+      "Titolo": "Varianti di creazione"
     },
     "Compendio": {
       "Titolo": "Compendio",
       "Cerca": "Cerca",
       "Sezioni": "Sezioni del compendio",
       "Tab": {
+        "raccoglitori": "Raccoglitori",
         "esempi": "Esempi",
         "ambientazioni": "Ambientazioni",
         "schede": "Schede"
@@ -351,6 +357,10 @@
       "Probabilita": {
         "Nome": "Mostra le probabilità",
         "Suggerimento": "Nella finestra della prova mostra la probabilità di estrarre almeno un ○ e di uscire di scena. Opzione personale di ogni giocatore."
+      },
+      "Dimensione": {
+        "Nome": "Dimensione delle finestre",
+        "Suggerimento": "Ingrandisce testo e spazi delle schede e delle finestre del sistema. Vale solo per te. Si cambia anche dalle tre A nell'intestazione di ogni finestra."
       }
     },
     "Sfida": {
@@ -412,6 +422,17 @@
       "Titolo": "Richiesta di prova",
       "Affronta": "Affronta",
       "NessunEroe": "Seleziona il token del tuo eroe, oppure assegnati un eroe come personaggio."
+    },
+    "Raccoglitori": {
+      "Generi": "Generi",
+      "CosaGiochi": "Cosa vuoi giocare",
+      "Fonti": "Fonti: {fonti}"
+    },
+    "Dimensione": {
+      "Gruppo": "Dimensione della finestra",
+      "piccola": "Piccola",
+      "media": "Media",
+      "grande": "Grande"
     }
   }
 }

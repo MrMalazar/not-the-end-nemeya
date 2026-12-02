@@ -27,6 +27,8 @@
   </section>
 
   <section class="nte-guida-controllo">
+    <details class="nte-todo-box" data-todo {{#if todoAperto}}open{{/if}}>
+      <summary><span class="nte-todo-titolo">{{localize "NTE.Guida.Elenco"}}</span><span class="nte-todo-conta">{{todoConta}}</span></summary>
     <ul class="nte-todo">
       {{#each todo}}
       <li>
@@ -40,15 +42,18 @@
       </li>
       {{/each}}
     </ul>
-    <div class="nte-varianti" role="group" aria-label="{{localize 'NTE.Variante.Gruppo'}}">
-      <span class="nte-etichetta">{{localize "NTE.Variante.Gruppo"}}</span>
-      {{#each varianti}}
-      <button type="button" class="nte-chip{{#if attiva}} attiva{{/if}}" data-action="variante" data-chiave="{{chiave}}" aria-pressed="{{attiva}}">{{etichetta}}</button>
-      {{/each}}
-      <button type="button" class="nte-chip bloccata" disabled title="{{localize 'NTE.Variante.SventureSpiegazione'}}"><i class="fa-solid fa-lock" inert></i>{{localize "NTE.Variante.Sventure"}}</button>
-    </div>
-    <div class="nte-concludi">
-      <button type="button" class="nte-primario" data-action="concludi">{{localize "NTE.Guida.Concludi"}}</button>
+    </details>
+    <div class="nte-controllo-fondo">
+    <details class="nte-varianti-box" data-varianti {{#if variantiAperte}}open{{/if}}>
+      <summary>{{localize "NTE.Variante.Titolo"}}</summary>
+      <div class="nte-varianti" role="group" aria-label="{{localize 'NTE.Variante.Gruppo'}}">
+        {{#each varianti}}
+        <button type="button" class="nte-chip{{#if attiva}} attiva{{/if}}" data-action="variante" data-chiave="{{chiave}}" aria-pressed="{{attiva}}">{{etichetta}}</button>
+        {{/each}}
+        <button type="button" class="nte-chip bloccata" disabled title="{{localize 'NTE.Variante.SventureSpiegazione'}}"><i class="fa-solid fa-lock" inert></i>{{localize "NTE.Variante.Sventure"}}</button>
+      </div>
+    </details>
+    <button type="button" class="nte-primario nte-concludi" data-action="concludi">{{localize "NTE.Guida.Concludi"}}</button>
     </div>
   </section>
 
@@ -83,6 +88,18 @@
       </div>
     </div>
     <div class="nte-compendio-lista">
+      {{#if isRaccoglitori}}
+      <div class="nte-generi" role="group" aria-label="{{localize 'NTE.Raccoglitori.Generi'}}">
+        {{#each generi}}<button type="button" class="nte-chip{{#if attivo}} attiva{{/if}}" data-action="genere" data-genere="{{id}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}
+      </div>
+      <div class="nte-raccoglitori-box">
+        <span class="nte-etichetta">{{localize "NTE.Raccoglitori.CosaGiochi"}}{{#if descrizioneGenere}} · <span class="nte-genere-descrizione">{{descrizioneGenere}}</span>{{/if}}</span>
+        <div class="nte-raccoglitori" role="group" aria-label="{{localize 'NTE.Raccoglitori.CosaGiochi'}}">
+          {{#each raccoglitori}}<button type="button" class="nte-raccoglitore{{#if attivo}} attivo{{/if}}" data-action="raccoglitore" data-raccoglitore="{{id}}" aria-pressed="{{attivo}}"><i class="fa-regular fa-folder{{#if attivo}}-open{{/if}}" inert></i>{{nome}}</button>{{/each}}
+        </div>
+        {{#if fontiRaccoglitore}}<p class="nte-fonti-raccoglitore">{{fontiRaccoglitore}}</p>{{/if}}
+      </div>
+      {{/if}}
       {{#if isAmbientazioni}}
       <div class="nte-ambienti" role="group" aria-label="{{localize 'NTE.Compendio.Ambientazioni'}}">
         {{#each ambienti}}<button type="button" class="nte-chip{{#if attivo}} attiva{{/if}}" data-action="ambiente" data-ambiente="{{id}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}

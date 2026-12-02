@@ -1,6 +1,7 @@
 import { SISTEMA, NTE, percorso, t, renderizza } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as S from "../logic/sacchetto.mjs";
+import { ConDimensione } from "./dimensione.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -10,7 +11,7 @@ const caso = () => (CONFIG.Dice?.randomUniform?.() ?? Math.random());
  * Finestra della prova (passi del capitolo «Le prove»):
  * descrivi l'obiettivo, componi il sacchetto, estrai da 1 a 4, decidi se rischiare, spendi i gettoni.
  */
-export class ProvaApp extends HandlebarsApplicationMixin(ApplicationV2) {
+export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(ApplicationV2)) {
   static #aperte = new Map();
 
   static perAttore(actor) {

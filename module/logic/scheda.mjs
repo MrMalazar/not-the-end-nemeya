@@ -116,7 +116,7 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
   if (tipo === "rischio") Object.assign(g, testi("Rischio"), { righe: [t("NTE.Guida.Rischio.Riga")] });
   if (tipo === "risorse") Object.assign(g, testi("Risorse"), { righe: [t("NTE.Guida.Risorse.Riga")], nota: t("NTE.Guida.Risorse.Nota") });
   if (tipo === "nome") Object.assign(g, testi("Nome"), { righe: [t("NTE.Guida.Nome.Riga")] });
-  if (tipo === "archetipo") Object.assign(g, testi("Archetipo"), { righe: [t("NTE.Guida.Archetipo.Riga")] });
+  if (tipo === "archetipo") Object.assign(g, testi("Archetipo"), { righe: [t("NTE.Guida.Archetipo.Riga"), t("NTE.Guida.Archetipo.Raccoglitori")] });
   if (tipo === "qualita") Object.assign(g, testi("Qualita"), { righe: [t("NTE.Guida.Qualita.Riga")], indeciso: true });
   if (tipo === "abilita") Object.assign(g, testi("Abilita"), { righe: [t("NTE.Guida.Abilita.Riga")], indeciso: true });
   if (tipo === "qualita" && std) g.kicker = `${g.kicker} · ${t("NTE.Guida.SuN", { n: c.q, tot: 3 })}`;
@@ -126,6 +126,24 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
     if (k) g.motivo = t(k);
   }
   return g;
+}
+
+/** Il genere e il raccoglitore attivi; se gli id non esistono, i primi dell'elenco. */
+export function scegliRaccoglitore(GENERI, genere, raccoglitore) {
+  const g = (GENERI || []).find(x => x.id === genere) || (GENERI || [])[0] || null;
+  const r = g ? (g.raccoglitori.find(x => x.id === raccoglitore) || g.raccoglitori[0] || null) : null;
+  return { g, r };
+}
+
+/** Chip dei generi e dei raccoglitori, con le fonti del raccoglitore attivo. */
+export function contestoRaccoglitori(GENERI, genere, raccoglitore, t) {
+  const { g, r } = scegliRaccoglitore(GENERI, genere, raccoglitore);
+  return {
+    generi: (GENERI || []).map(x => ({ id: x.id, nome: x.nome, attivo: !!g && x.id === g.id })),
+    raccoglitori: g ? g.raccoglitori.map(x => ({ id: x.id, nome: x.nome, attivo: !!r && x.id === r.id })) : [],
+    descrizioneGenere: g ? g.descrizione : "",
+    fontiRaccoglitore: r && r.fonti && r.fonti.length ? t("NTE.Raccoglitori.Fonti", { fonti: r.fonti.join(", ") }) : ""
+  };
 }
 
 /** Sezioni del compendio per il campo attivo, come nel mock della creazione. */
@@ -158,6 +176,22 @@ export function sezioniCompendio(o) {
       const nomi = [];
       SCHEDE.forEach(g => g.schede.forEach(s => nomi.push(s.nome)));
       out = [sez(t("NTE.Compendio.NomiEroi"), nomi, { cat: "nome" })];
+    }
+  } else if (tab === "raccoglitori") {
+    const { g, r } = scegliRaccoglitore(o.GENERI, o.genere, o.raccoglitore);
+    if (tipo === "frase" || tipo === "risorse") return sezioniCompendio(Object.assign({}, o, { tab: "esempi" }));
+    if (r) {
+      const se = (titolo, voci, extra) => (voci && voci.length ? sez(titolo, voci, extra) : null);
+      const A_ = se(t("NTE.Tipo.archetipoPlurale"), r.archetipi, { tipo: "archetipo" });
+      const Q_ = se(t("NTE.Tipo.qualitaPlurale"), r.qualita, { tipo: "qualita" });
+      const B_ = se(t("NTE.Tipo.abilitaPlurale"), r.abilita, { tipo: "abilita" });
+      const alt = se(t("NTE.Compendio.Alternativi"), r.alt, { alt: "altro" });
+      if (!tipo) out = [A_, Q_, B_, alt];
+      if (tipo === "archetipo") out = [A_];
+      if (tipo === "qualita") out = [Q_, alt];
+      if (tipo === "abilita") out = [B_, alt];
+      if (tipo === "nome") out = (g.nomi || []).map(n => se(n.titolo, n.nomi, { cat: "nome" }));
+      out = out.filter(Boolean);
     }
   } else if (tab === "ambientazioni" && amb) {
     const alt = sez(t("NTE.Compendio.Alternativi"), amb.alt, { alt: "altro" });

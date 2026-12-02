@@ -1,5 +1,6 @@
 import { SISTEMA, percorso, t, renderizza } from "../config.mjs";
 import * as S from "../logic/sacchetto.mjs";
+import { ConDimensione } from "./dimensione.mjs";
 
 const { HandlebarsApplicationMixin, ApplicationV2 } = foundry.applications.api;
 
@@ -7,7 +8,7 @@ const caso = () => (CONFIG.Dice?.randomUniform?.() ?? Math.random());
 const VISIBILITA = ["tutti", "narratore", "io"];
 
 /** Sacchetto libero: estrazione a mano, staccata dalla scheda, con il rischio del manuale. */
-export class SacchettoLibero extends HandlebarsApplicationMixin(ApplicationV2) {
+export class SacchettoLibero extends ConDimensione(HandlebarsApplicationMixin(ApplicationV2)) {
   static #istanza = null;
 
   static apri() {

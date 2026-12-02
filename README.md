@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
 Sistema per Foundry VTT (versione 13) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.2.0, in prova.
+Non è un prodotto ufficiale. Versione 0.3.0, in prova.
 
 ## Installazione
 
@@ -19,7 +19,9 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 | --- | --- |
 | Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati; il colore scelto tinge tutta la scheda, che si adatta alla larghezza della finestra |
 | Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
-| Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti, compendio con esempi, ambientazioni e schede da confrontare |
+| Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti, compendio con raccoglitori, esempi, ambientazioni e schede da confrontare |
+| Raccoglitori | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba) e dentro ognuno «cosa vuoi giocare»: mago, guerriero, hacker, commercialista… con archetipi, qualità, abilità e nomi presi dal manuale e da Echoes |
+| Dimensione | Tre misure per giocatore, piccola, media e grande, dalle tre A nell'intestazione di ogni finestra o dalle impostazioni |
 | Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo, estrazione da 1 a 4, rischio fino a 5, spesa dei gettoni, riepilogo in chat |
 | Sfida (PNG) | Scheda del narratore con i cinque passi del manuale: descrizione, difficoltà e pericolo, eccezioni con «Usa», sventure e complicazioni possibili, approfondimenti, regole speciali; tre esempi del manuale |
 | Richiesta di prova | «Usa» manda la prova in chat; chi gioca la apre con «Affronta», già compilata per il suo eroe |
@@ -36,5 +38,5 @@ Da una macro: `game.nte.sacchetto()`, `game.nte.gettoni()`.
 
 ## Licenze
 
-Testi ed esempi tratti dal manuale: CC BY-NC-SA 3.0 IT, vedi [ATTRIBUZIONI.md](ATTRIBUZIONI.md).
+Testi ed esempi tratti dal manuale e da Echoes: CC BY-NC-SA 3.0 IT, vedi [ATTRIBUZIONI.md](ATTRIBUZIONI.md).
 La licenza del codice è ancora da scegliere.

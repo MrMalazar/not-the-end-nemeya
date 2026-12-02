@@ -199,3 +199,75 @@ test("colore: testo bianco sui colori scuri, scuro su quelli chiari", () => {
   assert.equal(V.testoSopra("#F2D14B"), "#15161B");
   assert.equal(V.testoSopra("nonsense"), "#FFFFFF");
 });
+
+/* Raccoglitori per genere */
+
+const { GENERI } = await import("../module/data/raccoglitori.mjs");
+const { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH } = await import("../module/data/esempi.mjs");
+const VS = await import("../module/logic/scheda.mjs");
+const tr = (k, d) => (d ? `${k}:${JSON.stringify(d)}` : k);
+
+test("raccoglitori: id unici, almeno un archetipo, niente parole ripetute", () => {
+  const generi = new Set();
+  for (const g of GENERI) {
+    assert.ok(!generi.has(g.id), g.id);
+    generi.add(g.id);
+    assert.ok(g.raccoglitori.length > 0, g.id);
+    const ids = new Set();
+    for (const r of g.raccoglitori) {
+      assert.ok(!ids.has(r.id), `${g.id}/${r.id}`);
+      ids.add(r.id);
+      assert.ok(r.archetipi.length > 0, `${g.id}/${r.id} senza archetipi`);
+      assert.ok(r.fonti.length > 0, `${g.id}/${r.id} senza fonti`);
+      for (const k of ["archetipi", "qualita", "abilita", "alt"]) {
+        const minuscole = r[k].map(w => w.toLowerCase());
+        assert.equal(new Set(minuscole).size, minuscole.length, `${g.id}/${r.id}/${k}`);
+      }
+    }
+    for (const n of g.nomi) assert.ok(n.titolo && n.nomi.length > 0, `${g.id} nomi`);
+  }
+  assert.deepEqual(GENERI.map(g => g.id), ["fantasy", "fantascienza", "mondo-reale", "storico", "horror", "fiaba"]);
+});
+
+test("raccoglitori: le sezioni seguono il campo attivo", () => {
+  const base = { tab: "raccoglitori", genere: "fantasy", raccoglitore: "mago", ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr };
+  const mago = GENERI[0].raccoglitori.find(r => r.id === "mago");
+  const tutto = VS.sezioniCompendio(Object.assign({}, base, { campo: null }));
+  assert.deepEqual(tutto.map(s => s.titolo), ["NTE.Tipo.archetipoPlurale", "NTE.Tipo.qualitaPlurale", "NTE.Tipo.abilitaPlurale", "NTE.Compendio.Alternativi"]);
+  const arch = VS.sezioniCompendio(Object.assign({}, base, { campo: "esagono:0" }));
+  assert.deepEqual(arch[0].chips.map(c => c.testo), mago.archetipi);
+  assert.ok(arch[0].chips.every(c => c.tipo === "archetipo"));
+  const nomi = VS.sezioniCompendio(Object.assign({}, base, { campo: "nome" }));
+  assert.equal(nomi.length, GENERI[0].nomi.length);
+  assert.ok(nomi.every(s => s.chips.every(c => c.cat === "nome")));
+  const frasi = VS.sezioniCompendio(Object.assign({}, base, { campo: "frase" }));
+  assert.equal(frasi[0].chips[0].cat, "frase");
+  // Un raccoglitore senza qualità non mostra una sezione vuota.
+  const rag = VS.sezioniCompendio(Object.assign({}, base, { genere: "fiaba", raccoglitore: "ragazzino", campo: "esagono:1" }));
+  assert.ok(rag.every(s => s.chips.length > 0));
+});
+
+test("raccoglitori: id sconosciuti tornano al primo genere e al primo raccoglitore", () => {
+  const { g, r } = VS.scegliRaccoglitore(GENERI, "nessuno", "nessuno");
+  assert.equal(g.id, "fantasy");
+  assert.equal(r.id, GENERI[0].raccoglitori[0].id);
+  const c = VS.contestoRaccoglitori(GENERI, "mondo-reale", "assassino", tr);
+  assert.equal(c.generi.filter(x => x.attivo).length, 1);
+  assert.equal(c.raccoglitori.find(x => x.attivo).id, "assassino");
+  assert.ok(c.fontiRaccoglitore.startsWith("NTE.Raccoglitori.Fonti"));
+});
+
+/* Dimensione delle finestre */
+
+const D = await import("../module/apps/dimensione.mjs");
+
+test("dimensione: misure scalate e mai oltre lo schermo", () => {
+  assert.equal(D.misura(840, "w", 1.15), 966);
+  assert.equal(D.misura("auto", "h", 1.3), "auto");
+  const prima = globalThis.innerWidth;
+  globalThis.innerWidth = 1000;
+  assert.equal(D.misura(840, "w", 1.3), 976);
+  assert.equal(D.misura(100, "w", 1), 320);
+  globalThis.innerWidth = prima;
+  assert.deepEqual(Object.keys(D.FATTORI), D.DIMENSIONI);
+});

@@ -931,7 +931,7 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 7px 2px;
+  padding: 5px 2px;
   border: 0;
   border-bottom: 1px solid var(--nte-linea-tenue);
   border-radius: 0;
@@ -949,9 +949,42 @@
 .nte-eroe .nte-todo-etichetta { flex: none; font-weight: 600; }
 .nte-eroe .nte-todo-valore { flex: 1; min-width: 0; text-align: right; color: var(--nte-tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.nte-eroe .nte-varianti-box summary {
+  cursor: pointer;
+  font-family: var(--nte-font-titoli);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte-eroe .nte-varianti-box[open] summary { margin-bottom: 8px; }
 .nte-eroe .nte-varianti { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.nte-eroe .nte-varianti .nte-etichetta { margin-right: 4px; }
-.nte-eroe .nte-concludi { display: flex; justify-content: flex-end; }
+.nte-eroe .nte-todo-box summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.nte-eroe .nte-todo-box summary::-webkit-details-marker { display: none; }
+.nte-eroe .nte-todo-box summary::before { content: "▸"; color: var(--nte-tenue); font-size: 11px; transition: transform .15s; }
+.nte-eroe .nte-todo-box[open] summary::before { transform: rotate(90deg); }
+.nte-eroe .nte-todo-titolo {
+  flex: 1;
+  font-family: var(--nte-font-titoli);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte-eroe .nte-todo-conta { font-size: 12.5px; color: var(--nte-accento); font-weight: 600; }
+.nte-eroe .nte-todo-box[open] summary { margin-bottom: 4px; }
+.nte-eroe .nte-controllo-fondo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nte-eroe .nte-controllo-fondo .nte-varianti-box { flex: 1; min-width: 0; padding-top: 6px; }
+.nte-eroe .nte-concludi { flex: none; }
 
 .nte-eroe .nte-confronto {
   display: flex;
@@ -1026,7 +1059,43 @@
   padding: 2px 20px 16px;
 }
 
-.nte-eroe .nte-ambienti { display: flex; flex-wrap: wrap; gap: 6px; }
+.nte-eroe .nte-ambienti,
+.nte-eroe .nte-generi { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Raccoglitori: «cosa vuoi giocare», dentro il genere scelto */
+.nte-eroe .nte-raccoglitori-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--nte-accento) 6%, var(--nte-superficie));
+}
+.nte-eroe .nte-raccoglitori-box > .nte-etichetta { font-size: 12px; }
+.nte-eroe .nte-genere-descrizione { text-transform: none; letter-spacing: 0; font-family: var(--nte-font); font-weight: 400; color: var(--nte-tenue); }
+.nte-eroe .nte-raccoglitori { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 6px; }
+.nte-eroe .nte-raccoglitore {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--nte-linea-forte);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+.nte-eroe .nte-raccoglitore i { color: var(--nte-tenue); flex: none; }
+.nte-eroe .nte-raccoglitore.attivo { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-raccoglitore.attivo i { color: inherit; }
+.nte-eroe .nte-fonti-raccoglitore { margin: 2px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--nte-tenue); }
 .nte-eroe .nte-sezione { display: flex; flex-direction: column; gap: 8px; }
 
 .nte-eroe .nte-sezione-etichetta {
@@ -1362,3 +1431,43 @@
   margin-top: 4px;
   font-weight: 600;
 }
+
+/* ---------------------------------------------------------------- */
+/* Dimensione delle finestre: piccola, media, grande                 */
+/* ---------------------------------------------------------------- */
+
+.nte .window-header .nte-dimensioni {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  margin-right: 2px;
+  flex: none;
+}
+
+.nte .window-header button.nte-dim {
+  width: 20px;
+  height: 24px;
+  padding: 0 0 3px;
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font-family: var(--nte-font-titoli);
+  font-weight: 700;
+  line-height: 1;
+  opacity: .55;
+  cursor: pointer;
+}
+
+.nte .window-header button.nte-dim-piccola { font-size: 11px; }
+.nte .window-header button.nte-dim-media { font-size: 14px; }
+.nte .window-header button.nte-dim-grande { font-size: 17px; }
+.nte .window-header button.nte-dim:hover { opacity: .9; }
+.nte .window-header button.nte-dim[aria-pressed="true"] { opacity: 1; border-color: currentColor; }
+
+/* Lo zoom ingrandisce testo e spazi dentro la finestra: il contenuto si ridispone come in una finestra più stretta. */
+.nte[data-nte-dimensione="media"] > .window-content { zoom: 1.15; }
+.nte[data-nte-dimensione="grande"] > .window-content { zoom: 1.3; }

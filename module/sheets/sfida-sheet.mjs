@@ -1,6 +1,7 @@
 import { SISTEMA, percorso, t, renderizza } from "../config.mjs";
 import * as F from "../logic/sfida.mjs";
 import { SFIDE_ESEMPIO } from "../data/sfide-esempi.mjs";
+import { ConDimensione } from "../apps/dimensione.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -30,7 +31,7 @@ export async function inviaRichiesta(actor, indice) {
  * Scheda della sfida, per il narratore.
  * Gioco: la sfida come riferimento, con «Usa» su ogni prova. Modifica: i cinque passi del manuale.
  */
-export class SfidaSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+export class SfidaSheet extends ConDimensione(HandlebarsApplicationMixin(ActorSheetV2)) {
   _modo = null;
 
   static DEFAULT_OPTIONS = {
