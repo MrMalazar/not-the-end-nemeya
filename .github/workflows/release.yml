@@ -1,0 +1,44 @@
+name: Rilascio
+
+# Quando si pubblica un rilascio su GitHub (tag tipo v0.1.0) prepara system.json e system.zip
+# e li allega al rilascio. Foundry si installa dal manifest:
+# https://github.com/MrMalazar/not-the-end-nemeya/releases/latest/download/system.json
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  pacchetto:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prove delle regole
+        run: node --test
+
+      - name: Versione e indirizzi nel manifest
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          VERSIONE="${TAG#v}"
+          jq --arg v "$VERSIONE" \
+             --arg m "https://github.com/$REPO/releases/latest/download/system.json" \
+             --arg d "https://github.com/$REPO/releases/download/$TAG/system.zip" \
+             '.version = $v | .manifest = $m | .download = $d' system.json > system.tmp
+          mv system.tmp system.json
+          cat system.json
+
+      - name: Zip del sistema
+        run: zip -r system.zip system.json README.md ATTRIBUZIONI.md module templates styles lang fonts
+
+      - name: Allega al rilascio
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            system.json
+            system.zip

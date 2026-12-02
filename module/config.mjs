@@ -1,0 +1,33 @@
+export const SISTEMA = "not-the-end-nemeya";
+
+export const percorso = p => `systems/${SISTEMA}/${p}`;
+
+export const NTE = {
+  difficolta: [1, 2, 3, 4, 5, 6],
+  pericoli: [0, 4, 3, 2, 1],
+  colori: [
+    { valore: "#9A521F", nome: "rame" },
+    { valore: "#1F6E68", nome: "petrolio" },
+    { valore: "#2E5E98", nome: "blu" },
+    { valore: "#664A90", nome: "viola" },
+    { valore: "#5E6826", nome: "oliva" }
+  ],
+  coloreDiSerie: "#9A521F"
+};
+
+/** renderTemplate e loadTemplates hanno cambiato posto in v13: si prende quello che c'è. */
+export function renderizza(percorsoModello, dati) {
+  const fn = foundry.applications?.handlebars?.renderTemplate ?? globalThis.renderTemplate;
+  return fn(percorsoModello, dati);
+}
+
+export function precarica(percorsi) {
+  const fn = foundry.applications?.handlebars?.loadTemplates ?? globalThis.loadTemplates;
+  return fn(percorsi);
+}
+
+export const t = (chiave, dati) => (dati ? game.i18n.format(chiave, dati) : game.i18n.localize(chiave));
+
+export function escapeHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
+}

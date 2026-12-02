@@ -1,0 +1,21 @@
+<div class="nte nte-chat nte-chat-prova">
+  <header>
+    <strong>{{#if obiettivo}}{{obiettivo}}{{else}}{{localize "NTE.Prova.Titolo"}}{{/if}}</strong>
+    <span>{{difficolta}}{{#if pericolo}} · {{pericolo}}{{/if}}{{#if cruciale}} · {{localize "NTE.Prova.Cruciale"}}{{/if}}</span>
+  </header>
+  {{#if tratti.length}}<p class="nte-chat-tratti">{{#each tratti}}<span>{{this}}</span>{{/each}}</p>{{/if}}
+  <p class="nte-chat-sacchetto">{{sacchetto}}{{#if casuali}} · {{localize "NTE.Chat.Casuali" n=casuali}}{{/if}}</p>
+  <p class="nte-chat-gettoni"><span class="nte-chat-mano">{{primi}}</span>{{#if rischiato}} <span class="nte-chat-rischio">{{localize "NTE.Prova.Rischio"}}: {{extra}}</span>{{/if}}</p>
+  <p class="nte-chat-esito"><strong>{{#if riuscita}}{{localize "NTE.Prova.Riuscita"}}{{else}}{{localize "NTE.Prova.Fallita"}}{{/if}}</strong>{{#if esce}} · {{localize "NTE.Prova.EsceDiScena" nome=eroe}}{{/if}}</p>
+  <ul class="nte-chat-effetti">
+    {{#if ignorati}}<li>{{localize "NTE.Prova.Ignorati" n=ignorati}}</li>{{/if}}
+    {{#if migliora}}<li>{{localize "NTE.Chat.Migliora" n=migliora}}</li>{{/if}}
+    {{#each rafforzati}}<li>{{localize "NTE.Chat.Rafforza" tratto=this}}</li>{{/each}}
+    {{#if sventure}}<li>{{localize "NTE.Chat.Sventure" n=sventure}}</li>{{/if}}
+    {{#if adrenalina}}<li>{{localize "NTE.Chat.Adrenalina"}}</li>{{/if}}
+    {{#if confusione}}<li>{{localize "NTE.Chat.Confusione"}}</li>{{/if}}
+    {{#if complica}}<li>{{localize "NTE.Chat.Complica" n=complica}}</li>{{/if}}
+    {{#if rischiato}}{{#if alNarratore}}<li>{{localize "NTE.Prova.LiSpendeNarratore" n=alNarratore}}</li>{{/if}}{{/if}}
+    {{#each note}}<li>{{this}}</li>{{/each}}
+  </ul>
+</div>

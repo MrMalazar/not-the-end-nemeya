@@ -1,0 +1,158 @@
+<section class="nte-scheda{{#if modifica}} in-modifica{{/if}}" style="--nte-accento: {{accento}};">
+  <header class="nte-testata">
+    <div class="nte-ritratto-box">
+      <button type="button" class="nte-ritratto" data-action="ritratto" {{#unless modifica}}disabled{{/unless}} aria-label="{{localize 'NTE.Ritratto.Cambia'}}">
+        <img src="{{actor.img}}" alt="">
+      </button>
+      {{#if modifica}}<span class="nte-ritratto-badge" aria-hidden="true"><i class="fa-regular fa-image"></i></span>{{/if}}
+    </div>
+
+    <div class="nte-identita">
+      {{#if modifica}}
+      <input type="text" class="nte-nome" name="name" value="{{actor.name}}" data-campo="nome" placeholder="{{localize 'NTE.Campo.Nome'}}" aria-label="{{localize 'NTE.Campo.NomeEroe'}}">
+      <textarea class="nte-frase" name="system.frase" rows="2" data-campo="frase" placeholder="{{localize 'NTE.Campo.FrasePlaceholder'}}" aria-label="{{localize 'NTE.Campo.Frase'}}">{{system.frase}}</textarea>
+      <label class="nte-rischio">
+        <span class="nte-etichetta">{{localize "NTE.Campo.Rischio"}}</span>
+        <input type="text" name="system.rischio" value="{{system.rischio}}" data-campo="rischio">
+      </label>
+      {{else}}
+      <h1 class="nte-nome">{{actor.name}}</h1>
+      {{#if system.frase}}<p class="nte-frase">{{system.frase}}</p>{{/if}}
+      {{#if system.rischio}}<p class="nte-rischio"><span class="nte-etichetta">{{localize "NTE.Campo.Rischio"}}</span>{{system.rischio}}</p>{{/if}}
+      {{/if}}
+    </div>
+
+    <div class="nte-comandi">
+      {{#if editable}}
+      <div class="nte-modi" role="group" aria-label="{{localize 'NTE.Modo.Gruppo'}}">
+        <button type="button" data-action="modo" data-modo="gioco" aria-pressed="{{gioco}}">{{localize "NTE.Modo.Gioco"}}</button>
+        <button type="button" data-action="modo" data-modo="modifica" aria-pressed="{{modifica}}">{{localize "NTE.Modo.Modifica"}}</button>
+      </div>
+      <button type="button" class="nte-secondario nte-guida-riserva" data-action="guida" aria-pressed="{{guida}}" hidden><i class="fa-regular fa-compass" inert></i>{{localize "NTE.Guida.Bottone"}}</button>
+      {{/if}}
+      {{#if puoProvare}}
+      <button type="button" class="nte-primario" data-action="prova"><i class="fa-solid fa-circle-half-stroke" inert></i>{{localize "NTE.Prova.Nuova"}}</button>
+      {{/if}}
+      {{#if modifica}}
+      <div class="nte-colori" role="group" aria-label="{{localize 'NTE.Colore.Gruppo'}}">
+        {{#each colori}}
+        <button type="button" class="nte-colore" data-action="colore" data-colore="{{valore}}" aria-pressed="{{scelto}}" aria-label="{{etichetta}}" title="{{etichetta}}" style="--c: {{valore}};"></button>
+        {{/each}}
+      </div>
+      {{/if}}
+    </div>
+  </header>
+
+  <div class="nte-scheda-corpo">
+    <div class="nte-alveare" role="group" aria-label="{{localize 'NTE.Alveare'}}">
+      {{#each esagoni}}
+      <div class="nte-esagono {{classi}}" style="left: {{x}}px; top: {{y}}px;">
+        <svg class="nte-esagono-forma" viewBox="0 0 104 90" aria-hidden="true">
+          <polygon class="esterno" points="{{@root.puntiEsterni}}"></polygon>
+          <polygon class="interno" points="{{@root.puntiInterni}}"></polygon>
+        </svg>
+        {{#if aperto}}
+        <span class="nte-esagono-tag">{{tag}}</span>
+        <input type="text" class="nte-esagono-input" id="{{idInput}}" data-esagono-input="{{i}}" value="{{testo}}" aria-label="{{etichettaTipo}}" placeholder="{{localize 'NTE.Esagono.Scrivi'}}">
+        {{else}}
+        <button type="button" class="nte-esagono-btn" data-action="esagono" data-indice="{{i}}" aria-label="{{label}}" {{#if disabilitato}}disabled{{/if}}>
+          <span class="nte-esagono-tag">{{tag}}</span>
+          <span class="nte-esagono-testo">{{testo}}</span>
+          {{#if piu}}<i class="fa-solid fa-plus nte-esagono-piu" inert></i>{{/if}}
+        </button>
+        {{/if}}
+        {{#if mostraRafforzo}}
+        <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}></button>
+        {{/if}}
+        {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}" aria-label="{{avviso}}">!</span>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+
+    <div class="nte-colonna">
+      <section class="nte-blocco" aria-labelledby="{{idBase}}-sventure">
+        <div class="nte-blocco-testa">
+          <h2 id="{{idBase}}-sventure">{{localize "NTE.Sventura.Titolo"}}</h2>
+          {{#if puoScrivereSventure}}
+          <button type="button" class="nte-icona" data-action="aggiungi" data-lista="sventure" aria-label="{{localize 'NTE.Sventura.Aggiungi'}}" title="{{localize 'NTE.Sventura.Aggiungi'}}"><i class="fa-solid fa-plus" inert></i></button>
+          {{/if}}
+        </div>
+        {{#each sventure}}
+        <div class="nte-sventura{{#if inAttesa}} in-attesa{{/if}}">
+          {{#if @root.puoScrivereSventure}}
+          <input type="text" id="{{id}}" value="{{nome}}" data-lista="sventure" data-indice="{{i}}" data-chiave="nome" placeholder="{{localize 'NTE.Sventura.DaScrivere'}}" aria-label="{{localize 'NTE.Sventura.Nome'}}">
+          {{else}}
+          <span class="nte-sventura-nome">{{#if inAttesa}}{{localize "NTE.Sventura.InAttesa"}}{{else}}{{nome}}{{/if}}</span>
+          {{/if}}
+          <span class="nte-palline" aria-label="{{etichettaGettoni}}">{{#each palline}}<span class="nte-pallina nera" aria-hidden="true"></span>{{/each}}</span>
+          {{#if @root.puoScrivereSventure}}
+          <span class="nte-mini-comandi">
+            <button type="button" class="nte-icona" data-action="gettoni" data-indice="{{i}}" data-delta="-1" aria-label="{{localize 'NTE.Sventura.Meno'}}"><i class="fa-solid fa-minus" inert></i></button>
+            <button type="button" class="nte-icona" data-action="gettoni" data-indice="{{i}}" data-delta="1" aria-label="{{localize 'NTE.Sventura.Piu'}}"><i class="fa-solid fa-plus" inert></i></button>
+            <button type="button" class="nte-icona" data-action="togli" data-lista="sventure" data-indice="{{i}}" aria-label="{{localize 'NTE.Sventura.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+          </span>
+          {{/if}}
+        </div>
+        {{else}}
+        <p class="nte-vuoto">{{localize "NTE.Sventura.Nessuna"}}</p>
+        {{/each}}
+      </section>
+
+      <section class="nte-blocco" aria-labelledby="{{idBase}}-stati">
+        <h2 id="{{idBase}}-stati">{{localize "NTE.Stato.Titolo"}}</h2>
+        <div class="nte-stati">
+          {{#each stati}}
+          <button type="button" class="nte-stato{{#if attivo}} attivo{{/if}}" data-action="stato" data-stato="{{chiave}}" aria-pressed="{{attivo}}" title="{{spiegazione}}" {{#unless @root.editable}}disabled{{/unless}}>
+            <span class="nte-pallina {{#if attivo}}nera{{else}}vuota{{/if}}" aria-hidden="true"></span>{{etichetta}}
+          </button>
+          {{/each}}
+        </div>
+      </section>
+
+      <section class="nte-blocco" aria-labelledby="{{idBase}}-risorse">
+        <div class="nte-blocco-testa">
+          <h2 id="{{idBase}}-risorse">{{localize "NTE.Campo.Risorse"}}</h2>
+          {{#if modifica}}
+          <button type="button" class="nte-icona" data-action="aggiungi" data-lista="risorse" aria-label="{{localize 'NTE.Risorsa.Aggiungi'}}" title="{{localize 'NTE.Risorsa.Aggiungi'}}"><i class="fa-solid fa-plus" inert></i></button>
+          {{/if}}
+        </div>
+        {{#if modifica}}
+        {{#each risorse}}
+        <div class="nte-riga-modifica">
+          <input type="text" id="{{id}}" value="{{nome}}" data-lista="risorse" data-indice="{{i}}" data-chiave="nome" data-campo="risorse" data-risorsa="{{i}}" aria-label="{{etichetta}}">
+          <button type="button" class="nte-icona nte-rara{{#if rara}} attiva{{/if}}" data-action="rara" data-indice="{{i}}" aria-pressed="{{rara}}" aria-label="{{localize 'NTE.Risorsa.Rara'}}" title="{{localize 'NTE.Risorsa.Rara'}}"><i class="{{#if rara}}fa-solid{{else}}fa-regular{{/if}} fa-star" inert></i></button>
+          <button type="button" class="nte-icona" data-action="togli" data-lista="risorse" data-indice="{{i}}" aria-label="{{localize 'NTE.Risorsa.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        {{/each}}
+        {{else}}
+        <ul class="nte-elenco">
+          {{#each risorse}}<li>{{nome}}{{#if rara}} <i class="fa-solid fa-star nte-stella" title="{{localize 'NTE.Risorsa.Rara'}}" aria-label="{{localize 'NTE.Risorsa.Rara'}}"></i>{{/if}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Risorsa.Nessuna"}}</li>{{/each}}
+        </ul>
+        {{/if}}
+      </section>
+
+      <section class="nte-blocco" aria-labelledby="{{idBase}}-cicatrici">
+        <div class="nte-blocco-testa">
+          <h2 id="{{idBase}}-cicatrici">{{localize "NTE.Cicatrice.Titolo"}}</h2>
+          {{#if modifica}}
+          <button type="button" class="nte-icona" data-action="aggiungi" data-lista="cicatrici" aria-label="{{localize 'NTE.Cicatrice.Aggiungi'}}" title="{{localize 'NTE.Cicatrice.Aggiungi'}}"><i class="fa-solid fa-plus" inert></i></button>
+          {{/if}}
+        </div>
+        {{#if modifica}}
+        {{#each cicatrici}}
+        <div class="nte-riga-modifica">
+          <input type="text" id="{{id}}" value="{{nome}}" data-lista="cicatrici" data-indice="{{i}}" data-chiave="nome" aria-label="{{localize 'NTE.Cicatrice.Nome'}}">
+          <button type="button" class="nte-icona" data-action="togli" data-lista="cicatrici" data-indice="{{i}}" aria-label="{{localize 'NTE.Cicatrice.Togli'}}"><i class="fa-solid fa-xmark" inert></i></button>
+        </div>
+        {{else}}
+        <p class="nte-vuoto">{{localize "NTE.Cicatrice.Nessuna"}}</p>
+        {{/each}}
+        {{else}}
+        <ul class="nte-elenco nte-cicatrici">
+          {{#each cicatrici}}<li>{{nome}}</li>{{else}}<li class="nte-vuoto">{{localize "NTE.Cicatrice.Nessuna"}}</li>{{/each}}
+        </ul>
+        {{/if}}
+      </section>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,585 @@
+import { NTE, percorso, t } from "../config.mjs";
+import * as A from "../logic/alveare.mjs";
+import * as V from "../logic/scheda.mjs";
+import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
+import { ProvaApp } from "../apps/prova.mjs";
+
+const { HandlebarsApplicationMixin } = foundry.applications.api;
+const { ActorSheetV2 } = foundry.applications.sheets;
+
+const LARGHEZZA = 840;
+const LARGHEZZA_GUIDA = 480;
+const STATI = ["adrenalina", "confusione"];
+const LISTE = ["risorse", "sventure", "cicatrici"];
+
+/**
+ * Scheda dell'eroe.
+ * Due modi: Gioco (si clicca un tratto per metterlo nella prova) e Modifica (si scrive negli esagoni).
+ * Il bottone «Creazione guidata» nell'intestazione apre guida e compendio accanto alla scheda.
+ */
+export class EroeSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  _modo = null;
+  _guida = false;
+  _aperto = null;
+  _campo = null;
+  _risorsaAttiva = -1;
+  _tab = "esempi";
+  _ambiente = AMBIENTAZIONI[0]?.id ?? "";
+  _altAperto = "modo";
+  _cerca = "";
+  _confronto = [];
+  _precedente = null;
+  _copiata = "";
+  _varianti = { conta: "otto", lezione: false, cicatrice: false };
+  _timer = null;
+  _bottoneGuida = null;
+
+  static DEFAULT_OPTIONS = {
+    classes: ["nte", "nte-eroe"],
+    position: { width: LARGHEZZA, height: 900 },
+    window: { resizable: true },
+    form: { submitOnChange: true, closeOnSubmit: false },
+    actions: {
+      modo: EroeSheet.#onModo,
+      guida: EroeSheet.#onGuida,
+      esagono: EroeSheet.#onEsagono,
+      rafforzo: EroeSheet.#onRafforzo,
+      ritratto: EroeSheet.#onRitratto,
+      colore: EroeSheet.#onColore,
+      stato: EroeSheet.#onStato,
+      prova: EroeSheet.#onProva,
+      aggiungi: EroeSheet.#onAggiungi,
+      togli: EroeSheet.#onTogli,
+      rara: EroeSheet.#onRara,
+      gettoni: EroeSheet.#onGettoni,
+      campo: EroeSheet.#onCampo,
+      tab: EroeSheet.#onTab,
+      ambiente: EroeSheet.#onAmbiente,
+      gruppoAlt: EroeSheet.#onGruppoAlt,
+      esempio: EroeSheet.#onEsempio,
+      variante: EroeSheet.#onVariante,
+      usaScheda: EroeSheet.#onUsaScheda,
+      confronta: EroeSheet.#onConfronta,
+      annullaCopia: EroeSheet.#onAnnullaCopia,
+      concludi: EroeSheet.#onConcludi
+    }
+  };
+
+  static PARTS = {
+    scheda: { template: percorso("templates/eroe/scheda.hbs"), scrollable: [".nte-scheda-corpo"] },
+    guida: { template: percorso("templates/eroe/guida.hbs"), scrollable: [""] }
+  };
+
+  /* -------------------------------------------- */
+  /*  Rendering                                   */
+  /* -------------------------------------------- */
+
+  async _renderFrame(options) {
+    const frame = await super._renderFrame(options);
+    const ancora = this.window?.controls ?? this.window?.close;
+    if (this.isEditable && ancora) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "header-control nte-bottone-guida";
+      b.dataset.action = "guida";
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = `<i class="fa-regular fa-compass" inert></i><span>${t("NTE.Guida.Bottone")}</span>`;
+      ancora.before(b);
+      this._bottoneGuida = b;
+    }
+    return frame;
+  }
+
+  async _prepareContext(options) {
+    const ctx = await super._prepareContext(options);
+    const actor = this.actor;
+    const sys = actor.system;
+    const alv = A.normalizza(sys.alveare);
+    if (this._modo === null) this._modo = this.isEditable && !alv.some(e => e.testo) ? "modifica" : "gioco";
+    const modifica = this.isEditable && this._modo === "modifica";
+    if (!modifica) this._aperto = null;
+    const guida = this.isEditable && this._guida;
+    const accento = sys.colore || NTE.coloreDiSerie;
+    const isGM = game.user.isGM;
+    const prova = ProvaApp.aperta(actor);
+
+    const risorse = (sys.risorse || []).map((r, i) => ({ i, nome: r.nome, rara: r.rara, id: `${this.id}-risorsa-${i}`, etichetta: t("NTE.Risorsa.N", { n: i + 1 }) }));
+    const sventure = (sys.sventure || []).map((s, i) => ({
+      i,
+      nome: s.nome,
+      gettoni: s.gettoni,
+      palline: Array.from({ length: s.gettoni }),
+      inAttesa: !String(s.nome).trim(),
+      etichettaGettoni: t("NTE.Sventura.Gettoni", { n: s.gettoni }),
+      id: `${this.id}-sventura-${i}`
+    }));
+    const cicatrici = (sys.cicatrici || []).map((c, i) => ({ i, nome: c.nome, id: `${this.id}-cicatrice-${i}` }));
+
+    Object.assign(ctx, {
+      actor,
+      system: sys,
+      modifica,
+      gioco: !modifica,
+      editable: this.isEditable,
+      isGM,
+      guida,
+      accento,
+      idBase: this.id,
+      puntiEsterni: A.PUNTI_ESTERNI,
+      puntiInterni: A.PUNTI_INTERNI,
+      esagoni: V.esagoni(alv, {
+        modifica, guida, aperto: this._aperto, varianti: this._varianti, campo: this._campo,
+        t, idBase: this.id, inGioco: prova?.trattiInGioco(), puoProvare: actor.isOwner
+      }),
+      colori: NTE.colori.map(c => ({ valore: c.valore, etichetta: t(`NTE.Colore.${c.nome}`), scelto: c.valore === accento })),
+      risorse: modifica ? risorse : risorse.filter(r => String(r.nome).trim()),
+      sventure,
+      puoScrivereSventure: isGM,
+      cicatrici: modifica ? cicatrici : cicatrici.filter(c => String(c.nome).trim()),
+      stati: STATI.map(k => ({ chiave: k, etichetta: t(`NTE.Stato.${k}`), attivo: !!sys[k], spiegazione: t(`NTE.Stato.${k}Spiegazione`) })),
+      puoProvare: actor.isOwner
+    });
+    if (guida) Object.assign(ctx, this.#contestoGuida(actor, sys, alv));
+    return ctx;
+  }
+
+  #contestoGuida(actor, sys, alv) {
+    const todo = V.checklist(actor.name, sys, this._varianti, t);
+    const mancanti = todo.filter(x => x.avviso).length;
+    const testo = V.testoGuida(this._campo, alv, this._varianti, mancanti, t);
+    const tipo = V.tipoCampo(this._campo);
+    const varianti = [
+      { chiave: "meno", etichetta: t("NTE.Variante.Meno"), attiva: this._varianti.conta === "meno" },
+      { chiave: "piu", etichetta: t("NTE.Variante.Piu"), attiva: this._varianti.conta === "piu" },
+      { chiave: "lezione", etichetta: t("NTE.Variante.Lezione"), attiva: this._varianti.lezione },
+      { chiave: "cicatrice", etichetta: t("NTE.Variante.Cicatrice"), attiva: this._varianti.cicatrice }
+    ];
+    const tabs = ["esempi", "ambientazioni", "schede"].map(k => ({ chiave: k, etichetta: t(`NTE.Compendio.Tab.${k}`), attiva: this._tab === k }));
+    return {
+      g: testo,
+      todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
+      varianti,
+      tabs,
+      cerca: this._cerca,
+      isEsempi: this._tab === "esempi",
+      isAmbientazioni: this._tab === "ambientazioni",
+      isSchede: this._tab === "schede",
+      ambienti: AMBIENTAZIONI.map(a => ({ id: a.id, nome: a.nome, attivo: a.id === this._ambiente })),
+      sezioni: this._tab === "schede" ? [] : V.sezioniCompendio({
+        tab: this._tab, campo: this._campo, ambiente: this._ambiente, altAperto: this._altAperto,
+        cerca: this._cerca, ESEMPI, AMBIENTAZIONI, SCHEDE, t
+      }),
+      gruppiSchede: V.gruppiSchede(SCHEDE, this._confronto),
+      confronto: V.colonneConfronto(SCHEDE, this._confronto, t),
+      copiata: this._copiata,
+      puntiMiniatura: A.PUNTI_ESTERNI
+    };
+  }
+
+  async _onRender(context, options) {
+    await super._onRender(context, options);
+    this.element.classList.toggle("con-guida", !!context.guida);
+    if (this._bottoneGuida) {
+      this._bottoneGuida.setAttribute("aria-pressed", String(!!context.guida));
+      this._bottoneGuida.classList.toggle("attivo", !!context.guida);
+    }
+    // Se l'intestazione non ha accolto il bottone, resta quello dentro la scheda.
+    const riserva = this.element.querySelector(".nte-guida-riserva");
+    if (riserva) riserva.hidden = !!this._bottoneGuida;
+    this.#filtra();
+  }
+
+  _attachPartListeners(partId, html, options) {
+    super._attachPartListeners(partId, html, options);
+    if (partId === "scheda") this.#ascoltaScheda(html);
+    if (partId === "guida") this.#ascoltaGuida(html);
+  }
+
+  #ascoltaScheda(html) {
+    const inp = html.querySelector("[data-esagono-input]");
+    if (inp) {
+      const i = Number(inp.dataset.esagonoInput);
+      inp.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          this.#chiudiEsagono(i, inp.value, true);
+        } else if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this._aperto = null;
+          this.#ridisegna();
+        }
+      });
+      inp.addEventListener("change", ev => ev.stopPropagation());
+      inp.addEventListener("blur", () => this.#chiudiEsagono(i, inp.value, false));
+      requestAnimationFrame(() => {
+        if (!inp.isConnected) return;
+        inp.focus();
+        inp.select();
+      });
+    }
+    for (const el of html.querySelectorAll("[data-campo]")) {
+      el.addEventListener("focus", () => {
+        if (el.dataset.risorsa !== undefined) this._risorsaAttiva = Number(el.dataset.risorsa);
+        this.#impostaCampo(el.dataset.campo);
+      });
+    }
+    for (const el of html.querySelectorAll("[data-lista]")) {
+      el.addEventListener("change", ev => {
+        ev.stopPropagation();
+        const valore = el.type === "number" ? Number(el.value) : el.value;
+        this.#aggiornaVoce(el.dataset.lista, Number(el.dataset.indice), { [el.dataset.chiave]: valore });
+      });
+    }
+  }
+
+  #ascoltaGuida(html) {
+    const cerca = html.querySelector("[data-cerca]");
+    if (cerca) {
+      cerca.addEventListener("input", () => {
+        this._cerca = cerca.value;
+        this.#filtra();
+      });
+      cerca.addEventListener("change", ev => ev.stopPropagation());
+    }
+  }
+
+  /** La ricerca nasconde le voci senza ridisegnare, così il campo non perde il fuoco. */
+  #filtra() {
+    const q = this._cerca.trim().toLowerCase();
+    const root = this.element?.querySelector(".nte-guida");
+    if (!root) return;
+    for (const el of root.querySelectorAll("[data-filtro]")) el.hidden = !!q && !el.dataset.filtro.includes(q);
+    for (const sez of root.querySelectorAll("[data-sezione]")) {
+      const voci = sez.querySelectorAll("[data-filtro]");
+      sez.hidden = !!q && voci.length > 0 && [...voci].every(v => v.hidden);
+    }
+  }
+
+  #ridisegna() {
+    clearTimeout(this._timer);
+    this.render({ parts: this._guida ? ["scheda", "guida"] : ["scheda"] });
+  }
+
+  #rinvia() {
+    clearTimeout(this._timer);
+    this._timer = setTimeout(() => {
+      if (this.rendered && this._aperto === null) this.#ridisegna();
+    }, 150);
+  }
+
+  #impostaCampo(campo) {
+    if (this._campo === campo) return;
+    this._campo = campo;
+    if (this._guida && this.rendered) this.render({ parts: ["guida"] });
+  }
+
+  async _onClose(options) {
+    clearTimeout(this._timer);
+    return super._onClose(options);
+  }
+
+  /* -------------------------------------------- */
+  /*  Esagoni                                     */
+  /* -------------------------------------------- */
+
+  async #chiudiEsagono(i, valore, avanza) {
+    if (this._aperto !== i) return;
+    this._aperto = null;
+    const alv = A.normalizza(this.actor.system.alveare);
+    const testo = String(valore ?? "").trim();
+    if (testo === alv[i].testo) {
+      if (avanza) this.#ridisegna();
+      else this.#rinvia();
+      return;
+    }
+    const eraVuoto = !alv[i].testo;
+    alv[i] = testo ? Object.assign({}, alv[i], { testo }) : A.vuoto();
+    if (avanza && this._guida && eraVuoto && testo) {
+      const liberi = A.postiLiberi(A.tipoDi(i), alv, this._varianti);
+      if (liberi.length) {
+        this._aperto = liberi[0];
+        this._campo = `esagono:${liberi[0]}`;
+      }
+    }
+    await this.actor.update({ "system.alveare": alv });
+  }
+
+  async #mettiTratto(testo, tipo, alt) {
+    const alv = A.normalizza(this.actor.system.alveare);
+    let i = null;
+    const attivo = this._campo?.startsWith("esagono:") ? Number(this._campo.slice(8)) : null;
+    if (attivo !== null) {
+      const k = alv[attivo].testo ? A.tipoDi(attivo) : A.tipoAccettato(attivo, alv, this._varianti);
+      if (k && (!tipo || k === tipo)) i = attivo;
+    }
+    if (i === null && tipo === "archetipo") i = 0;
+    if (i === null) {
+      for (const k of (tipo ? [tipo] : ["qualita", "abilita"])) {
+        const liberi = A.postiLiberi(k, alv, this._varianti);
+        if (liberi.length) {
+          i = liberi[0];
+          break;
+        }
+      }
+    }
+    if (i === null) {
+      ui.notifications.info(t("NTE.Guida.NessunPosto"));
+      return;
+    }
+    const eraVuoto = !alv[i].testo;
+    alv[i] = Object.assign({}, alv[i], { testo, alt: alt || "" });
+    this._aperto = null;
+    if (eraVuoto) {
+      const liberi = A.postiLiberi(A.tipoDi(i), alv, this._varianti);
+      this._campo = liberi.length ? `esagono:${liberi[0]}` : `esagono:${i}`;
+    } else this._campo = `esagono:${i}`;
+    await this.actor.update({ "system.alveare": alv });
+  }
+
+  async #aggiornaVoce(lista, i, patch) {
+    if (!LISTE.includes(lista)) return;
+    const arr = foundry.utils.deepClone(this.actor.system[lista] ?? []);
+    if (!arr[i]) return;
+    Object.assign(arr[i], patch);
+    await this.actor.update({ [`system.${lista}`]: arr });
+  }
+
+  /* -------------------------------------------- */
+  /*  Azioni della scheda                         */
+  /* -------------------------------------------- */
+
+  static #onModo(event, target) {
+    if (!this.isEditable) return;
+    this._modo = target.dataset.modo === "modifica" ? "modifica" : "gioco";
+    if (this._modo === "gioco" && this._guida) return EroeSheet.#onGuida.call(this);
+    this._aperto = null;
+    this.render();
+  }
+
+  static #onGuida() {
+    if (!this.isEditable) return;
+    this._guida = !this._guida;
+    if (this._guida) this._modo = "modifica";
+    this._campo = null;
+    this._aperto = null;
+    this.setPosition({ width: this._guida ? LARGHEZZA + LARGHEZZA_GUIDA : LARGHEZZA });
+    this.render();
+  }
+
+  static #onEsagono(event, target) {
+    const i = Number(target.dataset.indice);
+    const alv = A.normalizza(this.actor.system.alveare);
+    if (!(this.isEditable && this._modo === "modifica")) {
+      if (!this.actor.isOwner || !alv[i]?.testo) return;
+      ProvaApp.perAttore(this.actor).alternaTratto(i);
+      return;
+    }
+    clearTimeout(this._timer);
+    this._campo = `esagono:${i}`;
+    const bloccato = this._guida && !alv[i].testo && !A.tipoAccettato(i, alv, this._varianti);
+    this._aperto = bloccato ? null : i;
+    this.#ridisegna();
+  }
+
+  static async #onRafforzo(event, target) {
+    if (!(this.isEditable && this._modo === "modifica")) return;
+    const i = Number(target.dataset.indice);
+    const alv = A.normalizza(this.actor.system.alveare);
+    if (!alv[i]?.testo) return;
+    alv[i].rafforzato = !alv[i].rafforzato;
+    await this.actor.update({ "system.alveare": alv });
+  }
+
+  static #onRitratto() {
+    if (!(this.isEditable && this._modo === "modifica")) return;
+    const FP = foundry.applications?.apps?.FilePicker?.implementation ?? globalThis.FilePicker;
+    const fp = new FP({
+      type: "image",
+      current: this.actor.img,
+      callback: path => this.actor.update({ img: path })
+    });
+    fp.browse();
+  }
+
+  static async #onColore(event, target) {
+    if (!this.isEditable) return;
+    await this.actor.update({ "system.colore": target.dataset.colore || "" });
+  }
+
+  static async #onStato(event, target) {
+    const k = target.dataset.stato;
+    if (!this.isEditable || !STATI.includes(k)) return;
+    await this.actor.update({ [`system.${k}`]: !this.actor.system[k] });
+  }
+
+  static #onProva() {
+    if (!this.actor.isOwner) return;
+    const app = ProvaApp.perAttore(this.actor);
+    if (app.chiusa) app.nuova();
+    app.render({ force: true });
+  }
+
+  static async #onAggiungi(event, target) {
+    const lista = target.dataset.lista;
+    if (!LISTE.includes(lista)) return;
+    if (lista === "sventure" ? !game.user.isGM : !this.isEditable) return;
+    const nuove = { risorse: { nome: "", rara: false }, sventure: { nome: "", gettoni: 1 }, cicatrici: { nome: "" } };
+    const arr = foundry.utils.deepClone(this.actor.system[lista] ?? []);
+    arr.push(nuove[lista]);
+    await this.actor.update({ [`system.${lista}`]: arr });
+  }
+
+  static async #onTogli(event, target) {
+    const lista = target.dataset.lista;
+    if (!LISTE.includes(lista)) return;
+    if (lista === "sventure" ? !game.user.isGM : !this.isEditable) return;
+    const arr = foundry.utils.deepClone(this.actor.system[lista] ?? []);
+    arr.splice(Number(target.dataset.indice), 1);
+    await this.actor.update({ [`system.${lista}`]: arr });
+  }
+
+  static async #onRara(event, target) {
+    if (!this.isEditable) return;
+    const i = Number(target.dataset.indice);
+    const r = this.actor.system.risorse?.[i];
+    if (r) await this.#aggiornaVoce("risorse", i, { rara: !r.rara });
+  }
+
+  static async #onGettoni(event, target) {
+    if (!game.user.isGM) return;
+    const i = Number(target.dataset.indice);
+    const s = this.actor.system.sventure?.[i];
+    if (!s) return;
+    const n = Math.max(1, s.gettoni + Number(target.dataset.delta || 0));
+    await this.#aggiornaVoce("sventure", i, { gettoni: n });
+  }
+
+  /* -------------------------------------------- */
+  /*  Azioni della guida                          */
+  /* -------------------------------------------- */
+
+  static #onCampo(event, target) {
+    const campo = target.dataset.campo;
+    const alv = A.normalizza(this.actor.system.alveare);
+    this._aperto = null;
+    if (["archetipo", "qualita", "abilita"].includes(campo)) {
+      let i = campo === "archetipo" ? 0 : null;
+      if (i === null) {
+        const liberi = A.postiLiberi(campo, alv, this._varianti);
+        if (liberi.length) i = liberi[0];
+        else {
+          const pieni = alv.map((e, j) => j).filter(j => alv[j].testo && A.tipoDi(j) === campo);
+          i = pieni.length ? pieni[0] : (campo === "qualita" ? 1 : 7);
+        }
+      }
+      this._campo = `esagono:${i}`;
+      this._aperto = this._modo === "modifica" && (alv[i].testo || A.tipoAccettato(i, alv, this._varianti)) ? i : null;
+      this.#ridisegna();
+      return;
+    }
+    this._campo = campo;
+    this.#ridisegna();
+    const sel = { frase: "[name='system.frase']", nome: "[name='name']", rischio: "[name='system.rischio']", risorse: "[data-risorsa]" }[campo];
+    if (sel) setTimeout(() => this.element?.querySelector(sel)?.focus(), 50);
+  }
+
+  static #onTab(event, target) {
+    this._tab = target.dataset.tab;
+    this.render({ parts: ["guida"] });
+  }
+
+  static #onAmbiente(event, target) {
+    this._ambiente = target.dataset.ambiente;
+    this.render({ parts: ["guida"] });
+  }
+
+  static #onGruppoAlt(event, target) {
+    const k = target.dataset.chiave;
+    this._altAperto = this._altAperto === k ? null : k;
+    this.render({ parts: ["guida"] });
+  }
+
+  static async #onEsempio(event, target) {
+    if (!this.isEditable) return;
+    const { testo, tipo, alt, cat } = target.dataset;
+    if (cat === "frase") {
+      this._campo = "frase";
+      return this.actor.update({ "system.frase": testo });
+    }
+    if (cat === "nome") {
+      this._campo = "nome";
+      return this.actor.update({ name: testo });
+    }
+    if (cat === "risorsa") {
+      const arr = foundry.utils.deepClone(this.actor.system.risorse ?? []);
+      let j = this._risorsaAttiva >= 0 && this._risorsaAttiva < arr.length && this._campo === "risorse" ? this._risorsaAttiva : arr.findIndex(r => !String(r.nome).trim());
+      if (j < 0) {
+        arr.push({ nome: "", rara: false });
+        j = arr.length - 1;
+      }
+      arr[j].nome = testo;
+      const prossimo = arr.findIndex(r => !String(r.nome).trim());
+      this._risorsaAttiva = prossimo >= 0 ? prossimo : j;
+      this._campo = "risorse";
+      return this.actor.update({ "system.risorse": arr });
+    }
+    return this.#mettiTratto(testo, tipo || null, alt || "");
+  }
+
+  static #onVariante(event, target) {
+    const k = target.dataset.chiave;
+    const v = this._varianti;
+    if (k === "meno" || k === "piu") v.conta = v.conta === k ? "otto" : k;
+    else if (k === "lezione" || k === "cicatrice") v[k] = !v[k];
+    this.#ridisegna();
+  }
+
+  static async #onUsaScheda(event, target) {
+    if (!this.isEditable) return;
+    const s = V.trovaScheda(SCHEDE, target.dataset.id);
+    if (!s) return;
+    const sys = this.actor.system;
+    this._precedente = {
+      name: this.actor.name,
+      "system.frase": sys.frase,
+      "system.alveare": foundry.utils.deepClone(sys.alveare),
+      "system.risorse": foundry.utils.deepClone(sys.risorse)
+    };
+    this._copiata = s.nome;
+    const risorse = (s.risorse || []).slice(0, 5).map(nome => ({ nome, rara: false }));
+    while (risorse.length < 5) risorse.push({ nome: "", rara: false });
+    this._aperto = null;
+    this._campo = null;
+    await this.actor.update({ name: s.nome, "system.frase": s.frase || "", "system.alveare": A.daTratti(s.tratti), "system.risorse": risorse });
+  }
+
+  static #onConfronta(event, target) {
+    const id = target.dataset.id;
+    const c = this._confronto;
+    const at = c.indexOf(id);
+    if (at >= 0) c.splice(at, 1);
+    else if (c.length < 2) c.push(id);
+    else c[1] = id;
+    this.render({ parts: ["guida"] });
+  }
+
+  static async #onAnnullaCopia() {
+    const p = this._precedente;
+    this._precedente = null;
+    this._copiata = "";
+    if (p) await this.actor.update(p);
+    else this.render({ parts: ["guida"] });
+  }
+
+  static #onConcludi() {
+    this._guida = false;
+    this._modo = "gioco";
+    this._campo = null;
+    this._aperto = null;
+    this._copiata = "";
+    this._precedente = null;
+    this.setPosition({ width: LARGHEZZA });
+    this.render();
+  }
+}

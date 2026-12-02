@@ -1,0 +1,349 @@
+{
+  "TYPES": {
+    "Actor": {
+      "eroe": "Eroe"
+    }
+  },
+  "NTE": {
+    "Scheda": { "Eroe": "Scheda dell'eroe" },
+    "Alveare": "Alveare",
+    "Meno": "Meno",
+    "Piu": "Più",
+    "Successo": "Successo",
+    "Complicazione": "Complicazione",
+    "Tipo": {
+      "archetipo": "Archetipo",
+      "qualita": "Qualità",
+      "abilita": "Abilità",
+      "archetipoPlurale": "Archetipi",
+      "qualitaPlurale": "Qualità",
+      "abilitaPlurale": "Abilità"
+    },
+    "Alt": {
+      "modo": "Modo di fare",
+      "oggetto": "Oggetto",
+      "legame": "Legame",
+      "origine": "Origine",
+      "trauma": "Trauma",
+      "altro": "Alternativo"
+    },
+    "AltGruppo": {
+      "modo": "Modi di fare",
+      "oggetto": "Oggetti",
+      "legame": "Legami",
+      "origine": "Origini",
+      "trauma": "Traumi"
+    },
+    "Esagono": {
+      "Libero": "posto libero",
+      "Chiuso": "posto chiuso",
+      "Vuoto": "vuoto",
+      "Scrivi": "Scrivi"
+    },
+    "Rafforzo": {
+      "Metti": "Rafforza il tratto",
+      "Togli": "Togli il rafforzamento",
+      "Titolo": "Rafforzato: aggiunge 1 ○"
+    },
+    "Ritratto": { "Cambia": "Cambia il ritratto" },
+    "Campo": {
+      "Nome": "Nome",
+      "NomeEroe": "Nome dell'eroe",
+      "Frase": "Frase",
+      "FrasePlaceholder": "Descrivi l'eroe in una frase",
+      "Rischio": "Per cosa rischia",
+      "Risorse": "Risorse"
+    },
+    "Modo": {
+      "Gruppo": "Modo della scheda",
+      "Gioco": "Gioco",
+      "Modifica": "Modifica"
+    },
+    "Colore": {
+      "Gruppo": "Colore dell'eroe",
+      "rame": "Rame",
+      "petrolio": "Petrolio",
+      "blu": "Blu",
+      "viola": "Viola",
+      "oliva": "Oliva"
+    },
+    "Sventura": {
+      "Titolo": "Sventure",
+      "Aggiungi": "Aggiungi una sventura",
+      "DaScrivere": "Da scrivere",
+      "Nome": "Nome della sventura",
+      "InAttesa": "In attesa del narratore",
+      "Gettoni": "{n} ●",
+      "Meno": "Togli un ●",
+      "Piu": "Aggiungi un ●",
+      "Togli": "Rimuovi la sventura",
+      "Nessuna": "Nessuna sventura"
+    },
+    "Stato": {
+      "Titolo": "Stati",
+      "adrenalina": "Adrenalina",
+      "confusione": "Confusione",
+      "adrenalinaSpiegazione": "Nella prossima prova estrai per forza 4 gettoni.",
+      "confusioneSpiegazione": "Nella prossima prova i tratti aggiungono gettoni pescati alla cieca dalla riserva."
+    },
+    "Risorsa": {
+      "Aggiungi": "Aggiungi una risorsa",
+      "N": "Risorsa {n}",
+      "Rara": "Rara",
+      "Togli": "Rimuovi la risorsa",
+      "Nessuna": "Nessuna risorsa"
+    },
+    "Cicatrice": {
+      "Titolo": "Cicatrici",
+      "Aggiungi": "Aggiungi una cicatrice",
+      "Nome": "Cicatrice",
+      "Togli": "Rimuovi la cicatrice",
+      "Nessuna": "Nessuna cicatrice"
+    },
+    "Guida": {
+      "Bottone": "Creazione guidata",
+      "Scheda": "Scheda",
+      "CosaResta": "Cosa resta da scrivere",
+      "Completa": "Scheda completa",
+      "DaScrivere": "da scrivere",
+      "Vuoto": "vuoto",
+      "DaScegliere": "da scegliere",
+      "Facoltativo": "facoltativo",
+      "SuN": "{n} su {tot}",
+      "RisorseConta": "{n} (da 3 a 5)",
+      "Frase": {
+        "Kicker": "Frase",
+        "Titolo": "Descrivi l'eroe in una frase",
+        "Riga": "Individua il fulcro dell'eroe e descrivilo in modo sintetico, in una o massimo due frasi.",
+        "Domanda": "Perché il tuo eroe è come te lo immagini?",
+        "Nota": "Nessun limite al tipo di eroe, purché sia adeguato al contesto di gioco e si inserisca nel gruppo."
+      },
+      "Rischio": {
+        "Kicker": "Per cosa rischia",
+        "Titolo": "Quali sono le cose per cui è disposto a rischiare?",
+        "Riga": "Non serve deciderlo adesso: può cambiare liberamente nel tempo."
+      },
+      "Risorse": {
+        "Kicker": "Risorse",
+        "Titolo": "Elenca le risorse che possiede",
+        "Riga": "Scrivine da 3 a 5 a tuo piacimento. Una può essere rara per il contesto in cui si svolge la storia.",
+        "Nota": "Un oggetto iconico per l'eroe può andare tra i tratti, d'accordo con il narratore."
+      },
+      "Nome": {
+        "Kicker": "Nome",
+        "Titolo": "Scegli il suo nome",
+        "Riga": "Dai un nome al tuo eroe e avrai concluso il percorso di creazione!"
+      },
+      "Archetipo": {
+        "Kicker": "Archetipo",
+        "Titolo": "Qual è l'archetipo del mio eroe?",
+        "Riga": "Scrivi un tratto che identifichi l'archetipo dell'eroe nell'esagono che si trova al centro dell'alveare."
+      },
+      "Qualita": {
+        "Kicker": "Qualità",
+        "Titolo": "Quali sono le qualità del mio eroe?",
+        "Riga": "Scrivi 3 tratti che descrivano le qualità che caratterizzano il tuo eroe, in 3 esagoni a tua scelta tra i 6 che circondano l'archetipo."
+      },
+      "Abilita": {
+        "Kicker": "Abilità",
+        "Titolo": "Cosa ha imparato il mio eroe?",
+        "Riga": "Scrivi 4 tratti che descrivano ciò che il tuo eroe ha imparato o si è addestrato a fare, in 4 esagoni della corona esterna dell'alveare. Le abilità devono avere una correlazione con le qualità a cui sono adiacenti."
+      },
+      "Indeciso": {
+        "Titolo": "Se sei indeciso",
+        "D1": "Come ti piacerebbe vedere agire il tuo eroe in scena?",
+        "D2": "Quali sono le cose più tipiche che farebbe?",
+        "D3": "In quali momenti si sente nel suo elemento?",
+        "Nota": "I posti vuoti si completano anche in sessione."
+      },
+      "Blocco": {
+        "Qualita": "Qualità al completo",
+        "Tratti": "Tratti al completo",
+        "Vicina": "Serve una qualità vicina",
+        "Abilita": "Abilità al completo"
+      },
+      "Avviso": {
+        "Generico": "Troppo generico: rendilo più specifico",
+        "Orfana": "Nessuna qualità vicina"
+      },
+      "NessunPosto": "Nessun posto libero per questo tratto.",
+      "Copiata": "Copiata la scheda di {nome}",
+      "Annulla": "Annulla",
+      "Concludi": "Concludi"
+    },
+    "Variante": {
+      "Gruppo": "Varianti",
+      "Meno": "Meno di 8 tratti",
+      "Piu": "Più di 8 tratti",
+      "Lezione": "Lezione al posto di un tratto",
+      "Cicatrice": "Cicatrice al posto di un tratto",
+      "Sventure": "Sventure iniziali",
+      "SventureSpiegazione": "Le impone il narratore"
+    },
+    "Compendio": {
+      "Titolo": "Compendio",
+      "Cerca": "Cerca",
+      "Sezioni": "Sezioni del compendio",
+      "Tab": {
+        "esempi": "Esempi",
+        "ambientazioni": "Ambientazioni",
+        "schede": "Schede"
+      },
+      "Ambientazioni": "Ambientazioni del manuale",
+      "Alternativi": "Tratti alternativi",
+      "Frasi": "Frasi",
+      "RisorseDi": "Risorse di {nome}",
+      "NomiEroi": "Eroi del manuale",
+      "Comuni": "Comuni",
+      "Rare": "Rare",
+      "Eccezionali": "Eccezionali",
+      "NomiTipici": "Nomi tipici",
+      "PerKnight": "Per i Knight",
+      "Nessuno": "Nessun esempio per questo campo",
+      "Confronto": "Confronto",
+      "ToglieConfronto": "Togli {nome} dal confronto",
+      "UsaQuesta": "Usa questa scheda",
+      "Confronta": "Confronta",
+      "Usa": "Usa",
+      "Fonte": "Esempi da Not the End, Fumble GDR, CC BY-NC-SA 3.0 IT"
+    },
+    "Prova": {
+      "Titolo": "Prova",
+      "Nuova": "Nuova prova",
+      "Richiesta": "Richiesta del narratore",
+      "Obiettivo": "Cosa si tenta",
+      "ObiettivoPlaceholder": "Descrivi l'obiettivo dell'eroe",
+      "Difficolta": "Difficoltà",
+      "Pericolo": "Pericolo",
+      "Cruciale": "Prova cruciale",
+      "TrattiInGioco": "Tratti in gioco",
+      "NessunTratto": "L'eroe non ha ancora tratti.",
+      "DallaScheda": "Si possono scegliere anche cliccando i tratti sulla scheda.",
+      "SventureInGioco": "Sventure in gioco",
+      "CicatriciInGioco": "Cicatrici in gioco",
+      "CicatriceSpiegazione": "Ogni cicatrice in gioco aggiunge 1 ● e fa ignorare 1 ● estratto.",
+      "AiutiOstacoli": "Aiuti e ostacoli",
+      "Aiuti": "Aiuti",
+      "Ostacoli": "Ostacoli",
+      "Gruppo": "Prova di gruppo",
+      "Partecipanti": "Eroi con un tratto",
+      "Intralci": "Eroi senza tratti",
+      "Sacchetto": "Sacchetto",
+      "ACaso": "{n} a caso",
+      "Riga": {
+        "Tratti": "Tratti",
+        "Rafforzati": "Tratti rafforzati",
+        "Difficolta": "Difficoltà",
+        "Sventure": "Sventure",
+        "Cicatrici": "Cicatrici",
+        "Aiuti": "Aiuti",
+        "Ostacoli": "Ostacoli",
+        "Partecipanti": "Gruppo, con un tratto",
+        "Intralci": "Gruppo, senza tratti"
+      },
+      "ConfusioneNota": "Confusione: i tratti aggiungono gettoni pescati alla cieca.",
+      "AiutoConfuso": "Anche gli aiuti sono confusi",
+      "AdrenalinaNota": "Adrenalina: si estraggono per forza 4 gettoni.",
+      "Quanti": "Quanti ne estrai",
+      "ProbBianco": "Almeno un ○: {p}%",
+      "ProbUscita": "Uscire di scena: {p}%",
+      "Estrai": "Estrai {n}",
+      "Mano": "Mano",
+      "Rischio": "Rischio",
+      "Riuscita": "Riuscita",
+      "Fallita": "Fallita",
+      "Ignorati": "{n} ● ignorati per le cicatrici",
+      "EsceDiScena": "{nome} esce di scena",
+      "SpendiBianchi": "Spendi i ○",
+      "PrimoBianco": "Il primo ○ fa riuscire la prova.",
+      "SpendiNeri": "Spendi i ●",
+      "LiSpendeNarratore": "{n} ● al narratore, che li spende al posto del giocatore",
+      "Uso": {
+        "Migliora": "Migliora l'esito",
+        "Rafforza": "Rafforza {tratto}",
+        "complica": "Complica la scena",
+        "sventura": "Subisci una sventura",
+        "adrenalina": "Adrenalina",
+        "confusione": "Confusione"
+      },
+      "Nota": {
+        "Aiuto": "Chi ha aiutato riceve 1 ● e lo spende subito.",
+        "Ostacolo": "Chi ha ostacolato riceve 1 ●.",
+        "GruppoNero": "Ogni altro eroe coinvolto spende subito 1 ●.",
+        "GruppoRiuscita": "La prova di gruppo riesce per tutti gli eroi coinvolti."
+      },
+      "Rischia": "Rischia: estrai altri {n}",
+      "RischioBloccato": "Nel sacchetto non restano abbastanza gettoni",
+      "Chiudi": "Chiudi la prova",
+      "Chiusa": "Prova chiusa",
+      "InChat": "Il riepilogo è in chat, gli effetti sono sulla scheda."
+    },
+    "Difficolta": {
+      "1": "1 · Facilissima",
+      "2": "2 · Facile",
+      "3": "3 · Normale",
+      "4": "4 · Difficile",
+      "5": "5 · Difficilissima",
+      "6": "6 · Quasi impossibile"
+    },
+    "Pericolo": {
+      "0": "Per niente pericolosa",
+      "4": "Poco · esci con 4 ●",
+      "3": "Abbastanza · esci con 3 ●",
+      "2": "Molto · esci con 2 ●",
+      "1": "Estremamente · esci con 1 ●"
+    },
+    "Chat": {
+      "Sacchetto": "Sacchetto: {b} ○ e {n} ●",
+      "Casuali": "{n} gettoni a caso",
+      "Migliora": "{n} ○ per migliorare l'esito",
+      "Rafforza": "Rafforzato: {tratto}",
+      "Sventure": "Sventure: {n} ●, le scrive il narratore",
+      "Adrenalina": "Adrenalina per la prossima prova",
+      "Confusione": "Confusione per la prossima prova",
+      "Complica": "{n} ● al narratore per complicare la scena"
+    },
+    "Sacchetto": {
+      "Titolo": "Sacchetto libero",
+      "Bianchi": "Successi",
+      "Neri": "Complicazioni",
+      "Composizione": "Nel sacchetto",
+      "Etichetta": "Per cosa",
+      "EtichettaPlaceholder": "Facoltativo",
+      "Visibilita": "Chi vede l'estrazione",
+      "Vis": {
+        "tutti": "Tutti",
+        "narratore": "Narratore",
+        "io": "Solo io"
+      },
+      "Estrai": "Estrai",
+      "Rimetti": "Rimetti tutto",
+      "Chat": "Dal sacchetto con {b} ○ e {n} ●",
+      "AlNarratore": "I {n} ● li spende il narratore"
+    },
+    "Gettoni": {
+      "Titolo": "Gettoni del narratore",
+      "Totale": "{n} ● da spendere",
+      "Motivo": {
+        "rischio": "Rischio",
+        "complicazione": "Complicare la scena"
+      },
+      "Uso": {
+        "sventura": "Sventura",
+        "adrenalina": "Adrenalina",
+        "confusione": "Confusione",
+        "complica": "Complica la scena"
+      },
+      "Scarta": "Scarta",
+      "Nessuno": "Nessun gettone",
+      "Aggiungi": "Aggiungi 1 ●",
+      "AMano": "Aggiunto a mano"
+    },
+    "Impostazioni": {
+      "Probabilita": {
+        "Nome": "Mostra le probabilità",
+        "Suggerimento": "Nella finestra della prova mostra la probabilità di estrarre almeno un ○ e di uscire di scena. Opzione personale di ogni giocatore."
+      }
+    }
+  }
+}

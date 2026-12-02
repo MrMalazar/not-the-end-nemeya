@@ -1,0 +1,21 @@
+<div class="nte-gettoni-corpo">
+  <p class="nte-totali"><span>{{localize "NTE.Gettoni.Totale" n=totale}}</span></p>
+  {{#each voci}}
+  <section class="nte-voce-gettoni">
+    <div class="nte-voce-testa">
+      <div>
+        <strong>{{titolo}}</strong>
+        <span class="nte-nota">{{motivo}}</span>
+      </div>
+      <span class="nte-palline" aria-label="{{n}} ●">{{#each palline}}<span class="nte-pallina nera" aria-hidden="true"></span>{{/each}}</span>
+      <button type="button" class="nte-icona" data-action="togli" data-id="{{id}}" aria-label="{{localize 'NTE.Gettoni.Scarta'}}" title="{{localize 'NTE.Gettoni.Scarta'}}"><i class="fa-solid fa-xmark" inert></i></button>
+    </div>
+    <div class="nte-chips">
+      {{#each usi}}<button type="button" class="nte-chip" data-action="usa" data-id="{{../id}}" data-uso="{{uso}}">{{etichetta}}</button>{{/each}}
+    </div>
+  </section>
+  {{else}}
+  <p class="nte-vuoto">{{localize "NTE.Gettoni.Nessuno"}}</p>
+  {{/each}}
+  <button type="button" class="nte-secondario" data-action="aggiungi"><i class="fa-solid fa-plus" inert></i>{{localize "NTE.Gettoni.Aggiungi"}}</button>
+</div>

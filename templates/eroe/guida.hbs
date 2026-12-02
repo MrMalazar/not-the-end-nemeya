@@ -1,0 +1,139 @@
+<aside class="nte-guida{{#unless guida}} nascosta{{/unless}}" aria-label="{{localize 'NTE.Guida.Bottone'}}">
+  {{#if guida}}
+  <section class="nte-guida-testa">
+    <span class="nte-kicker">{{g.kicker}}</span>
+    <h2>{{g.titolo}}</h2>
+    {{#each g.righe}}<p>{{this}}</p>{{/each}}
+    {{#if g.domande.length}}<ul class="nte-domande">{{#each g.domande}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+    {{#if g.nota}}<p class="nte-nota">{{g.nota}}</p>{{/if}}
+    {{#if g.motivo}}<p class="nte-blocco-motivo"><i class="fa-solid fa-lock" inert></i>{{g.motivo}}</p>{{/if}}
+    {{#if g.indeciso}}
+    <details class="nte-indeciso">
+      <summary>{{localize "NTE.Guida.Indeciso.Titolo"}}</summary>
+      <ul>
+        <li>{{localize "NTE.Guida.Indeciso.D1"}}</li>
+        <li>{{localize "NTE.Guida.Indeciso.D2"}}</li>
+        <li>{{localize "NTE.Guida.Indeciso.D3"}}</li>
+      </ul>
+      <p class="nte-nota">{{localize "NTE.Guida.Indeciso.Nota"}}</p>
+    </details>
+    {{/if}}
+    {{#if copiata}}
+    <div class="nte-copiata" role="status">
+      <span>{{localize "NTE.Guida.Copiata" nome=copiata}}</span>
+      <button type="button" data-action="annullaCopia">{{localize "NTE.Guida.Annulla"}}</button>
+    </div>
+    {{/if}}
+  </section>
+
+  <section class="nte-guida-controllo">
+    <ul class="nte-todo">
+      {{#each todo}}
+      <li>
+        <button type="button" class="{{#if attivo}}attivo{{/if}}" data-action="campo" data-campo="{{campo}}">
+          <span class="nte-todo-segno" aria-hidden="true">
+            {{#if ok}}<i class="fa-solid fa-check"></i>{{/if}}{{#if avviso}}<i class="fa-regular fa-circle-dot"></i>{{/if}}{{#if facoltativo}}<i class="fa-regular fa-circle"></i>{{/if}}
+          </span>
+          <span class="nte-todo-etichetta">{{etichetta}}</span>
+          <span class="nte-todo-valore">{{valore}}</span>
+        </button>
+      </li>
+      {{/each}}
+    </ul>
+    <div class="nte-varianti" role="group" aria-label="{{localize 'NTE.Variante.Gruppo'}}">
+      <span class="nte-etichetta">{{localize "NTE.Variante.Gruppo"}}</span>
+      {{#each varianti}}
+      <button type="button" class="nte-chip{{#if attiva}} attiva{{/if}}" data-action="variante" data-chiave="{{chiave}}" aria-pressed="{{attiva}}">{{etichetta}}</button>
+      {{/each}}
+      <button type="button" class="nte-chip bloccata" disabled title="{{localize 'NTE.Variante.SventureSpiegazione'}}"><i class="fa-solid fa-lock" inert></i>{{localize "NTE.Variante.Sventure"}}</button>
+    </div>
+    <div class="nte-concludi">
+      <button type="button" class="nte-primario" data-action="concludi">{{localize "NTE.Guida.Concludi"}}</button>
+    </div>
+  </section>
+
+  {{#if confronto.length}}
+  <section class="nte-confronto" aria-label="{{localize 'NTE.Compendio.Confronto'}}">
+    {{#each confronto}}
+    <div class="nte-confronto-colonna">
+      <div class="nte-confronto-testa">
+        <svg viewBox="0 0 448 485" width="46" height="50" aria-hidden="true">{{#each miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
+        <div><strong>{{nome}}</strong><span>{{sotto}}</span></div>
+        <button type="button" class="nte-icona" data-action="confronta" data-id="{{id}}" aria-label="{{localize 'NTE.Compendio.ToglieConfronto' nome=nome}}"><i class="fa-solid fa-xmark" inert></i></button>
+      </div>
+      <dl>
+        <dt>{{localize "NTE.Tipo.archetipo"}}</dt><dd>{{archetipo}}</dd>
+        <dt>{{localize "NTE.Tipo.qualitaPlurale"}}</dt><dd>{{#each qualita}}<span>{{this}}</span>{{/each}}</dd>
+        <dt>{{localize "NTE.Tipo.abilitaPlurale"}}</dt><dd>{{#each abilita}}<span>{{this}}</span>{{/each}}</dd>
+      </dl>
+      <button type="button" class="nte-secondario" data-action="usaScheda" data-id="{{id}}">{{localize "NTE.Compendio.UsaQuesta"}}</button>
+    </div>
+    {{/each}}
+  </section>
+  {{/if}}
+
+  <section class="nte-compendio">
+    <div class="nte-compendio-testa">
+      <h2>{{localize "NTE.Compendio.Titolo"}}</h2>
+      <div class="nte-compendio-strumenti">
+        <input type="search" data-cerca value="{{cerca}}" placeholder="{{localize 'NTE.Compendio.Cerca'}}" aria-label="{{localize 'NTE.Compendio.Cerca'}}">
+        <div class="nte-tabs" role="group" aria-label="{{localize 'NTE.Compendio.Sezioni'}}">
+          {{#each tabs}}<button type="button" data-action="tab" data-tab="{{chiave}}" aria-pressed="{{attiva}}">{{etichetta}}</button>{{/each}}
+        </div>
+      </div>
+    </div>
+    <div class="nte-compendio-lista">
+      {{#if isAmbientazioni}}
+      <div class="nte-ambienti" role="group" aria-label="{{localize 'NTE.Compendio.Ambientazioni'}}">
+        {{#each ambienti}}<button type="button" class="nte-chip{{#if attivo}} attiva{{/if}}" data-action="ambiente" data-ambiente="{{id}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}
+      </div>
+      {{/if}}
+
+      {{#each sezioni}}
+      <section class="nte-sezione" data-sezione>
+        {{#if etichetta}}
+        <span class="nte-sezione-etichetta">{{titolo}}</span>
+        {{else if apribile}}
+        <button type="button" class="nte-sezione-apri" data-action="gruppoAlt" data-chiave="{{chiave}}" aria-expanded="{{aperta}}">{{titolo}}<i class="fa-solid fa-chevron-{{#if aperta}}up{{else}}down{{/if}}" inert></i></button>
+        {{else}}
+        <h3>{{titolo}}</h3>
+        {{/if}}
+        {{#if aperta}}
+        <div class="{{#if righe}}nte-righe{{else}}nte-chips{{/if}}">
+          {{#each chips}}
+          <button type="button" class="{{#if ../righe}}nte-riga-esempio{{else}}nte-chip{{/if}}" data-action="esempio" data-testo="{{testo}}" data-tipo="{{tipo}}" data-alt="{{alt}}" data-cat="{{cat}}" data-filtro="{{filtro}}">{{testo}}</button>
+          {{/each}}
+        </div>
+        {{/if}}
+      </section>
+      {{else}}
+      {{#unless isSchede}}<p class="nte-vuoto">{{localize "NTE.Compendio.Nessuno"}}</p>{{/unless}}
+      {{/each}}
+
+      {{#if isSchede}}
+      {{#each gruppiSchede}}
+      <section class="nte-sezione" data-sezione>
+        <h3>{{nome}}</h3>
+        <div class="nte-schede">
+          {{#each schede}}
+          <div class="nte-scheda-esempio{{#if inConfronto}} in-confronto{{/if}}" data-filtro="{{filtro}}">
+            <svg viewBox="0 0 448 485" width="52" height="56" aria-hidden="true">{{#each miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
+            <div class="nte-scheda-esempio-testo">
+              <strong>{{nome}}</strong>
+              <span>{{arch}}</span>
+              <div class="nte-scheda-esempio-comandi">
+                <button type="button" data-action="confronta" data-id="{{id}}" aria-pressed="{{inConfronto}}">{{localize "NTE.Compendio.Confronta"}}</button>
+                <button type="button" data-action="usaScheda" data-id="{{id}}">{{localize "NTE.Compendio.Usa"}}</button>
+              </div>
+            </div>
+          </div>
+          {{/each}}
+        </div>
+      </section>
+      {{/each}}
+      {{/if}}
+      <p class="nte-fonte">{{localize "NTE.Compendio.Fonte"}}</p>
+    </div>
+  </section>
+  {{/if}}
+</aside>

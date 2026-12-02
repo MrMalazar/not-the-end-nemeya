@@ -1,0 +1,8 @@
+<div class="nte nte-chat nte-chat-sacchetto">
+  <header>
+    <strong>{{#if etichetta}}{{etichetta}}{{else}}{{localize "NTE.Sacchetto.Titolo"}}{{/if}}</strong>
+    <span>{{intro}}</span>
+  </header>
+  <p class="nte-chat-gettoni"><span class="nte-chat-mano">{{primi}}</span>{{#if rischio}} <span class="nte-chat-rischio">{{localize "NTE.Prova.Rischio"}}: {{extra}}</span>{{/if}}</p>
+  <p class="nte-chat-esito"><span>{{conta.bianchi}} ○ · {{conta.neri}} ●</span>{{#if alNarratore}} · {{localize "NTE.Sacchetto.AlNarratore" n=alNarratore}}{{/if}}</p>
+</div>
