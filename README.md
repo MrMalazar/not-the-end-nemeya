@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
 Sistema per Foundry VTT (versioni 13 e 14) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.6.0, in prova.
+Non è un prodotto ufficiale. Versione 0.7.0, in prova.
 
 ## Installazione
 
@@ -21,7 +21,7 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 | Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
 | Ricomincia | Svuota le parti scelte della scheda (alveare, frase e rischio, risorse, segni, aspetto) per rifarla, con annulla subito dopo; dalla creazione guidata, dal bottone accanto a Gioco e Modifica o dal menu della finestra |
 | Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti e compendio a passi (genere, cosa vuoi fare, ruolo), con eroi d'esempio e ambientazioni del manuale da aprire |
-| Ruoli | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba), dieci categorie di una parola per genere e cento ruoli per categoria: 6000 in tutto, come cuoco, mago, hacker, commercialista. Ognuno è un eroe di base (archetipo, 3 qualità, 4 abilità) da usare intero, con annulla, o parola per parola. Nel compendio i ruoli della categoria vanno in ordine alfabetico, divisi per lettera, con l'indice per saltare, il bottone «A caso» e la ricerca su tutto il genere (nomi e tratti). I ruoli sono proposte scritte per il sistema; le parole del manuale e di Echoes restano accanto, con le fonti |
+| Ruoli | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba), dieci categorie di una parola per genere, una decina di ruoli base per categoria (785 in tutto, come cuoco, mago, hacker, pirata) e le loro sfumature: 5851 ruoli. Ogni sfumatura è un eroe di base (archetipo, 3 qualità, 4 abilità) da usare intero, con annulla, o parola per parola. I ruoli che valgono per tutti hanno due forme (Borsaiolo / Borsaiola) e la forma scelta decide nome e qualità. Nel compendio «Come te la cavi?» (Forza, Astuzia, Testa, Parole, Mani, Dono, Istinto) mette in cima i ruoli base che rispondono, «Somiglia a» propone i ruoli vicini a quello che c'è già nell'alveare con i tratti per completarli, e la ricerca su tutto il genere mostra le sfumature trovate sotto il loro ruolo base. I ruoli sono proposte scritte per il sistema; le parole del manuale e di Echoes restano accanto, con le fonti |
 | Dimensione | Tre misure per giocatore, piccola, media e grande, dalle tre A nell'intestazione di ogni finestra o dalle impostazioni |
 | Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo; si estrae con un clic da 1 a 4 (oppure, con l'opzione «Conferma prima di estrarre», si sceglie il numero e si conferma), poi rischio fino a 5, spesa dei gettoni, riepilogo in chat |
 | Sfida (PNG) | Scheda del narratore. Gioco: prove con gettoni di difficoltà e bollino del pericolo, «Usa» su ogni prova, sventure e complicazioni, regole speciali, fonte. Modifica: creazione guidata in sette passi (le domande del manuale), con esempi cliccabili presi dalle sfide raccolte dello stesso tipo |
@@ -36,7 +36,7 @@ Da una macro: `game.nte.prova(attore)`, `game.nte.sacchetto()`, `game.nte.getton
 ## Sviluppo
 
 - Le regole stanno in `module/logic/` e non dipendono da Foundry: si provano con `node --test`.
-- I ruoli proposti stanno in `module/data/ruoli/<genere>.mjs`, un file per genere, e il compendio carica solo quello del genere aperto (`module/data/carica.mjs`). Ogni ruolo è `[nome, 3 qualità, 4 abilità]`; i file si generano dalle liste di lavoro e non vanno modificati a mano.
+- I ruoli proposti stanno in `module/data/ruoli/<genere>.mjs`, un file per genere, e il compendio carica solo quello del genere aperto (`module/data/carica.mjs`). Ogni categoria ha i suoi ruoli base (`{nome, come, ruoli}`), ogni sfumatura è `[nome, 3 qualità, 4 abilità]` più `{f, q}` quando vale per tutti; i file si generano dalle liste di lavoro e non vanno modificati a mano.
 - Un rilascio su GitHub con un tag tipo `v0.1.1` prepara da solo `system.json` e `system.zip` (`.github/workflows/release.yml`).
 
 ## Licenze

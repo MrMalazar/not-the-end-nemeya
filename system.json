@@ -2,7 +2,7 @@
   "id": "not-the-end-nemeya",
   "title": "Not the End · Nemeya",
   "description": "Sistema per Not the End, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR. Scheda dell'eroe con l'alveare, creazione guidata con 6000 ruoli proposti (cento per categoria), prova con sacchetto e rischio, sfide del narratore con creazione guidata e libreria di 81 sfide dal manuale e da Echoes, sacchetto libero e gettoni del narratore.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
@@ -34,7 +34,7 @@
   },
   "url": "https://github.com/MrMalazar/not-the-end-nemeya",
   "manifest": "https://github.com/MrMalazar/not-the-end-nemeya/releases/latest/download/system.json",
-  "download": "https://github.com/MrMalazar/not-the-end-nemeya/releases/download/v0.6.0/system.zip",
+  "download": "https://github.com/MrMalazar/not-the-end-nemeya/releases/download/v0.7.0/system.zip",
   "readme": "https://github.com/MrMalazar/not-the-end-nemeya#readme",
   "bugs": "https://github.com/MrMalazar/not-the-end-nemeya/issues"
 }

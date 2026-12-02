@@ -29,6 +29,9 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _genere = GENERI[0]?.id ?? "";
   _famiglia = GENERI[0]?.famiglie[0]?.id ?? "";
   _ruolo = null;
+  _base = null;
+  _come = [];
+  _forma = "m";
   _eroiAperti = false;
   _ambAperte = false;
   _variantiAperte = false;
@@ -70,7 +73,9 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       ruolo: EroeSheet.#onRuolo,
       usaRuolo: EroeSheet.#onUsaRuolo,
       ruoloCaso: EroeSheet.#onRuoloCaso,
-      lettera: EroeSheet.#onLettera,
+      base: EroeSheet.#onBase,
+      come: EroeSheet.#onCome,
+      forma: EroeSheet.#onForma,
       gruppoAlt: EroeSheet.#onGruppoAlt,
       esempio: EroeSheet.#onEsempio,
       variante: EroeSheet.#onVariante,
@@ -167,7 +172,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       annulla: this.isEditable ? this._annulla : ""
     });
     if (guida) {
-      // I ruoli del genere (cento per categoria) arrivano da un file a parte, caricato la prima volta.
+      // I ruoli del genere (quasi mille, divisi per ruolo base) arrivano da un file a parte, caricato la prima volta.
       const generi = V.conRuoli(GENERI, this._genere, await ruoliGenere(this._genere));
       Object.assign(ctx, this.#contestoGuida(actor, sys, alv, generi));
     }
@@ -187,7 +192,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     ];
     const variantiAttive = this._varianti.conta !== "otto" || this._varianti.lezione || this._varianti.cicatrice;
     const opzioni = {
-      campo: this._campo, genere: this._genere, famiglia: this._famiglia, ruolo: this._ruolo, ambiente: this._ambiente,
+      campo: this._campo, genere: this._genere, famiglia: this._famiglia, ruolo: this._ruolo, base: this._base, come: this._come,
+      forma: this._forma, alveare: alv, ambiente: this._ambiente,
       altAperto: this._altAperto, cerca: this._cerca, confronto: this._confronto, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI: generi, t
     };
     const compendio = V.contestoCompendio(opzioni);
@@ -225,7 +231,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const riserva = this.element.querySelector(".nte-guida-riserva");
     if (riserva) riserva.hidden = !!this._bottoneGuida;
     this.#filtra();
-    // Dopo la scelta di un ruolo la sua scheda (sotto la sua lettera) entra nella vista.
+    // Dopo la scelta di un ruolo la sua scheda (sotto le sfumature del suo ruolo base) entra nella vista.
     if (this._mostraRuolo) {
       this._mostraRuolo = false;
       this.element.querySelector(".nte-guida .nte-ruolo-scheda")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
@@ -299,32 +305,31 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
 
   /**
    * La ricerca nasconde le voci senza ridisegnare, così il campo non perde il fuoco.
-   * Senza ricerca si vedono i ruoli della famiglia scelta; con la ricerca quelli di tutto il genere che contengono la parola.
+   * Senza ricerca si vedono i ruoli base della categoria; con la ricerca le sfumature di tutto il genere
+   * che contengono la parola, divise per ruolo base.
    */
   #filtra() {
     const q = this._cerca.trim().toLowerCase();
     const root = this.element?.querySelector(".nte-guida");
     if (!root) return;
     const filtri = this._filtri || new Map();
-    let ruoli = 0;
-    for (const b of root.querySelectorAll("[data-action='ruolo']")) {
-      const mostra = q ? (filtri.get(b.dataset.ruolo) || "").includes(q) : !("altra" in b.dataset);
-      b.hidden = !mostra;
-      if (mostra) ruoli++;
+    let trovati = 0;
+    const risultati = root.querySelector("[data-risultati]");
+    if (risultati) {
+      for (const b of risultati.querySelectorAll("[data-action='ruolo']")) {
+        const mostra = !!q && (filtri.get(b.dataset.ruolo) || "").includes(q);
+        b.hidden = !mostra;
+        if (mostra) trovati++;
+      }
+      for (const gr of risultati.querySelectorAll("[data-gruppo]")) gr.hidden = ![...gr.querySelectorAll("[data-action='ruolo']")].some(b => !b.hidden);
+      risultati.hidden = !q;
     }
-    // Le lettere senza ruoli visibili spariscono, e con loro i salti dell'indice.
-    const visibile = el => [...el.querySelectorAll("[data-action='ruolo']")].some(b => !b.hidden);
-    for (const gr of root.querySelectorAll("[data-gruppo]")) gr.hidden = !visibile(gr);
-    const altri = root.querySelector("[data-altri]");
-    if (altri) altri.hidden = !q || !visibile(altri);
-    for (const l of root.querySelectorAll("[data-action='lettera']")) {
-      const gr = root.querySelector(`[data-gruppo="${l.dataset.lettera}"]`);
-      l.disabled = !gr || gr.hidden;
-    }
+    const normale = root.querySelector("[data-normale]");
+    if (normale) normale.hidden = !!q;
     const conta = root.querySelector("[data-conta-ruoli]");
-    if (conta) conta.textContent = q ? t("NTE.Compendio.Trovati", { n: ruoli }) : conta.dataset.contaRuoli;
+    if (conta) conta.textContent = q ? t("NTE.Compendio.Trovati", { n: trovati }) : conta.dataset.contaRuoli;
     const nessuno = root.querySelector("[data-nessun-ruolo]");
-    if (nessuno) nessuno.hidden = ruoli > 0;
+    if (nessuno) nessuno.hidden = !q || trovati > 0;
     root.querySelector(".nte-famiglie")?.classList.toggle("in-ricerca", !!q);
     for (const el of root.querySelectorAll("[data-filtro]")) el.hidden = !!q && !el.dataset.filtro.includes(q);
     for (const sez of root.querySelectorAll("[data-sezione]")) {
@@ -581,41 +586,79 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this._genere = g.id;
     this._famiglia = g.famiglie[0]?.id ?? "";
     this._ruolo = null;
+    this._base = null;
     this.render({ parts: ["guida"] });
   }
 
   static #onFamiglia(event, target) {
     this._famiglia = target.dataset.famiglia;
     this._ruolo = null;
+    this._base = null;
     this.render({ parts: ["guida"] });
   }
 
-  /** Un clic sceglie il ruolo, un altro clic lo toglie. Dalla ricerca il ruolo porta con sé la sua famiglia. */
+  /** Un clic apre il ruolo base e le sue sfumature, un altro lo chiude. */
+  static #onBase(event, target) {
+    const aperto = target.getAttribute("aria-pressed") === "true";
+    this._base = aperto ? null : target.dataset.base;
+    this._ruolo = null;
+    this.render({ parts: ["guida"] });
+  }
+
+  /** «Come te la cavi?»: ogni parola si accende e si spegne; «Tutti» le spegne tutte. */
+  static #onCome(event, target) {
+    const w = target.dataset.parola;
+    if (!w) this._come = [];
+    else this._come = this._come.includes(w) ? this._come.filter(x => x !== w) : this._come.concat(w);
+    this.render({ parts: ["guida"] });
+  }
+
+  /** La forma del ruolo che vale per tutti: decide il nome e le qualità che vanno nell'alveare. */
+  static #onForma(event, target) {
+    this._forma = target.dataset.forma === "f" ? "f" : "m";
+    this.render({ parts: ["guida"] });
+  }
+
+  /**
+   * Un clic sceglie la sfumatura, un altro la toglie. Dalla ricerca e da «Somiglia a» il ruolo porta con sé
+   * la sua categoria e il suo ruolo base, e la ricerca si chiude per mostrarlo al suo posto.
+   */
   static #onRuolo(event, target) {
     const id = target.dataset.ruolo;
-    this._ruolo = this._ruolo === id ? null : id;
+    const daFuori = "daFuori" in target.dataset;
+    this._ruolo = !daFuori && this._ruolo === id ? null : id;
     if (target.dataset.famiglia) this._famiglia = target.dataset.famiglia;
+    if (target.dataset.base) this._base = target.dataset.base;
+    if (daFuori) this._cerca = "";
     this._mostraRuolo = !!this._ruolo;
     this.render({ parts: ["guida"] });
   }
 
-  /** Un ruolo a caso fra quelli che si vedono: la categoria scelta o, con la ricerca, quelli trovati. */
-  static #onRuoloCaso() {
-    const root = this.element?.querySelector(".nte-guida");
-    const visibili = [...(root?.querySelectorAll("[data-action='ruolo']") || [])].filter(b => !b.hidden && !b.closest("[hidden]"));
-    const altri = visibili.filter(b => b.dataset.ruolo !== this._ruolo);
-    const scelta = (altri.length ? altri : visibili)[Math.floor(Math.random() * (altri.length || visibili.length))];
+  /** Un ruolo a caso: fra i ruoli base che si vedono nella categoria o, con la ricerca, fra quelli trovati. */
+  static async #onRuoloCaso() {
+    let scelta = null;
+    if (this._cerca.trim()) {
+      const root = this.element?.querySelector(".nte-guida [data-risultati]");
+      const visibili = [...(root?.querySelectorAll("[data-action='ruolo']") || [])].filter(b => !b.hidden && !b.closest("[hidden]"));
+      const altri = visibili.filter(x => x.dataset.ruolo !== this._ruolo);
+      const pool = altri.length ? altri : visibili;
+      const b = pool[Math.floor(Math.random() * pool.length)];
+      if (b) scelta = { id: b.dataset.ruolo, famiglia: b.dataset.famiglia, base: b.dataset.base };
+      this._cerca = "";
+    } else {
+      const generi = V.conRuoli(GENERI, this._genere, await ruoliGenere(this._genere));
+      const { f } = V.scegliRuolo(generi, this._genere, this._famiglia, null);
+      const tutti = V.basiVisibili(f, V.comeScelte(f, this._come), null).flatMap(b => b.ruoli);
+      const altri = tutti.filter(r => r.id !== this._ruolo);
+      const r = (altri.length ? altri : tutti)[Math.floor(Math.random() * (altri.length || tutti.length))];
+      if (r) scelta = { id: r.id, famiglia: f.id, base: r.base };
+    }
     if (!scelta) return;
-    this._ruolo = scelta.dataset.ruolo;
-    if (scelta.dataset.famiglia) this._famiglia = scelta.dataset.famiglia;
+    this._ruolo = scelta.id;
+    if (scelta.famiglia) this._famiglia = scelta.famiglia;
+    if (scelta.base) this._base = scelta.base;
     this._mostraRuolo = true;
     this.render({ parts: ["guida"] });
-  }
-
-  /** L'indice alfabetico porta alla lettera, senza ridisegnare. */
-  static #onLettera(event, target) {
-    const gr = this.element?.querySelector(`.nte-guida [data-gruppo="${target.dataset.lettera}"]`);
-    gr?.scrollIntoView({ block: "start", behavior: "smooth" });
   }
 
   /** Mette nell'alveare archetipo, 3 qualità e 4 abilità del ruolo; il riquadro in alto permette di annullare. */
@@ -625,10 +668,10 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const { r } = V.scegliRuolo(generi, this._genere, this._famiglia, target.dataset.ruolo);
     if (!r) return;
     this._precedente = { "system.alveare": foundry.utils.deepClone(this.actor.system.alveare) };
-    this._annulla = t("NTE.Guida.CopiataRuolo", { nome: r.nome });
+    this._annulla = t("NTE.Guida.CopiataRuolo", { nome: V.formaRuolo(r, this._forma).nome });
     this._aperto = null;
     this._campo = null;
-    await this.actor.update({ "system.alveare": A.daTratti(V.trattiRuolo(r)) });
+    await this.actor.update({ "system.alveare": A.daTratti(V.trattiRuolo(r, this._forma)) });
   }
 
   static #onGruppoAlt(event, target) {

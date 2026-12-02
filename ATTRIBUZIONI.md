@@ -27,8 +27,8 @@ le prove sono divise una per riga, con difficoltà e pericolo, e il testo origin
 Per Melchor, Il banchetto, Colloquio con i nobili e La Sfinge, che nei libri sono testo continuo, prove e regole
 sono state ricavate da quel testo.
 
-Le categorie (stesso file, chiave `famiglie`) e i 6000 ruoli proposti (`module/data/ruoli/`, cento per categoria)
-non vengono dal manuale: sono esempi scritti per questo sistema, nomi e tratti compresi.
+Le categorie (stesso file, chiave `famiglie`), i 785 ruoli base e i 5851 ruoli proposti (`module/data/ruoli/`)
+non vengono dal manuale: sono esempi scritti per questo sistema, nomi e tratti compresi, come le sette parole di «Come te la cavi?».
 Nella scheda del compendio sono segnati come «proposta».
 
 ## Marchio

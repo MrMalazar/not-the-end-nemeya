@@ -1121,11 +1121,9 @@
   cursor: pointer;
 }
 
-.nte-eroe .nte-famiglia-conta { font-size: 11.5px; font-weight: 600; color: var(--nte-tenue); }
 .nte-eroe .nte-famiglia.attiva { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); }
-.nte-eroe .nte-famiglia.attiva .nte-famiglia-conta { color: inherit; opacity: .8; }
 
-/* Ruoli: cento per categoria, in ordine alfabetico e divisi per lettera */
+/* Ruoli: ruoli base della categoria, sfumature del ruolo base scelto, ricerca divisa per ruolo base */
 .nte-eroe .nte-ruoli-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .nte-eroe .nte-ruoli-conta { font-size: 12.5px; font-weight: 600; color: var(--nte-tenue); }
 
@@ -1147,38 +1145,6 @@
 
 .nte-eroe .nte-caso:hover { border-color: var(--nte-accento); }
 
-.nte-eroe .nte-indice {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1px;
-  margin: 0 -4px;
-  padding: 4px;
-  background: var(--nte-carta-chiara);
-  border-bottom: 1px solid var(--nte-linea);
-}
-
-.nte-eroe .nte-indice button {
-  flex: none;
-  width: 22px;
-  min-width: 0;
-  height: 24px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: none;
-  color: var(--nte-inchiostro);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.nte-eroe .nte-indice button:hover { border-color: var(--nte-accento); }
-.nte-eroe .nte-indice button:disabled { opacity: .28; cursor: default; border-color: transparent; }
-
 .nte-eroe .nte-ruoli { display: flex; flex-direction: column; gap: 10px; }
 
 .nte-eroe .nte-gruppo {
@@ -1197,8 +1163,6 @@
   text-align: center;
   color: var(--nte-accento-testo);
 }
-
-.nte-eroe .nte-ruoli-altri { grid-template-columns: minmax(0, 1fr); padding-top: 8px; border-top: 1px dashed var(--nte-linea-forte); }
 
 .nte-eroe .nte-lettera-lunga {
   padding: 0;
@@ -1229,6 +1193,89 @@
 
 .nte-eroe .nte-ruolo:hover { border-color: var(--nte-accento); }
 .nte-eroe .nte-ruolo.attivo { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); font-weight: 600; }
+
+/* «Come te la cavi?» e ruoli base */
+.nte-eroe .nte-come { display: flex; flex-direction: column; gap: 6px; }
+.nte-eroe .nte-come-titolo { font-size: 12.5px; font-weight: 700; color: var(--nte-inchiostro); cursor: help; }
+
+.nte-eroe .nte-basi { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+
+.nte-eroe .nte-base {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 10px;
+  border: 1px solid var(--nte-linea-forte);
+  border-radius: 9px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  text-align: left;
+  cursor: pointer;
+}
+
+.nte-eroe .nte-base:hover { border-color: var(--nte-accento); }
+.nte-eroe .nte-base-nome { font-size: 14px; font-weight: 700; line-height: 1.15; }
+.nte-eroe .nte-base-sotto { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 11.5px; line-height: 1.2; color: var(--nte-tenue); }
+.nte-eroe .nte-base-conta { flex: none; font-weight: 600; }
+.nte-eroe .nte-base.attiva { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-base.attiva .nte-base-sotto { color: inherit; opacity: .85; }
+
+.nte-eroe .nte-sfumature {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--nte-accento);
+  border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--nte-accento) 6%, transparent);
+}
+
+.nte-eroe .nte-sfumature-titolo { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--nte-tenue); }
+
+/* Ricerca: le sfumature trovate, sotto il nome del loro ruolo base */
+.nte-eroe .nte-gruppo-base { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.nte-eroe .nte-gruppo-dove { font-weight: 500; letter-spacing: 0; text-transform: none; }
+
+/* Somiglia a: i ruoli vicini a quello che c'è già nell'alveare */
+.nte-eroe .nte-somiglia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, var(--nte-accento) 55%, var(--nte-linea-forte));
+  border-radius: 10px;
+}
+
+.nte-eroe .nte-somiglia-titolo { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--nte-inchiostro); cursor: help; }
+.nte-eroe .nte-somiglia-titolo i { color: var(--nte-accento-testo); }
+.nte-eroe .nte-somiglia-voce { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; }
+
+.nte-eroe .nte-somiglia-ruolo {
+  flex: 0 1 190px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nte-eroe .nte-somiglia-ruolo:hover { border-color: var(--nte-accento); }
+.nte-eroe .nte-somiglia-manca { display: flex; flex: 1 1 220px; flex-direction: column; gap: 4px; min-width: 0; }
+.nte-eroe .nte-somiglia-manca .nte-etichetta { font-size: 11px; }
+
+/* Forma dei ruoli che valgono per tutti */
+.nte-eroe .nte-forma { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.nte-eroe .nte-forma .nte-etichetta { font-size: 11.5px; cursor: help; }
 
 /* Scheda del ruolo scelto */
 .nte-eroe .nte-ruolo-scheda {

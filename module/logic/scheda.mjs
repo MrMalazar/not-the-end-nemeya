@@ -201,12 +201,6 @@ export function conRuoli(GENERI, id, famiglie) {
   return (GENERI || []).map(g => (g.id === id ? Object.assign({}, g, { famiglie }) : g));
 }
 
-/** La lettera sotto cui va un nome nell'indice: maiuscola e senza accento. */
-export function letteraIndice(nome) {
-  const c = String(nome).trim().charAt(0).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-  return /[A-Z]/.test(c) ? c : "#";
-}
-
 // Un solo Intl.Collator: localeCompare con le opzioni ne crea uno a ogni confronto, e i ruoli di un genere sono mille.
 const ORDINE = new Intl.Collator("it", { sensitivity: "base" });
 const perNome = (a, b) => ORDINE.compare(a.nome, b.nome);
@@ -214,11 +208,184 @@ const perNome = (a, b) => ORDINE.compare(a.nome, b.nome);
 /** Dove va ogni tratto di un ruolo: le posizioni più usate dagli eroi del manuale (centro, 1-3, 7-10). */
 export const POSTI_RUOLO = { qualita: [1, 2, 3], abilita: [7, 8, 9, 10] };
 
-export function trattiRuolo(r) {
-  if (!r) return [];
-  return [[0, r.nome, "archetipo"]]
-    .concat(r.qualita.slice(0, 3).map((q, k) => [POSTI_RUOLO.qualita[k], q, "qualita"]))
-    .concat(r.abilita.slice(0, 4).map((a, k) => [POSTI_RUOLO.abilita[k], a, "abilita"]));
+/** Nome e qualità nella forma scelta: i ruoli che valgono per tutti hanno anche la forma al femminile. */
+export function formaRuolo(r, forma) {
+  if (!r) return null;
+  const f = forma === "f" && r.forme;
+  return { nome: f ? r.forme.nome : r.nome, qualita: f ? r.forme.qualita : r.qualita, abilita: r.abilita };
+}
+
+/** Il nome che si legge negli elenchi: le due forme quando sono diverse («Borsaiolo / Borsaiola»). */
+export function etichettaRuolo(r) {
+  return r.forme && r.forme.nome !== r.nome ? `${r.nome} / ${r.forme.nome}` : r.nome;
+}
+
+export function trattiRuolo(r, forma) {
+  const x = formaRuolo(r, forma);
+  if (!x) return [];
+  return [[0, x.nome, "archetipo"]]
+    .concat(x.qualita.slice(0, 3).map((q, k) => [POSTI_RUOLO.qualita[k], q, "qualita"]))
+    .concat(x.abilita.slice(0, 4).map((a, k) => [POSTI_RUOLO.abilita[k], a, "abilita"]));
+}
+
+/** Le parole di «Come te la cavi?», nell'ordine in cui si mostrano. */
+export const COME = ["Forza", "Astuzia", "Testa", "Parole", "Mani", "Dono", "Istinto"];
+
+/** Quanto un ruolo base risponde alle parole scelte: 2 se una è la sua prima parola, 1 se è la seconda. */
+export function puntiCome(base, scelte) {
+  let p = 0;
+  for (const w of scelte || []) {
+    const i = (base.come || []).indexOf(w);
+    if (i === 0) p += 2;
+    else if (i === 1) p += 1;
+  }
+  return p;
+}
+
+/**
+ * I ruoli base di una categoria che si vedono: senza parole scelte tutti, nell'ordine del file;
+ * con le parole scelte solo quelli che le usano, prima quelli che le usano di più. Quello attivo resta sempre.
+ */
+export function basiVisibili(f, scelte, attiva) {
+  const basi = (f && f.basi) || [];
+  if (!(scelte || []).length) return basi.slice();
+  return basi
+    .map((b, i) => ({ b, i, p: puntiCome(b, scelte) }))
+    .filter(x => x.p > 0 || x.b.id === attiva)
+    .sort((x, y) => y.p - x.p || x.i - y.i)
+    .map(x => x.b);
+}
+
+/** Le parole scelte che contano in una categoria: quelle che almeno un suo ruolo base usa. Le altre restano da parte. */
+export function comeScelte(f, scelte) {
+  const usate = new Set(((f && f.basi) || []).flatMap(b => b.come || []));
+  return (scelte || []).filter(w => COME.includes(w) && usate.has(w));
+}
+
+/* «Somiglia a»: le parole dell'alveare contro le parole dei ruoli del genere. */
+
+const PICCOLE = new Set("a al alla che col con d da dai dal dalla degli dei del della delle dello di e fra gli i il in l la le lo nel nella per senza su sul sulla tra un una uno".split(" "));
+
+/** La radice di una parola: minuscole, senza accenti, genere e numero ridotti (come nelle analisi dei ruoli). */
+export function radice(parola) {
+  const w = String(parola).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  for (const [suf, rep] of [["trice", "tor"], ["tore", "tor"], ["tori", "tor"], ["essa", "e"], ["ista", "ist"], ["iste", "ist"], ["isti", "ist"]]) {
+    if (w.endsWith(suf) && w.length > suf.length + 2) return w.slice(0, -suf.length) + rep;
+  }
+  if (w.length > 3 && "aeio".includes(w.at(-1))) return w.slice(0, -1);
+  return w;
+}
+
+// Parole che dicono la stessa cosa: contano come una sola quando si confrontano l'alveare e i ruoli.
+const SINONIMI = [
+  "magia mago incantesimo incantesimi arcano arcani stregoneria incantare incanti sortilegi",
+  "spada spade lama lame scherma",
+  "arco archi frecce freccia arciere",
+  "ladro rubare furto furti scassinare borseggiare grimaldello",
+  "curare cure guarire medicina medicare guaritore",
+  "nascondersi furtivo furtività silenzioso ombra ombre muoversi",
+  "convincere persuadere parlantina carisma carismatico eloquente eloquenza",
+  "forte forza muscoli possente robusto nerboruto",
+  "bosco boschi foresta foreste selva",
+  "mare mari navigare nave navi vela",
+  "fuoco fiamme fiamma incendio bruciare",
+  "notte buio oscurità tenebre",
+  "veleno veleni avvelenare",
+  "libri libro studiare studio erudito colto",
+  "cantare canto canti canzoni",
+  "musica suonare melodie",
+  "cucinare cucina ricette",
+  "ingannare inganno inganni truffare truffa mentire bugie bugiardo",
+  "combattere combattimento lotta lottare rissa risse",
+  "cavalcare cavallo cavalli",
+  "pregare preghiera preghiere fede devoto",
+  "fantasmi fantasma spiriti spirito spettri",
+  "visioni profezie prevedere presagi",
+  "computer hackerare codice programmare",
+  "riparare aggiustare attrezzi",
+  "animali bestie domare addestrare",
+  "seguire tracce pedinare inseguire",
+  "pistola pistole fucile fucili sparare",
+  "guidare pilotare"
+].reduce((m, riga) => {
+  const voci = riga.split(" ").map(radice);
+  for (const v of voci) if (!m.has(v)) m.set(v, voci[0]);
+  return m;
+}, new Map());
+
+/** Le parole di un testo, ridotte alla radice e ai sinonimi, senza le parole piccole. */
+export function paroleDi(testo) {
+  return String(testo || "").split(/[^\p{L}]+/u)
+    .filter(w => w && !PICCOLE.has(w.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()))
+    .map(w => { const r = radice(w); return SINONIMI.get(r) || r; });
+}
+
+const INDICI = new WeakMap();
+
+/** Le parole di ogni ruolo del genere e quanto è rara ogni parola: si calcola una volta per genere. */
+function indice(famiglie) {
+  let ix = INDICI.get(famiglie);
+  if (ix) return ix;
+  const voci = [];
+  const df = new Map();
+  for (const f of famiglie || []) {
+    for (const r of f.ruoli || []) {
+      const nome = new Set(paroleDi(r.nome).concat(r.forme ? paroleDi(r.forme.nome) : []));
+      const tratti = new Set(paroleDi(r.qualita.concat(r.abilita, r.forme ? r.forme.qualita : []).join(" ")));
+      voci.push({ r, f, nome, tratti });
+      for (const w of new Set([...nome, ...tratti])) df.set(w, (df.get(w) || 0) + 1);
+    }
+  }
+  ix = { voci, df, n: voci.length };
+  INDICI.set(famiglie, ix);
+  return ix;
+}
+
+const piatto = s => String(s).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/**
+ * I ruoli base del genere più vicini a quello che c'è nell'alveare: per ognuno la sfumatura più vicina
+ * e i tratti che le mancano (al massimo quattro), da mettere nell'alveare con un clic.
+ * Una parola pesa di più quanto è rara nel genere, il doppio se sta nel nome del ruolo.
+ */
+export function somiglia(famiglie, alveare, o = {}) {
+  const scritti = (alveare || []).map(e => String(e?.testo || "").trim()).filter(Boolean);
+  if (!scritti.length || !(famiglie || []).length) return [];
+  const ix = indice(famiglie);
+  const cerca = new Set(scritti.flatMap(paroleDi));
+  const idf = w => Math.log(ix.n / (1 + (ix.df.get(w) || 0)));
+  const perBase = new Map();
+  for (const v of ix.voci) {
+    let p = 0;
+    for (const w of cerca) {
+      if (v.nome.has(w)) p += idf(w) * 2;
+      if (v.tratti.has(w)) p += idf(w);
+    }
+    if (p <= 0) continue;
+    const k = `${v.f.id}:${v.r.base}`;
+    if (!perBase.has(k)) perBase.set(k, []);
+    perBase.get(k).push({ p, v });
+  }
+  const gia = new Set(scritti.map(piatto));
+  const forma = o.forma || "m";
+  const out = [];
+  const basi = [...perBase.values()].map(lst => lst.sort((a, b) => b.p - a.p || perNome(a.v.r, b.v.r)));
+  basi.sort((a, b) => (b[0].p + (b[1]?.p || 0)) - (a[0].p + (a[1]?.p || 0)) || perNome(a[0].v.r, b[0].v.r));
+  for (const lst of basi) {
+    // La sfumatura più vicina che ha ancora qualcosa da aggiungere.
+    const scelta = lst.find(x => {
+      const t = formaRuolo(x.v.r, forma);
+      return t.qualita.concat(t.abilita).some(q => !gia.has(piatto(q)));
+    });
+    if (!scelta) continue;
+    const { r, f } = scelta.v;
+    const t = formaRuolo(r, forma);
+    const mancano = t.qualita.map(q => ({ testo: q, tipo: "qualita" })).concat(t.abilita.map(a => ({ testo: a, tipo: "abilita" })))
+      .filter(x => !gia.has(piatto(x.testo))).slice(0, 4);
+    out.push({ id: r.id, nome: t.nome, famiglia: f.id, famigliaNome: f.nome, base: r.baseNome, baseId: r.base, mancano });
+    if (out.length >= (o.quanti || 3)) break;
+  }
+  return out;
 }
 
 /** Le parole delle fonti (manuale ed Echoes) dei raccoglitori collegati a una famiglia, senza doppioni. */
@@ -243,49 +410,71 @@ export function paroleFamiglia(g, f) {
 }
 
 /**
- * I tre passi del compendio (genere, famiglia, ruolo) e la scheda del ruolo scelto.
- * I ruoli della famiglia scelta vanno in ordine alfabetico e divisi per lettera, con un indice per saltare;
- * quelli delle altre famiglie del genere servono alla ricerca (restano nascosti finché non si cerca).
- * ruoli: tutti i ruoli del genere in un elenco piatto, con il testo su cui cerca la ricerca.
+ * I tre passi del compendio (genere, categoria, ruolo) e la scheda del ruolo scelto.
+ * Nel terzo passo la categoria mostra i suoi ruoli base, filtrati da «Come te la cavi?»; il ruolo base scelto
+ * mostra le sue sfumature, la sfumatura scelta la sua scheda (con la forma scelta, se vale per tutti).
+ * ruoli: tutte le sfumature del genere con il testo su cui cerca la ricerca; risultati: le stesse, divise per ruolo base,
+ * per mostrare la ricerca. somiglia: i ruoli vicini a quello che c'è già nell'alveare.
  */
 export function contestoCompendio(o) {
   const { g, f, r } = scegliRuolo(o.GENERI, o.genere, o.famiglia, o.ruolo);
+  const t = o.t || (k => k);
+  const forma = o.forma === "f" ? "f" : "m";
+  const scelte = comeScelte(f, o.come);
+  const famiglie = (g && g.famiglie) || [];
+  const basiF = (f && f.basi) || [];
+  const attiva = r ? r.base : (basiF.find(b => b.id === o.base)?.id ?? null);
+  const usate = new Set(basiF.flatMap(b => b.come || []));
+  const sfumature = b => b.ruoli.map(x => ({ id: x.id, nome: etichettaRuolo(x), famiglia: f.id, base: b.id, attivo: !!r && x.id === r.id }));
+  const basi = basiVisibili(f, scelte, attiva).map(b => ({
+    id: b.id,
+    nome: b.nome,
+    come: b.come,
+    comeTesto: b.come.map(w => t(`NTE.Come.${w}`)).join(" · "),
+    n: b.ruoli.length,
+    attiva: b.id === attiva
+  }));
+  const bx = basiF.find(b => b.id === attiva) || null;
+  const base = bx ? { id: bx.id, nome: bx.nome, sfumature: sfumature(bx) } : null;
+  let scheda = null;
+  if (r) {
+    const x = formaRuolo(r, forma);
+    scheda = {
+      id: r.id, nome: x.nome, qualita: x.qualita, abilita: x.abilita, famiglia: f.nome, base: r.baseNome,
+      miniatura: A.miniatura(trattiRuolo(r, forma)),
+      forme: r.forme ? [
+        { forma: "m", nome: r.forme.nome !== r.nome ? r.nome : t("NTE.Compendio.FormaM"), attiva: forma === "m" },
+        { forma: "f", nome: r.forme.nome !== r.nome ? r.forme.nome : t("NTE.Compendio.FormaF"), attiva: forma === "f" }
+      ] : null
+    };
+  }
   const ruoli = [];
-  for (const fx of (g && g.famiglie) || []) {
-    for (const rx of fx.ruoli || []) {
-      ruoli.push({
-        id: rx.id,
-        nome: rx.nome,
-        famiglia: fx.id,
-        famigliaNome: fx.nome,
-        filtro: [rx.nome].concat(rx.qualita, rx.abilita).join(" · ").toLowerCase(),
-        attivo: !!r && rx.id === r.id,
-        altra: !f || fx.id !== f.id
-      });
+  const risultati = [];
+  for (const fx of famiglie) {
+    for (const b of fx.basi || []) {
+      risultati.push({ nome: b.nome, famiglia: fx.id, famigliaNome: fx.nome, ruoli: b.ruoli.map(x => ({ id: x.id, nome: etichettaRuolo(x), famiglia: fx.id, base: b.id })) });
+      for (const x of b.ruoli) {
+        const parole = [x.nome, b.nome].concat(x.qualita, x.abilita, x.forme ? [x.forme.nome].concat(x.forme.qualita) : []);
+        ruoli.push({ id: x.id, filtro: parole.join(" · ").toLowerCase() });
+      }
     }
   }
-  const gruppi = [];
-  for (const x of ruoli.filter(x => !x.altra).sort(perNome)) {
-    const lettera = letteraIndice(x.nome);
-    let gr = gruppi[gruppi.length - 1];
-    if (!gr || gr.lettera !== lettera) gruppi.push(gr = { lettera, ruoli: [], attivo: false });
-    gr.ruoli.push(x);
-    if (x.attivo) gr.attivo = true;
-  }
-  const scheda = r ? { id: r.id, nome: r.nome, qualita: r.qualita, abilita: r.abilita, famiglia: f.nome, miniatura: A.miniatura(trattiRuolo(r)) } : null;
+  const nRuoli = basiF.reduce((n, b) => n + b.ruoli.length, 0);
   return {
     generi: (o.GENERI || []).map(x => ({ id: x.id, nome: x.nome, attivo: !!g && x.id === g.id })),
     descrizioneGenere: g ? g.descrizione : "",
-    famiglie: ((g && g.famiglie) || []).map(x => ({ id: x.id, nome: x.nome, n: x.n ?? (x.ruoli || []).length, attiva: !!f && x.id === f.id })),
+    famiglie: famiglie.map(x => ({ id: x.id, nome: x.nome, n: x.n ?? (x.ruoli || []).length, attiva: !!f && x.id === f.id })),
+    come: COME.filter(w => usate.has(w)).map(w => ({ parola: w, etichetta: t(`NTE.Come.${w}`), spiega: t(`NTE.Come.${w}Spiega`), attiva: scelte.includes(w) })),
+    comeTutti: !scelte.length,
+    basi,
+    base,
     ruoli,
-    gruppiRuoli: gruppi,
-    indiceRuoli: gruppi.map(gr => gr.lettera),
-    altriRuoli: ruoli.filter(x => x.altra).sort(perNome),
-    nRuoli: ruoli.filter(x => !x.altra).length,
+    risultati,
+    nBasi: basiF.length,
+    nRuoli,
     nGenere: ruoli.length,
     ruolo: scheda,
-    // La scheda del ruolo compare sotto la sua lettera; se la lettera non c'è (ruolo di un'altra famiglia) va in cima.
-    ruoloInCima: !!scheda && !gruppi.some(gr => gr.attivo)
+    somiglia: o.alveare ? somiglia(famiglie, o.alveare, { forma }) : []
   };
 }
 

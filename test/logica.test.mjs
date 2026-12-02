@@ -307,33 +307,52 @@ test("raccoglitori: id unici, almeno un archetipo, niente parole ripetute", () =
   assert.deepEqual(GENERI.map(g => g.id), ["fantasy", "fantascienza", "mondo-reale", "storico", "horror", "fiaba"]);
 });
 
-test("ruoli: cento per categoria, 3 qualità e 4 abilità, nomi unici nel genere, categorie di una parola", () => {
+test("ruoli: categorie divise in ruoli base, 3 qualità e 4 abilità, nomi unici nel genere, categorie di una parola", () => {
+  let totale = 0;
   for (const g of GENERI) {
     const famiglie = PIENI[g.id];
     assert.ok(famiglie, `${g.id}: file dei ruoli mancante`);
-    // Le famiglie del file sono quelle di raccoglitori.mjs, nello stesso ordine e con lo stesso conto.
+    // Le famiglie del file sono quelle di raccoglitori.mjs, nello stesso ordine e con gli stessi conti.
     assert.deepEqual(famiglie.map(f => f.id), g.famiglie.map(f => f.id), `${g.id}: famiglie diverse`);
     assert.deepEqual(famiglie.map(f => f.n), g.famiglie.map(f => f.n), `${g.id}: conti diversi`);
+    assert.deepEqual(famiglie.map(f => f.basi.length), g.famiglie.map(f => f.nBasi), `${g.id}: ruoli base diversi`);
     const ruoli = famiglie.flatMap(f => f.ruoli);
-    assert.equal(ruoli.length, 1000, `${g.id}: ${ruoli.length} ruoli`);
+    totale += ruoli.length;
+    assert.ok(ruoli.length > 900 && ruoli.length <= 1000, `${g.id}: ${ruoli.length} ruoli`);
     assert.equal(new Set(ruoli.map(r => r.id)).size, ruoli.length, `${g.id}: id ripetuti`);
-    assert.equal(new Set(ruoli.map(r => r.nome.toLowerCase())).size, ruoli.length, `${g.id}: nomi ripetuti`);
+    // Nomi unici, contando anche la forma al femminile quando è diversa.
+    const nomi = ruoli.flatMap(r => (r.forme && r.forme.nome !== r.nome ? [r.nome, r.forme.nome] : [r.nome])).map(n => n.toLowerCase());
+    assert.equal(new Set(nomi).size, nomi.length, `${g.id}: nomi ripetuti`);
     assert.equal(new Set(famiglie.map(f => f.id)).size, famiglie.length, `${g.id}: famiglie ripetute`);
     const raccoglitori = new Set(g.raccoglitori.map(r => r.id));
     for (const f of famiglie) {
-      assert.equal(f.ruoli.length, 100, `${g.id}/${f.id}: ${f.ruoli.length} ruoli`);
       assert.equal(f.nome.split(/\s+/).length, 1, `${g.id}/${f.id}: «${f.nome}» deve essere una parola sola`);
       for (const id of f.raccoglitori) assert.ok(raccoglitori.has(id), `${g.id}/${f.id} → ${id}`);
+      assert.ok(f.basi.length >= 10 && f.basi.length <= 16, `${g.id}/${f.id}: ${f.basi.length} ruoli base`);
+      assert.equal(new Set(f.basi.map(b => b.id)).size, f.basi.length, `${g.id}/${f.id}: ruoli base ripetuti`);
+      assert.deepEqual(f.ruoli, f.basi.flatMap(b => b.ruoli), `${g.id}/${f.id}: elenco piatto diverso`);
+      for (const b of f.basi) {
+        assert.ok(b.come.length >= 1 && b.come.length <= 2 && b.come.every(w => VS.COME.includes(w)), `${g.id}/${b.id}: come ${b.come}`);
+        assert.equal(new Set(b.come).size, b.come.length, `${g.id}/${b.id}: parola ripetuta`);
+        assert.ok(b.ruoli.length >= 3, `${g.id}/${b.id}: ${b.ruoli.length} sfumature`);
+        for (const r of b.ruoli) assert.ok(r.base === b.id && r.baseNome === b.nome, `${g.id}/${r.id}: ruolo base`);
+      }
       for (const r of f.ruoli) {
         assert.ok(r.id, `${g.id}: ruolo senza id («${r.nome}»)`);
         assert.equal(r.qualita.length, 3, `${g.id}/${r.id} qualità`);
         assert.equal(r.abilita.length, 4, `${g.id}/${r.id} abilità`);
         const tratti = [r.nome, ...r.qualita, ...r.abilita];
+        if (r.forme) {
+          assert.equal(r.forme.qualita.length, 3, `${g.id}/${r.id} qualità al femminile`);
+          tratti.push(...r.forme.qualita.filter((q, k) => q !== r.qualita[k]));
+          if (r.forme.nome !== r.nome) tratti.push(r.forme.nome);
+        }
         for (const x of tratti) assert.ok(x && x.length <= 26 && !/[—–]/.test(x), `${g.id}/${r.id}: «${x}»`);
         assert.equal(new Set(tratti.map(x => x.toLowerCase())).size, tratti.length, `${g.id}/${r.id}: tratto ripetuto`);
       }
     }
   }
+  assert.equal(totale, 5851);
 });
 
 test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità accanto a una qualità", () => {
@@ -345,6 +364,13 @@ test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità acca
       assert.equal(c.q, 3, r.id);
       assert.equal(c.a, 4, r.id);
       for (let i = 0; i < A.NUMERO; i++) if (alv[i].testo && A.tipoDi(i) === "abilita") assert.ok(!A.orfana(i, alv), `${r.id}: abilità ${i} orfana`);
+      // Al femminile cambiano solo il nome e le qualità.
+      if (r.forme) {
+        const f = A.daTratti(VS.trattiRuolo(r, "f"));
+        assert.equal(f[0].testo, r.forme.nome);
+        assert.deepEqual([1, 2, 3].map(i => f[i].testo), r.forme.qualita);
+        assert.deepEqual([7, 8, 9, 10].map(i => f[i].testo), [7, 8, 9, 10].map(i => alv[i].testo));
+      }
     }
   }
 });
@@ -362,51 +388,125 @@ test("carica: lo stesso id del costruttore, e i ruoli si caricano una volta sola
   assert.equal(pieni.find(g => g.id === "fantasy"), GENERI.find(g => g.id === "fantasy"));
 });
 
-test("compendio: id sconosciuti tornano ai primi, il ruolo della ricerca porta con sé la famiglia", () => {
+test("compendio: id sconosciuti tornano ai primi, il ruolo della ricerca porta con sé categoria e ruolo base", () => {
   const vuoto = VS.scegliRuolo(GENERI, "nessuno", "nessuna", null);
   assert.equal(vuoto.g.id, "fantasy");
   assert.equal(vuoto.f.id, GENERI[0].famiglie[0].id);
   assert.equal(vuoto.r, null);
   // Senza ruoli caricati nessun ruolo si trova, ma niente si rompe.
   assert.equal(VS.scegliRuolo(GENERI, "mondo-reale", "cucina", "cuoco").r, null);
+  const vuota = VS.contestoCompendio({ GENERI, genere: "mondo-reale", famiglia: "cucina", t: tr });
+  assert.deepEqual([vuota.basi.length, vuota.ruoli.length, vuota.base, vuota.ruolo], [0, 0, null, null]);
   const generi = conRuoliDi("mondo-reale");
   const cuoco = VS.scegliRuolo(generi, "mondo-reale", "uffici", "cuoco");
   assert.equal(cuoco.f.id, "cucina");
   assert.equal(cuoco.r.nome, "Cuoco");
-  const c = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
+  const c = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "uffici", ruolo: "cuoco", t: tr });
   assert.equal(c.generi.filter(x => x.attivo).length, 1);
   assert.equal(c.famiglie.find(x => x.attiva).id, "cucina");
-  assert.ok(c.famiglie.every(x => x.n === 100));
-  assert.equal(c.ruoli.length, 1000);
-  assert.equal(c.nGenere, 1000);
-  assert.equal(c.nRuoli, 100);
-  assert.equal(c.ruoli.filter(x => !x.altra).length, 100);
-  assert.equal(c.altriRuoli.length, 900);
-  assert.ok(c.altriRuoli.every(x => x.famigliaNome && x.famiglia !== "cucina"));
-  assert.ok(c.ruoli.find(x => x.id === "cuoco").attivo);
+  const cucina = PIENI["mondo-reale"].find(f => f.id === "cucina");
+  assert.equal(c.nBasi, cucina.basi.length);
+  assert.equal(c.nRuoli, cucina.ruoli.length);
+  assert.equal(c.nGenere, PIENI["mondo-reale"].reduce((n, f) => n + f.n, 0));
+  assert.equal(c.ruoli.length, c.nGenere);
+  // Senza parole scelte si vedono tutti i ruoli base, nell'ordine del file; quello del ruolo scelto è aperto.
+  assert.deepEqual(c.basi.map(b => b.id), cucina.basi.map(b => b.id));
+  assert.deepEqual(c.basi.filter(b => b.attiva).map(b => b.id), ["cuoco"]);
+  assert.equal(c.base.id, "cuoco");
+  assert.ok(c.base.sfumature.find(x => x.id === "cuoco").attivo);
   assert.ok(c.ruoli.find(x => x.id === "cuoco").filtro.includes("cucinare"));
+  // La ricerca: ogni sfumatura del genere una volta, sotto il suo ruolo base.
+  assert.equal(c.risultati.reduce((n, b) => n + b.ruoli.length, 0), c.nGenere);
+  assert.ok(c.risultati.every(b => b.ruoli.every(x => x.famiglia && x.base)));
   assert.equal(c.ruolo.nome, "Cuoco");
+  assert.equal(c.ruolo.base, "Cuoco");
+  assert.equal(c.ruolo.forme, null);
   assert.equal(c.ruolo.miniatura.filter(m => m.tipo !== "vuoto").length, 8);
+  // Un ruolo base aperto senza sfumatura scelta.
+  const aperto = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", base: "chef", t: tr });
+  assert.equal(aperto.base.id, "chef");
+  assert.equal(aperto.ruolo, null);
+  assert.equal(VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", base: "nessuno", t: tr }).base, null);
 });
 
-test("compendio: i cento ruoli vanno in ordine alfabetico, divisi per lettera, con la scheda sotto la sua lettera", () => {
-  const generi = conRuoliDi("mondo-reale");
-  const c = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
-  const nomi = c.gruppiRuoli.flatMap(gr => gr.ruoli.map(x => x.nome));
-  assert.equal(nomi.length, 100);
-  assert.deepEqual(nomi, nomi.slice().sort((a, b) => a.localeCompare(b, "it", { sensitivity: "base" })));
-  assert.deepEqual(c.indiceRuoli, c.gruppiRuoli.map(gr => gr.lettera));
-  assert.equal(new Set(c.indiceRuoli).size, c.indiceRuoli.length);
-  for (const gr of c.gruppiRuoli) for (const x of gr.ruoli) assert.equal(VS.letteraIndice(x.nome), gr.lettera);
-  assert.deepEqual(c.gruppiRuoli.filter(gr => gr.attivo).map(gr => gr.lettera), ["C"]);
-  assert.equal(c.ruoloInCima, false);
-  // Un ruolo che non è nella categoria scelta non ha una lettera: la sua scheda va in cima.
-  const fuori = VS.contestoCompendio({ GENERI: generi, genere: "mondo-reale", famiglia: "uffici", ruolo: "cuoco", t: tr });
-  assert.equal(fuori.ruolo.nome, "Cuoco");
-  assert.equal(fuori.famiglie.find(x => x.attiva).id, "cucina");
-  assert.equal(fuori.ruoloInCima, false);
-  assert.equal(VS.letteraIndice("Èra"), "E");
-  assert.equal(VS.letteraIndice("42"), "#");
+test("compendio: «Come te la cavi?» tiene i ruoli base che usano le parole scelte, prima quelli che le usano di più", () => {
+  const generi = conRuoliDi("fantasy");
+  const magia = PIENI.fantasy.find(f => f.id === "magia");
+  const o = { GENERI: generi, genere: "fantasy", famiglia: "magia", t: tr };
+  const tutti = VS.contestoCompendio(o);
+  const usate = new Set(magia.basi.flatMap(b => b.come));
+  assert.deepEqual(tutti.come.map(c => c.parola), VS.COME.filter(w => usate.has(w)));
+  assert.ok(tutti.comeTutti && tutti.come.every(c => !c.attiva && c.spiega === `NTE.Come.${c.parola}Spiega`));
+  const dono = VS.contestoCompendio(Object.assign({}, o, { come: ["Dono"] }));
+  assert.ok(!dono.comeTutti && dono.come.find(c => c.parola === "Dono").attiva);
+  assert.ok(dono.basi.every(b => b.come.includes("Dono")));
+  const punti = dono.basi.map(b => VS.puntiCome(b, ["Dono"]));
+  assert.deepEqual(punti, punti.slice().sort((a, b) => b - a));
+  assert.equal(dono.basi[0].come[0], "Dono");
+  assert.equal(dono.basi[0].comeTesto, dono.basi[0].come.map(w => `NTE.Come.${w}`).join(" · "));
+  // Due parole: la prima parola di un ruolo base vale 2, la seconda 1.
+  assert.equal(VS.puntiCome({ come: ["Forza", "Dono"] }, ["Dono", "Forza"]), 3);
+  assert.equal(VS.puntiCome({ come: ["Forza", "Dono"] }, ["Testa"]), 0);
+  // Una parola che nessun ruolo base della categoria usa non conta e non si vede.
+  const fuori = VS.COME.find(w => !usate.has(w));
+  if (fuori) {
+    const c = VS.contestoCompendio(Object.assign({}, o, { come: [fuori] }));
+    assert.ok(c.comeTutti);
+    assert.equal(c.basi.length, magia.basi.length);
+  }
+  // Il ruolo base del ruolo scelto resta anche se le parole lo escluderebbero.
+  const altro = magia.basi.find(b => !b.come.includes("Forza"));
+  const c = VS.contestoCompendio(Object.assign({}, o, { come: ["Forza"], ruolo: altro.ruoli[0].id }));
+  assert.ok(c.basi.some(b => b.id === altro.id && b.attiva));
+  assert.ok(c.basi.filter(b => !b.attiva).every(b => b.come.includes("Forza")));
+  assert.deepEqual(VS.comeScelte(magia, ["Forza", "Forza?", fuori]), ["Forza"]);
+});
+
+test("compendio: i ruoli che valgono per tutti mostrano le due forme e la forma scelta decide nome e qualità", () => {
+  const generi = conRuoliDi("fantasy");
+  const r = PIENI.fantasy.flatMap(f => f.ruoli).find(x => x.nome === "Borsaiolo");
+  assert.equal(r.forme.nome, "Borsaiola");
+  assert.equal(VS.etichettaRuolo(r), "Borsaiolo / Borsaiola");
+  const o = { GENERI: generi, genere: "fantasy", famiglia: "magia", ruolo: r.id, t: tr };
+  const m = VS.contestoCompendio(o);
+  assert.equal(m.ruolo.nome, "Borsaiolo");
+  assert.deepEqual(m.ruolo.forme.map(x => [x.nome, x.attiva]), [["Borsaiolo", true], ["Borsaiola", false]]);
+  assert.equal(m.base.sfumature.find(x => x.id === r.id).nome, "Borsaiolo / Borsaiola");
+  const f = VS.contestoCompendio(Object.assign({}, o, { forma: "f" }));
+  assert.equal(f.ruolo.nome, "Borsaiola");
+  assert.deepEqual(f.ruolo.qualita, r.forme.qualita);
+  assert.deepEqual(f.ruolo.abilita, r.abilita);
+  // Stesso nome nelle due forme: i bottoni dicono la forma, non il nome.
+  const nipote = PIENI.fiaba.flatMap(x => x.ruoli).find(x => x.nome === "Nipote dei nonni");
+  assert.equal(VS.etichettaRuolo(nipote), "Nipote dei nonni");
+  const n = VS.contestoCompendio({ GENERI: conRuoliDi("fiaba"), genere: "fiaba", famiglia: "bosco", ruolo: nipote.id, t: tr });
+  assert.deepEqual(n.ruolo.forme.map(x => x.nome), ["NTE.Compendio.FormaM", "NTE.Compendio.FormaF"]);
+});
+
+test("somiglia a: dalle parole dell'alveare i ruoli base più vicini, con i tratti che mancano", () => {
+  assert.equal(VS.radice("Cacciatrice"), "cacciator");
+  assert.equal(VS.radice("Poetessa"), "poete");
+  assert.equal(VS.radice("Lupi"), "lup");
+  assert.deepEqual(VS.paroleDi("Tirare con l'arco"), VS.paroleDi("Tirare frecce"));
+  const alv = testi => testi.map(testo => ({ testo }));
+  assert.deepEqual(VS.somiglia(PIENI.fantasy, alv(["", " "])), []);
+  assert.deepEqual(VS.somiglia([], alv(["Arco"])), []);
+  const s = VS.somiglia(PIENI.fantasy, alv(["", "Silenzioso", "", "", "", "", "", "Arco"]));
+  assert.equal(s.length, 3);
+  assert.equal(new Set(s.map(x => `${x.famiglia}:${x.baseId}`)).size, 3, "tre ruoli base diversi");
+  assert.ok(s.some(x => ["Arciere", "Ranger", "Elfo"].includes(x.base)), s.map(x => x.base).join());
+  for (const x of s) {
+    assert.ok(x.mancano.length > 0 && x.mancano.length <= 4);
+    assert.ok(x.mancano.every(m => ["qualita", "abilita"].includes(m.tipo) && !["silenzioso", "arco"].includes(m.testo.toLowerCase())));
+  }
+  // Al femminile: nome e qualità dei ruoli che valgono per tutti.
+  const lupa = VS.somiglia(PIENI.fiaba, alv(["", "Feroce", "", "", "", "", "", "Ululare"]), { forma: "f" })[0];
+  assert.equal(lupa.nome, "Lupa");
+  assert.deepEqual(lupa.mancano.filter(m => m.tipo === "qualita").map(m => m.testo), ["Fiera", "Affamata"]);
+  // Nel compendio arriva con l'alveare.
+  const c = VS.contestoCompendio({ GENERI: conRuoliDi("fiaba"), genere: "fiaba", famiglia: "bosco", alveare: alv(["", "Feroce", "", "", "", "", "", "Ululare"]), t: tr });
+  assert.equal(c.somiglia[0].base, "Lupo");
+  assert.deepEqual(VS.contestoCompendio({ GENERI: conRuoliDi("fiaba"), genere: "fiaba", famiglia: "bosco", t: tr }).somiglia, []);
 });
 
 test("compendio: le parole seguono il campo attivo", () => {

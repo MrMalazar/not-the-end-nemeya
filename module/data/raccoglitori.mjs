@@ -3,7 +3,8 @@
  * raccoglitori: parole del manuale di Not the End e di Echoes (CC BY-NC-SA 3.0 IT), con la raccolta completa
  * e le fonti parola per parola nel documento «Raccoglitore».
  * famiglie: categorie di ruoli proposti, scritti per questo sistema (un archetipo, 3 qualità e 4 abilità per ruolo),
- * non vengono dal manuale. Ogni famiglia indica i raccoglitori da cui prende le parole delle fonti e quanti ruoli ha (n);
+ * non vengono dal manuale. Ogni famiglia indica i raccoglitori da cui prende le parole delle fonti, quanti ruoli ha (n)
+ * e in quanti ruoli base sono divisi (nBasi);
  * i ruoli stanno in module/data/ruoli/<genere>.mjs e si caricano solo quando servono.
  * File generato da costruisci.py: per cambiarlo si cambiano le definizioni e si rigenera.
  */
@@ -475,16 +476,16 @@ export const GENERI = [
   "Knights of the Round"
  ],
  "famiglie": [
-  {"id": "magia", "nome": "Magia", "raccoglitori": ["mago"], "n": 100},
-  {"id": "armi", "nome": "Armi", "raccoglitori": ["guerriero"], "n": 100},
-  {"id": "natura", "nome": "Natura", "raccoglitori": ["ranger"], "n": 100},
-  {"id": "ombre", "nome": "Ombre", "raccoglitori": ["ladro"], "n": 100},
-  {"id": "fede", "nome": "Fede", "raccoglitori": ["sacerdote"], "n": 100},
-  {"id": "corte", "nome": "Corte", "raccoglitori": ["nobile"], "n": 100},
-  {"id": "arti", "nome": "Arti", "raccoglitori": ["bardo"], "n": 100},
-  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 100},
-  {"id": "ingegno", "nome": "Ingegno", "raccoglitori": ["inventore"], "n": 100},
-  {"id": "creature", "nome": "Creature", "raccoglitori": ["creatura"], "n": 100}
+  {"id": "magia", "nome": "Magia", "raccoglitori": ["mago"], "n": 100, "nBasi": 11},
+  {"id": "armi", "nome": "Armi", "raccoglitori": ["guerriero"], "n": 99, "nBasi": 12},
+  {"id": "natura", "nome": "Natura", "raccoglitori": ["ranger"], "n": 99, "nBasi": 13},
+  {"id": "ombre", "nome": "Ombre", "raccoglitori": ["ladro"], "n": 98, "nBasi": 11},
+  {"id": "fede", "nome": "Fede", "raccoglitori": ["sacerdote"], "n": 96, "nBasi": 10},
+  {"id": "corte", "nome": "Corte", "raccoglitori": ["nobile"], "n": 93, "nBasi": 11},
+  {"id": "arti", "nome": "Arti", "raccoglitori": ["bardo"], "n": 100, "nBasi": 11},
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 98, "nBasi": 10},
+  {"id": "ingegno", "nome": "Ingegno", "raccoglitori": ["inventore"], "n": 100, "nBasi": 11},
+  {"id": "creature", "nome": "Creature", "raccoglitori": ["creatura"], "n": 99, "nBasi": 15}
  ]
 },
 {
@@ -779,16 +780,16 @@ export const GENERI = [
   "Knights of the Round"
  ],
  "famiglie": [
-  {"id": "reti", "nome": "Reti", "raccoglitori": ["hacker"], "n": 100},
-  {"id": "spazio", "nome": "Spazio", "raccoglitori": ["pilota"], "n": 100},
-  {"id": "armi", "nome": "Armi", "raccoglitori": ["soldato"], "n": 100},
-  {"id": "scienza", "nome": "Scienza", "raccoglitori": ["scienziato"], "n": 100},
-  {"id": "ombre", "nome": "Ombre", "raccoglitori": ["contrabbandiere"], "n": 100},
-  {"id": "postumani", "nome": "Postumani", "raccoglitori": ["androide"], "n": 100},
-  {"id": "potere", "nome": "Potere", "raccoglitori": ["politico"], "n": 100},
-  {"id": "frontiera", "nome": "Frontiera", "raccoglitori": [], "n": 100},
-  {"id": "citta", "nome": "Città", "raccoglitori": [], "n": 100},
-  {"id": "misteri", "nome": "Misteri", "raccoglitori": [], "n": 100}
+  {"id": "reti", "nome": "Reti", "raccoglitori": ["hacker"], "n": 100, "nBasi": 12},
+  {"id": "spazio", "nome": "Spazio", "raccoglitori": ["pilota"], "n": 98, "nBasi": 11},
+  {"id": "armi", "nome": "Armi", "raccoglitori": ["soldato"], "n": 99, "nBasi": 12},
+  {"id": "scienza", "nome": "Scienza", "raccoglitori": ["scienziato"], "n": 100, "nBasi": 10},
+  {"id": "ombre", "nome": "Ombre", "raccoglitori": ["contrabbandiere"], "n": 99, "nBasi": 14},
+  {"id": "postumani", "nome": "Postumani", "raccoglitori": ["androide"], "n": 100, "nBasi": 10},
+  {"id": "potere", "nome": "Potere", "raccoglitori": ["politico"], "n": 100, "nBasi": 12},
+  {"id": "frontiera", "nome": "Frontiera", "raccoglitori": [], "n": 96, "nBasi": 13},
+  {"id": "citta", "nome": "Città", "raccoglitori": [], "n": 98, "nBasi": 15},
+  {"id": "misteri", "nome": "Misteri", "raccoglitori": [], "n": 100, "nBasi": 11}
  ]
 },
 {
@@ -1099,16 +1100,16 @@ export const GENERI = [
  "ambientazioni": [],
  "schede": [],
  "famiglie": [
-  {"id": "cucina", "nome": "Cucina", "raccoglitori": [], "n": 100},
-  {"id": "uffici", "nome": "Uffici", "raccoglitori": ["commercialista"], "n": 100},
-  {"id": "salute", "nome": "Salute", "raccoglitori": ["medico"], "n": 100},
-  {"id": "legge", "nome": "Legge", "raccoglitori": ["investigatore"], "n": 100},
-  {"id": "tecnica", "nome": "Tecnica", "raccoglitori": ["hacker"], "n": 100},
-  {"id": "malavita", "nome": "Malavita", "raccoglitori": ["assassino", "criminale"], "n": 100},
-  {"id": "arte", "nome": "Arte", "raccoglitori": ["artista"], "n": 100},
-  {"id": "scuola", "nome": "Scuola", "raccoglitori": [], "n": 100},
-  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 100},
-  {"id": "gente", "nome": "Gente", "raccoglitori": ["ragazzo"], "n": 100}
+  {"id": "cucina", "nome": "Cucina", "raccoglitori": [], "n": 99, "nBasi": 13},
+  {"id": "uffici", "nome": "Uffici", "raccoglitori": ["commercialista"], "n": 97, "nBasi": 13},
+  {"id": "salute", "nome": "Salute", "raccoglitori": ["medico"], "n": 98, "nBasi": 15},
+  {"id": "legge", "nome": "Legge", "raccoglitori": ["investigatore"], "n": 100, "nBasi": 13},
+  {"id": "tecnica", "nome": "Tecnica", "raccoglitori": ["hacker"], "n": 99, "nBasi": 11},
+  {"id": "malavita", "nome": "Malavita", "raccoglitori": ["assassino", "criminale"], "n": 99, "nBasi": 14},
+  {"id": "arte", "nome": "Arte", "raccoglitori": ["artista"], "n": 100, "nBasi": 13},
+  {"id": "scuola", "nome": "Scuola", "raccoglitori": [], "n": 97, "nBasi": 14},
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 99, "nBasi": 15},
+  {"id": "gente", "nome": "Gente", "raccoglitori": ["ragazzo"], "n": 95, "nBasi": 13}
  ]
 },
 {
@@ -1597,16 +1598,16 @@ export const GENERI = [
   "Red Creek"
  ],
  "famiglie": [
-  {"id": "armi", "nome": "Armi", "raccoglitori": ["guerriero"], "n": 100},
-  {"id": "mare", "nome": "Mare", "raccoglitori": ["marinaio"], "n": 100},
-  {"id": "frontiera", "nome": "Frontiera", "raccoglitori": ["pistolero"], "n": 100},
-  {"id": "sapere", "nome": "Sapere", "raccoglitori": ["studioso"], "n": 100},
-  {"id": "commerci", "nome": "Commerci", "raccoglitori": ["mercante"], "n": 100},
-  {"id": "fede", "nome": "Fede", "raccoglitori": ["religioso"], "n": 100},
-  {"id": "fuorilegge", "nome": "Fuorilegge", "raccoglitori": ["fuorilegge"], "n": 100},
-  {"id": "potere", "nome": "Potere", "raccoglitori": ["legge"], "n": 100},
-  {"id": "arti", "nome": "Arti", "raccoglitori": [], "n": 100},
-  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 100}
+  {"id": "armi", "nome": "Armi", "raccoglitori": ["guerriero"], "n": 95, "nBasi": 15},
+  {"id": "mare", "nome": "Mare", "raccoglitori": ["marinaio"], "n": 97, "nBasi": 15},
+  {"id": "frontiera", "nome": "Frontiera", "raccoglitori": ["pistolero"], "n": 91, "nBasi": 15},
+  {"id": "sapere", "nome": "Sapere", "raccoglitori": ["studioso"], "n": 99, "nBasi": 15},
+  {"id": "commerci", "nome": "Commerci", "raccoglitori": ["mercante"], "n": 98, "nBasi": 14},
+  {"id": "fede", "nome": "Fede", "raccoglitori": ["religioso"], "n": 98, "nBasi": 14},
+  {"id": "fuorilegge", "nome": "Fuorilegge", "raccoglitori": ["fuorilegge"], "n": 92, "nBasi": 15},
+  {"id": "potere", "nome": "Potere", "raccoglitori": ["legge"], "n": 94, "nBasi": 13},
+  {"id": "arti", "nome": "Arti", "raccoglitori": [], "n": 99, "nBasi": 15},
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 99, "nBasi": 15}
  ]
 },
 {
@@ -1807,16 +1808,16 @@ export const GENERI = [
  "ambientazioni": [],
  "schede": [],
  "famiglie": [
-  {"id": "cacciatori", "nome": "Cacciatori", "raccoglitori": ["cacciatore"], "n": 100},
-  {"id": "occulto", "nome": "Occulto", "raccoglitori": ["medium"], "n": 100},
-  {"id": "indagine", "nome": "Indagine", "raccoglitori": ["investigatore"], "n": 100},
-  {"id": "mostri", "nome": "Mostri", "raccoglitori": ["mostro"], "n": 100},
-  {"id": "gente", "nome": "Gente", "raccoglitori": [], "n": 100},
-  {"id": "fede", "nome": "Fede", "raccoglitori": [], "n": 100},
-  {"id": "scienza", "nome": "Scienza", "raccoglitori": [], "n": 100},
-  {"id": "custodi", "nome": "Custodi", "raccoglitori": [], "n": 100},
-  {"id": "culti", "nome": "Culti", "raccoglitori": [], "n": 100},
-  {"id": "sopravvivenza", "nome": "Sopravvivenza", "raccoglitori": [], "n": 100}
+  {"id": "cacciatori", "nome": "Cacciatori", "raccoglitori": ["cacciatore"], "n": 94, "nBasi": 14},
+  {"id": "occulto", "nome": "Occulto", "raccoglitori": ["medium"], "n": 98, "nBasi": 13},
+  {"id": "indagine", "nome": "Indagine", "raccoglitori": ["investigatore"], "n": 98, "nBasi": 14},
+  {"id": "mostri", "nome": "Mostri", "raccoglitori": ["mostro"], "n": 97, "nBasi": 12},
+  {"id": "gente", "nome": "Gente", "raccoglitori": [], "n": 98, "nBasi": 15},
+  {"id": "fede", "nome": "Fede", "raccoglitori": [], "n": 93, "nBasi": 13},
+  {"id": "scienza", "nome": "Scienza", "raccoglitori": [], "n": 99, "nBasi": 14},
+  {"id": "custodi", "nome": "Custodi", "raccoglitori": [], "n": 88, "nBasi": 12},
+  {"id": "culti", "nome": "Culti", "raccoglitori": [], "n": 98, "nBasi": 15},
+  {"id": "sopravvivenza", "nome": "Sopravvivenza", "raccoglitori": [], "n": 98, "nBasi": 15}
  ]
 },
 {
@@ -1927,16 +1928,16 @@ export const GENERI = [
  "ambientazioni": [],
  "schede": [],
  "famiglie": [
-  {"id": "bosco", "nome": "Bosco", "raccoglitori": ["animale"], "n": 100},
-  {"id": "fattoria", "nome": "Fattoria", "raccoglitori": ["animale"], "n": 100},
-  {"id": "acqua", "nome": "Acqua", "raccoglitori": ["animale"], "n": 100},
-  {"id": "ragazzini", "nome": "Ragazzini", "raccoglitori": ["ragazzino"], "n": 100},
-  {"id": "fate", "nome": "Fate", "raccoglitori": [], "n": 100},
-  {"id": "mostri", "nome": "Mostri", "raccoglitori": [], "n": 100},
-  {"id": "castello", "nome": "Castello", "raccoglitori": [], "n": 100},
-  {"id": "oggetti", "nome": "Oggetti", "raccoglitori": [], "n": 100},
-  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 100},
-  {"id": "sogni", "nome": "Sogni", "raccoglitori": [], "n": 100}
+  {"id": "bosco", "nome": "Bosco", "raccoglitori": ["animale"], "n": 97, "nBasi": 14},
+  {"id": "fattoria", "nome": "Fattoria", "raccoglitori": ["animale"], "n": 94, "nBasi": 14},
+  {"id": "acqua", "nome": "Acqua", "raccoglitori": ["animale"], "n": 98, "nBasi": 13},
+  {"id": "ragazzini", "nome": "Ragazzini", "raccoglitori": ["ragazzino"], "n": 98, "nBasi": 12},
+  {"id": "fate", "nome": "Fate", "raccoglitori": [], "n": 100, "nBasi": 12},
+  {"id": "mostri", "nome": "Mostri", "raccoglitori": [], "n": 97, "nBasi": 12},
+  {"id": "castello", "nome": "Castello", "raccoglitori": [], "n": 96, "nBasi": 13},
+  {"id": "oggetti", "nome": "Oggetti", "raccoglitori": [], "n": 98, "nBasi": 14},
+  {"id": "mestieri", "nome": "Mestieri", "raccoglitori": [], "n": 97, "nBasi": 15},
+  {"id": "sogni", "nome": "Sogni", "raccoglitori": [], "n": 98, "nBasi": 14}
  ]
 }
 ];
