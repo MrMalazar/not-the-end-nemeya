@@ -20,6 +20,15 @@ l'esempio di Gianni) e dalle ambientazioni di Echoes: New Orleans 1920, Palentos
 La porta sull'infinito, Il sole nero, La prima fiaccola, Kill'em all, 1722, La svastica sulla luna,
 Nel paese dei Farlocchi. Ogni raccoglitore elenca le sue fonti.
 
+Le famiglie e i 602 ruoli proposti (stesso file, chiave `famiglie`) non vengono dal manuale:
+sono esempi scritti per questo sistema, come i nomi dei ruoli che non compaiono nelle fonti.
+Nella scheda del compendio sono segnati come «proposta».
+
+## Marchio
+
+L'icona del gruppo «Nemeya» nei controlli della scena (`styles/nemeya.svg`) è il marchio di Le storie di Nemeya:
+resta di Matteo e non ricade nella licenza CC BY-NC-SA dei testi del manuale.
+
 ## Materiale della community
 
 Le liste delle ambientazioni della community (Hybris: Damnatio Fidei, Not the Outer Space: 1992,

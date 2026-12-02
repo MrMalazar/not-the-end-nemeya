@@ -69,35 +69,69 @@ Hooks.once("init", () => {
   };
 });
 
-/** Strumenti di Not the End nei controlli della scena, accanto a quelli dei token. */
+/**
+ * Gruppo «Nemeya» nella barra dei controlli in alto a sinistra, con il marchio come icona.
+ * Dentro ci sono i bottoni speciali: la prova del proprio eroe, il sacchetto libero e, per il narratore, i suoi gettoni.
+ * Sono tutti bottoni che aprono una finestra: il gruppo non ha uno strumento attivo e non cambia il livello della scena,
+ * quindi i token restano selezionabili come prima.
+ */
 Hooks.on("getSceneControlButtons", controls => {
   try {
-    const tokens = controls.tokens ?? controls.token;
-    if (!tokens?.tools) return;
-    tokens.tools.nteSacchetto = {
-      name: "nteSacchetto",
-      order: 90,
-      title: "NTE.Sacchetto.Titolo",
-      icon: "fa-solid fa-circle-half-stroke",
-      button: true,
+    if (!controls || Array.isArray(controls)) return;
+    controls.nemeya = {
+      name: "nemeya",
+      order: Object.keys(controls).length,
+      title: "NTE.Nemeya.Titolo",
+      icon: "nte-icona-nemeya",
       visible: true,
-      onChange: () => SacchettoLibero.apri()
+      activeTool: "",
+      onChange: () => {},
+      tools: {
+        nteProva: {
+          name: "nteProva",
+          order: 0,
+          title: "NTE.Nemeya.Prova",
+          icon: "fa-solid fa-circle-half-stroke",
+          button: true,
+          visible: true,
+          onChange: () => apriProvaDellUtente()
+        },
+        nteSacchetto: {
+          name: "nteSacchetto",
+          order: 1,
+          title: "NTE.Sacchetto.Titolo",
+          icon: "fa-solid fa-coins",
+          button: true,
+          visible: true,
+          onChange: () => SacchettoLibero.apri()
+        },
+        nteGettoni: {
+          name: "nteGettoni",
+          order: 2,
+          title: "NTE.Gettoni.Titolo",
+          icon: "fa-solid fa-circle",
+          button: true,
+          visible: game.user.isGM,
+          onChange: () => GettoniNarratore.apri()
+        }
+      }
     };
-    if (game.user.isGM) {
-      tokens.tools.nteGettoni = {
-        name: "nteGettoni",
-        order: 91,
-        title: "NTE.Gettoni.Titolo",
-        icon: "fa-solid fa-circle",
-        button: true,
-        visible: true,
-        onChange: () => GettoniNarratore.apri()
-      };
-    }
   } catch (err) {
     console.error(`${SISTEMA} | controlli della scena`, err);
   }
 });
+
+/** La prova dell'eroe di chi clicca: quello del token selezionato o il personaggio assegnato. */
+function apriProvaDellUtente() {
+  const eroe = eroeDellUtente();
+  if (!eroe) {
+    ui.notifications.warn(t("NTE.Richiesta.NessunEroe"));
+    return;
+  }
+  const app = ProvaApp.perAttore(eroe);
+  if (app.chiusa) app.nuova();
+  app.render({ force: true });
+}
 
 Hooks.on("createChatMessage", message => {
   const dati = message.getFlag(SISTEMA, "alNarratore");

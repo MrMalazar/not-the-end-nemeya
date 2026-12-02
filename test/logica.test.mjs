@@ -229,32 +229,88 @@ test("raccoglitori: id unici, almeno un archetipo, niente parole ripetute", () =
   assert.deepEqual(GENERI.map(g => g.id), ["fantasy", "fantascienza", "mondo-reale", "storico", "horror", "fiaba"]);
 });
 
-test("raccoglitori: le sezioni seguono il campo attivo", () => {
-  const base = { tab: "raccoglitori", genere: "fantasy", raccoglitore: "mago", ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr };
-  const mago = GENERI[0].raccoglitori.find(r => r.id === "mago");
-  const tutto = VS.sezioniCompendio(Object.assign({}, base, { campo: null }));
-  assert.deepEqual(tutto.map(s => s.titolo), ["NTE.Tipo.archetipoPlurale", "NTE.Tipo.qualitaPlurale", "NTE.Tipo.abilitaPlurale", "NTE.Compendio.Alternativi"]);
-  const arch = VS.sezioniCompendio(Object.assign({}, base, { campo: "esagono:0" }));
-  assert.deepEqual(arch[0].chips.map(c => c.testo), mago.archetipi);
-  assert.ok(arch[0].chips.every(c => c.tipo === "archetipo"));
-  const nomi = VS.sezioniCompendio(Object.assign({}, base, { campo: "nome" }));
-  assert.equal(nomi.length, GENERI[0].nomi.length);
-  assert.ok(nomi.every(s => s.chips.every(c => c.cat === "nome")));
-  const frasi = VS.sezioniCompendio(Object.assign({}, base, { campo: "frase" }));
-  assert.equal(frasi[0].chips[0].cat, "frase");
-  // Un raccoglitore senza qualità non mostra una sezione vuota.
-  const rag = VS.sezioniCompendio(Object.assign({}, base, { genere: "fiaba", raccoglitore: "ragazzino", campo: "esagono:1" }));
-  assert.ok(rag.every(s => s.chips.length > 0));
+test("ruoli: almeno 100 per genere, 3 qualità e 4 abilità, famiglie collegate a raccoglitori veri", () => {
+  for (const g of GENERI) {
+    const ruoli = g.famiglie.flatMap(f => f.ruoli);
+    assert.ok(ruoli.length >= 100, `${g.id}: ${ruoli.length} ruoli`);
+    assert.equal(new Set(ruoli.map(r => r.id)).size, ruoli.length, `${g.id}: id ripetuti`);
+    assert.equal(new Set(g.famiglie.map(f => f.id)).size, g.famiglie.length, `${g.id}: famiglie ripetute`);
+    const raccoglitori = new Set(g.raccoglitori.map(r => r.id));
+    for (const f of g.famiglie) {
+      for (const id of f.raccoglitori) assert.ok(raccoglitori.has(id), `${g.id}/${f.id} → ${id}`);
+      for (const r of f.ruoli) {
+        assert.equal(r.qualita.length, 3, `${g.id}/${r.id} qualità`);
+        assert.equal(r.abilita.length, 4, `${g.id}/${r.id} abilità`);
+        for (const x of [r.nome, ...r.qualita, ...r.abilita]) assert.ok(x.length <= 26 && !x.includes("—"), `${g.id}/${r.id}: «${x}»`);
+      }
+    }
+  }
 });
 
-test("raccoglitori: id sconosciuti tornano al primo genere e al primo raccoglitore", () => {
-  const { g, r } = VS.scegliRaccoglitore(GENERI, "nessuno", "nessuno");
-  assert.equal(g.id, "fantasy");
-  assert.equal(r.id, GENERI[0].raccoglitori[0].id);
-  const c = VS.contestoRaccoglitori(GENERI, "mondo-reale", "assassino", tr);
+test("ruoli: «usa come base» riempie un alveare valido, con ogni abilità accanto a una qualità", () => {
+  for (const g of GENERI) {
+    for (const r of g.famiglie.flatMap(f => f.ruoli)) {
+      const alv = A.daTratti(VS.trattiRuolo(r));
+      const c = A.conta(alv);
+      assert.equal(alv[0].testo, r.nome);
+      assert.equal(c.q, 3, r.id);
+      assert.equal(c.a, 4, r.id);
+      for (let i = 0; i < A.NUMERO; i++) if (alv[i].testo && A.tipoDi(i) === "abilita") assert.ok(!A.orfana(i, alv), `${r.id}: abilità ${i} orfana`);
+    }
+  }
+});
+
+test("compendio: id sconosciuti tornano ai primi, il ruolo della ricerca porta con sé la famiglia", () => {
+  const vuoto = VS.scegliRuolo(GENERI, "nessuno", "nessuna", null);
+  assert.equal(vuoto.g.id, "fantasy");
+  assert.equal(vuoto.f.id, GENERI[0].famiglie[0].id);
+  assert.equal(vuoto.r, null);
+  const cuoco = VS.scegliRuolo(GENERI, "mondo-reale", "uffici", "cuoco");
+  assert.equal(cuoco.f.id, "cucina");
+  assert.equal(cuoco.r.nome, "Cuoco");
+  const c = VS.contestoCompendio({ GENERI, genere: "mondo-reale", famiglia: "cucina", ruolo: "cuoco", t: tr });
   assert.equal(c.generi.filter(x => x.attivo).length, 1);
-  assert.equal(c.raccoglitori.find(x => x.attivo).id, "assassino");
-  assert.ok(c.fontiRaccoglitore.startsWith("NTE.Raccoglitori.Fonti"));
+  assert.equal(c.famiglie.find(x => x.attiva).id, "cucina");
+  assert.equal(c.ruoli.length, 100);
+  assert.equal(c.ruoli.filter(x => !x.altra).length, 10);
+  assert.ok(c.ruoli.find(x => x.id === "cuoco").attivo);
+  assert.ok(c.ruoli.find(x => x.id === "cuoco").filtro.includes("cucinare"));
+  assert.equal(c.ruolo.nome, "Cuoco");
+  assert.equal(c.ruolo.miniatura.filter(m => m.tipo !== "vuoto").length, 8);
+});
+
+test("compendio: le parole seguono il campo attivo", () => {
+  const base = { genere: "fantasy", famiglia: "magia", ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr };
+  const mago = GENERI[0].raccoglitori.find(r => r.id === "mago");
+  const tutto = VS.sezioniParole(Object.assign({}, base, { campo: null }));
+  assert.deepEqual(tutto.sezioni.map(s => s.titolo), ["NTE.Tipo.archetipoPlurale", "NTE.Tipo.qualitaPlurale", "NTE.Tipo.abilitaPlurale", "NTE.Compendio.Alternativi"]);
+  assert.ok(tutto.nota.startsWith("NTE.Raccoglitori.Fonti"));
+  const arch = VS.sezioniParole(Object.assign({}, base, { campo: "esagono:0" }));
+  assert.deepEqual(arch.sezioni[0].chips.map(c => c.testo), mago.archetipi);
+  assert.ok(arch.sezioni[0].chips.every(c => c.tipo === "archetipo"));
+  const nomi = VS.sezioniParole(Object.assign({}, base, { campo: "nome" }));
+  assert.equal(nomi.sezioni.length, GENERI[0].nomi.length);
+  const frasi = VS.sezioniParole(Object.assign({}, base, { campo: "frase" }));
+  assert.equal(frasi.sezioni[0].chips[0].cat, "frase");
+  // Una famiglia senza parole nelle fonti: niente archetipi inventati, solo i tratti alternativi per qualità e abilità.
+  const mestieri = Object.assign({}, base, { famiglia: "mestieri" });
+  assert.equal(VS.sezioniParole(Object.assign({}, mestieri, { campo: "esagono:0" })).sezioni.length, 0);
+  const q = VS.sezioniParole(Object.assign({}, mestieri, { campo: "esagono:1" }));
+  assert.equal(q.titolo, "NTE.Compendio.AlternativiTipi");
+  assert.ok(q.sezioni.length > 0 && q.sezioni.every(s => s.apribile));
+});
+
+test("compendio: eroi d'esempio e ambientazioni del genere, tutti se il manuale non ne ha", () => {
+  const base = { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr, campo: null, confronto: [] };
+  const fantasy = VS.contestoEsempi(Object.assign({}, base, { genere: "fantasy" }));
+  assert.equal(fantasy.eroi.length, 3);
+  assert.equal(fantasy.ambienti.length, 3);
+  assert.equal(fantasy.eroiTutti, false);
+  const fiaba = VS.contestoEsempi(Object.assign({}, base, { genere: "fiaba" }));
+  assert.equal(fiaba.eroi.length, SCH.length);
+  assert.equal(fiaba.ambienti.length, AMB.length);
+  assert.ok(fiaba.eroiTutti && fiaba.ambientiTutti);
+  assert.equal(fiaba.nEroi, SCH.reduce((n, g) => n + g.schede.length, 0));
 });
 
 /* Dimensione delle finestre */

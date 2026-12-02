@@ -128,84 +128,201 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
   return g;
 }
 
-/** Il genere e il raccoglitore attivi; se gli id non esistono, i primi dell'elenco. */
-export function scegliRaccoglitore(GENERI, genere, raccoglitore) {
-  const g = (GENERI || []).find(x => x.id === genere) || (GENERI || [])[0] || null;
-  const r = g ? (g.raccoglitori.find(x => x.id === raccoglitore) || g.raccoglitori[0] || null) : null;
-  return { g, r };
+/**
+ * Genere, famiglia e ruolo attivi. Gli id sconosciuti tornano ai primi dell'elenco;
+ * il ruolo resta vuoto finché non si sceglie. Un ruolo di un'altra famiglia (dalla ricerca) si porta dietro la sua famiglia.
+ */
+export function scegliRuolo(GENERI, genere, famiglia, ruolo) {
+  const elenco = GENERI || [];
+  const g = elenco.find(x => x.id === genere) || elenco[0] || null;
+  const famiglie = (g && g.famiglie) || [];
+  let f = famiglie.find(x => x.id === famiglia) || null;
+  let r = null;
+  if (ruolo) {
+    for (const fx of (f ? [f].concat(famiglie) : famiglie)) {
+      r = fx.ruoli.find(x => x.id === ruolo) || null;
+      if (r) {
+        f = fx;
+        break;
+      }
+    }
+  }
+  return { g, f: f || famiglie[0] || null, r };
 }
 
-/** Chip dei generi e dei raccoglitori, con le fonti del raccoglitore attivo. */
-export function contestoRaccoglitori(GENERI, genere, raccoglitore, t) {
-  const { g, r } = scegliRaccoglitore(GENERI, genere, raccoglitore);
+/** Dove va ogni tratto di un ruolo: le posizioni più usate dagli eroi del manuale (centro, 1-3, 7-10). */
+export const POSTI_RUOLO = { qualita: [1, 2, 3], abilita: [7, 8, 9, 10] };
+
+export function trattiRuolo(r) {
+  if (!r) return [];
+  return [[0, r.nome, "archetipo"]]
+    .concat(r.qualita.slice(0, 3).map((q, k) => [POSTI_RUOLO.qualita[k], q, "qualita"]))
+    .concat(r.abilita.slice(0, 4).map((a, k) => [POSTI_RUOLO.abilita[k], a, "abilita"]));
+}
+
+/** Le parole delle fonti (manuale ed Echoes) dei raccoglitori collegati a una famiglia, senza doppioni. */
+export function paroleFamiglia(g, f) {
+  const out = { archetipi: [], qualita: [], abilita: [], alt: [], fonti: [] };
+  if (!g || !f) return out;
+  const visti = { archetipi: new Set(), qualita: new Set(), abilita: new Set(), alt: new Set() };
+  for (const id of f.raccoglitori || []) {
+    const r = (g.raccoglitori || []).find(x => x.id === id);
+    if (!r) continue;
+    for (const k of ["archetipi", "qualita", "abilita", "alt"]) {
+      for (const w of r[k] || []) {
+        const n = String(w).toLowerCase();
+        if (visti[k].has(n)) continue;
+        visti[k].add(n);
+        out[k].push(w);
+      }
+    }
+    for (const fo of r.fonti || []) if (!out.fonti.includes(fo)) out.fonti.push(fo);
+  }
+  return out;
+}
+
+/** I tre passi del compendio (genere, famiglia, ruolo) e la scheda del ruolo scelto. */
+export function contestoCompendio(o) {
+  const { g, f, r } = scegliRuolo(o.GENERI, o.genere, o.famiglia, o.ruolo);
+  const ruoli = [];
+  for (const fx of (g && g.famiglie) || []) {
+    for (const rx of fx.ruoli) {
+      ruoli.push({
+        id: rx.id,
+        nome: rx.nome,
+        famiglia: fx.id,
+        filtro: [rx.nome].concat(rx.qualita, rx.abilita).join(" · ").toLowerCase(),
+        attivo: !!r && rx.id === r.id,
+        altra: !f || fx.id !== f.id
+      });
+    }
+  }
   return {
-    generi: (GENERI || []).map(x => ({ id: x.id, nome: x.nome, attivo: !!g && x.id === g.id })),
-    raccoglitori: g ? g.raccoglitori.map(x => ({ id: x.id, nome: x.nome, attivo: !!r && x.id === r.id })) : [],
+    generi: (o.GENERI || []).map(x => ({ id: x.id, nome: x.nome, attivo: !!g && x.id === g.id })),
     descrizioneGenere: g ? g.descrizione : "",
-    fontiRaccoglitore: r && r.fonti && r.fonti.length ? t("NTE.Raccoglitori.Fonti", { fonti: r.fonti.join(", ") }) : ""
+    famiglie: ((g && g.famiglie) || []).map(x => ({ id: x.id, nome: x.nome, n: x.ruoli.length, attiva: !!f && x.id === f.id })),
+    ruoli,
+    ruolo: r ? { id: r.id, nome: r.nome, qualita: r.qualita, abilita: r.abilita, famiglia: f.nome, miniatura: A.miniatura(trattiRuolo(r)) } : null
   };
 }
 
-/** Sezioni del compendio per il campo attivo, come nel mock della creazione. */
-export function sezioniCompendio(o) {
-  const { tab, campo, ESEMPI, AMBIENTAZIONI, SCHEDE, t } = o;
-  const tipo = tipoCampo(campo);
-  const amb = AMBIENTAZIONI.find(a => a.id === o.ambiente) || AMBIENTAZIONI[0];
-  const chip = (testo, extra) => Object.assign({ testo, filtro: testo.toLowerCase() }, extra);
-  const sez = (titolo, voci, extra = {}) => ({
+function sezione(o, titolo, voci, extra = {}) {
+  const chip = testo => ({ testo, filtro: String(testo).toLowerCase(), cat: extra.cat || "tratto", tipo: extra.tipo || "", alt: extra.alt || "" });
+  return {
     titolo,
-    chips: voci.map(v => chip(v, { cat: extra.cat || "tratto", tipo: extra.tipo || "", alt: extra.alt || "" })),
+    chips: (voci || []).map(chip),
     righe: !!extra.righe,
     chiave: extra.chiave || "",
     apribile: !!extra.chiave,
     aperta: extra.chiave ? (o.altAperto === extra.chiave || !!o.cerca) : true,
     etichetta: !!extra.etichetta
-  });
-  const alternativi = () => [{ titolo: t("NTE.Compendio.Alternativi"), chips: [], etichetta: true, aperta: false }]
-    .concat(ESEMPI.alt.map(g => sez(t(`NTE.AltGruppo.${g.k}`), g.items, { alt: g.k, chiave: g.k })));
-  const manuale = SCHEDE[0] ? SCHEDE[0].schede : [];
-  let out = [];
-  if (tab === "esempi") {
-    if (!tipo) out = [sez(t("NTE.Tipo.archetipoPlurale"), ESEMPI.archetipi, { tipo: "archetipo" }), sez(t("NTE.Tipo.qualitaPlurale"), ESEMPI.qualita, { tipo: "qualita" }), sez(t("NTE.Tipo.abilitaPlurale"), ESEMPI.abilita, { tipo: "abilita" })].concat(alternativi());
-    if (tipo === "archetipo") out = [sez(t("NTE.Tipo.archetipoPlurale"), ESEMPI.archetipi, { tipo: "archetipo" })];
-    if (tipo === "qualita") out = [sez(t("NTE.Tipo.qualitaPlurale"), ESEMPI.qualita, { tipo: "qualita" })].concat(alternativi());
-    if (tipo === "abilita") out = [sez(t("NTE.Tipo.abilitaPlurale"), ESEMPI.abilita, { tipo: "abilita" })].concat(alternativi());
-    if (tipo === "frase") out = [sez(t("NTE.Compendio.Frasi"), ESEMPI.frasi.concat(manuale.map(s => s.frase).filter(Boolean)), { cat: "frase", righe: true })];
-    if (tipo === "risorse") out = manuale.map(s => sez(t("NTE.Compendio.RisorseDi", { nome: s.nome }), s.risorse || [], { cat: "risorsa" }));
-    if (tipo === "nome") {
-      const nomi = [];
-      SCHEDE.forEach(g => g.schede.forEach(s => nomi.push(s.nome)));
-      out = [sez(t("NTE.Compendio.NomiEroi"), nomi, { cat: "nome" })];
-    }
-  } else if (tab === "raccoglitori") {
-    const { g, r } = scegliRaccoglitore(o.GENERI, o.genere, o.raccoglitore);
-    if (tipo === "frase" || tipo === "risorse") return sezioniCompendio(Object.assign({}, o, { tab: "esempi" }));
-    if (r) {
-      const se = (titolo, voci, extra) => (voci && voci.length ? sez(titolo, voci, extra) : null);
-      const A_ = se(t("NTE.Tipo.archetipoPlurale"), r.archetipi, { tipo: "archetipo" });
-      const Q_ = se(t("NTE.Tipo.qualitaPlurale"), r.qualita, { tipo: "qualita" });
-      const B_ = se(t("NTE.Tipo.abilitaPlurale"), r.abilita, { tipo: "abilita" });
-      const alt = se(t("NTE.Compendio.Alternativi"), r.alt, { alt: "altro" });
-      if (!tipo) out = [A_, Q_, B_, alt];
-      if (tipo === "archetipo") out = [A_];
-      if (tipo === "qualita") out = [Q_, alt];
-      if (tipo === "abilita") out = [B_, alt];
-      if (tipo === "nome") out = (g.nomi || []).map(n => se(n.titolo, n.nomi, { cat: "nome" }));
-      out = out.filter(Boolean);
-    }
-  } else if (tab === "ambientazioni" && amb) {
-    const alt = sez(t("NTE.Compendio.Alternativi"), amb.alt, { alt: "altro" });
-    if (!tipo) out = [sez(t("NTE.Tipo.archetipoPlurale"), amb.archetipi, { tipo: "archetipo" }), sez(t("NTE.Tipo.qualitaPlurale"), amb.qualita, { tipo: "qualita" }), sez(t("NTE.Tipo.abilitaPlurale"), amb.abilita, { tipo: "abilita" }), alt];
-    if (tipo === "archetipo") out = [sez(t("NTE.Tipo.archetipoPlurale"), amb.archetipi, { tipo: "archetipo" })];
-    if (tipo === "qualita") out = [sez(t("NTE.Tipo.qualitaPlurale"), amb.qualita, { tipo: "qualita" }), alt];
-    if (tipo === "abilita") out = [sez(t("NTE.Tipo.abilitaPlurale"), amb.abilita, { tipo: "abilita" }), alt];
-    if (tipo === "risorse") out = [sez(t("NTE.Compendio.Comuni"), amb.risorse.comuni, { cat: "risorsa" }), sez(t("NTE.Compendio.Rare"), amb.risorse.rare, { cat: "risorsa" }), sez(t("NTE.Compendio.Eccezionali"), amb.risorse.eccezionali, { cat: "risorsa" })];
-    if (tipo === "nome") {
-      out = [sez(t("NTE.Compendio.NomiTipici"), amb.nomi, { cat: "nome" })];
-      if (amb.knight) out.push(sez(t("NTE.Compendio.PerKnight"), amb.knight, { cat: "nome" }));
-    }
+  };
+}
+
+const piene = arr => arr.filter(x => x && (x.etichetta || x.chips.length));
+
+function altriTratti(o) {
+  const { ESEMPI, t } = o;
+  return [{ titolo: t("NTE.Compendio.AlternativiTipi"), chips: [], etichetta: true, aperta: false }]
+    .concat(ESEMPI.alt.map(gr => sezione(o, t(`NTE.AltGruppo.${gr.k}`), gr.items, { alt: gr.k, chiave: gr.k })));
+}
+
+/** I gruppi di eroi d'esempio del genere; se il manuale non ne ha, tutti. */
+export function schedeDelGenere(SCHEDE, g) {
+  const scelti = (SCHEDE || []).filter(gr => ((g && g.schede) || []).includes(gr.gruppo));
+  return scelti.length ? scelti : (SCHEDE || []);
+}
+
+/** Le ambientazioni del manuale del genere; se non ce ne sono, tutte. */
+export function ambientazioniDelGenere(AMBIENTAZIONI, g) {
+  const scelte = (AMBIENTAZIONI || []).filter(a => ((g && g.ambientazioni) || []).includes(a.id));
+  return scelte.length ? scelte : (AMBIENTAZIONI || []);
+}
+
+/**
+ * Le parole per il campo attivo: per i tratti quelle delle fonti collegate alla famiglia,
+ * per frase, risorse e nome gli esempi adatti.
+ */
+export function sezioniParole(o) {
+  const { ESEMPI, SCHEDE, GENERI, t } = o;
+  const tipo = tipoCampo(o.campo);
+  const { g, f } = scegliRuolo(GENERI, o.genere, o.famiglia, null);
+  const s = (titolo, voci, extra) => sezione(o, titolo, voci, extra);
+  const eroi = schedeDelGenere(SCHEDE, g).flatMap(gr => gr.schede);
+  const vuoto = { titolo: "", nota: "", sezioni: [] };
+  if (tipo === "rischio") return vuoto;
+  if (tipo === "frase") {
+    return { titolo: t("NTE.Compendio.Parole.Frasi"), nota: "", sezioni: piene([s("", ESEMPI.frasi.concat(eroi.map(x => x.frase).filter(Boolean)), { cat: "frase", righe: true })]) };
   }
-  return out;
+  if (tipo === "risorse") {
+    return { titolo: t("NTE.Compendio.Parole.Risorse"), nota: "", sezioni: piene(eroi.map(x => s(t("NTE.Compendio.RisorseDi", { nome: x.nome }), x.risorse || [], { cat: "risorsa" }))) };
+  }
+  if (tipo === "nome") {
+    let nomi = ((g && g.nomi) || []).map(n => s(n.titolo, n.nomi, { cat: "nome" }));
+    if (!nomi.length) nomi = [s(t("NTE.Compendio.NomiEroi"), eroi.map(x => x.nome), { cat: "nome" })];
+    return { titolo: t("NTE.Compendio.Parole.Nomi", { genere: g ? g.nome : "" }), nota: "", sezioni: piene(nomi) };
+  }
+  const p = paroleFamiglia(g, f);
+  const daFonti = p.archetipi.length + p.qualita.length + p.abilita.length > 0;
+  if (!daFonti) {
+    // Famiglia senza parole nelle fonti: restano i ruoli proposti e, per qualità e abilità, i tratti alternativi.
+    if (tipo !== "qualita" && tipo !== "abilita") return vuoto;
+    return { titolo: t("NTE.Compendio.AlternativiTipi"), nota: "", sezioni: piene(altriTratti(o).slice(1)) };
+  }
+  const A_ = s(t("NTE.Tipo.archetipoPlurale"), p.archetipi, { tipo: "archetipo" });
+  const Q_ = s(t("NTE.Tipo.qualitaPlurale"), p.qualita, { tipo: "qualita" });
+  const B_ = s(t("NTE.Tipo.abilitaPlurale"), p.abilita, { tipo: "abilita" });
+  const alt = s(t("NTE.Compendio.Alternativi"), p.alt, { alt: "altro" });
+  let sezioni = [];
+  if (!tipo) sezioni = [A_, Q_, B_, alt];
+  if (tipo === "archetipo") sezioni = [A_];
+  if (tipo === "qualita") sezioni = [Q_, alt].concat(altriTratti(o));
+  if (tipo === "abilita") sezioni = [B_, alt].concat(altriTratti(o));
+  return {
+    titolo: t("NTE.Compendio.Parole.Fonti", { famiglia: f.nome }),
+    nota: t("NTE.Raccoglitori.Fonti", { fonti: p.fonti.join(", ") }),
+    sezioni: piene(sezioni)
+  };
+}
+
+/** Le parole di un'ambientazione del manuale per il campo attivo. */
+export function sezioniAmbiente(o, amb) {
+  const { t } = o;
+  if (!amb) return [];
+  const tipo = tipoCampo(o.campo);
+  const s = (titolo, voci, extra) => sezione(o, titolo, voci, extra);
+  const A_ = s(t("NTE.Tipo.archetipoPlurale"), amb.archetipi, { tipo: "archetipo" });
+  const Q_ = s(t("NTE.Tipo.qualitaPlurale"), amb.qualita, { tipo: "qualita" });
+  const B_ = s(t("NTE.Tipo.abilitaPlurale"), amb.abilita, { tipo: "abilita" });
+  const alt = s(t("NTE.Compendio.Alternativi"), amb.alt, { alt: "altro" });
+  let out = [];
+  if (!tipo || tipo === "frase" || tipo === "rischio") out = [A_, Q_, B_, alt];
+  if (tipo === "archetipo") out = [A_];
+  if (tipo === "qualita") out = [Q_, alt];
+  if (tipo === "abilita") out = [B_, alt];
+  if (tipo === "risorse") out = [s(t("NTE.Compendio.Comuni"), amb.risorse.comuni, { cat: "risorsa" }), s(t("NTE.Compendio.Rare"), amb.risorse.rare, { cat: "risorsa" }), s(t("NTE.Compendio.Eccezionali"), amb.risorse.eccezionali, { cat: "risorsa" })];
+  if (tipo === "nome") {
+    out = [s(t("NTE.Compendio.NomiTipici"), amb.nomi, { cat: "nome" })];
+    if (amb.knight) out.push(s(t("NTE.Compendio.PerKnight"), amb.knight, { cat: "nome" }));
+  }
+  return piene(out);
+}
+
+/** Eroi d'esempio e ambientazioni del manuale per il genere scelto. */
+export function contestoEsempi(o) {
+  const { SCHEDE, AMBIENTAZIONI, GENERI } = o;
+  const { g } = scegliRuolo(GENERI, o.genere, null, null);
+  const gruppi = schedeDelGenere(SCHEDE, g);
+  const amb = ambientazioniDelGenere(AMBIENTAZIONI, g);
+  const attiva = amb.find(a => a.id === o.ambiente) || amb[0] || null;
+  return {
+    eroi: gruppiSchede(gruppi, o.confronto || []),
+    nEroi: gruppi.reduce((n, gr) => n + gr.schede.length, 0),
+    eroiTutti: !((g && g.schede) || []).length,
+    ambienti: amb.map(a => ({ id: a.id, nome: a.nome, attivo: !!attiva && a.id === attiva.id })),
+    ambientiTutti: !((g && g.ambientazioni) || []).length,
+    sezioniAmbiente: sezioniAmbiente(o, attiva)
+  };
 }
 
 export function gruppiSchede(SCHEDE, confronto) {

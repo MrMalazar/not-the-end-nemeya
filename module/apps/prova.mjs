@@ -42,7 +42,6 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       tratto: ProvaApp.#onTratto,
       voce: ProvaApp.#onVoce,
       contatore: ProvaApp.#onContatore,
-      quanti: ProvaApp.#onQuanti,
       estrai: ProvaApp.#onEstrai,
       rischia: ProvaApp.#onRischia,
       chiudi: ProvaApp.#onChiudi,
@@ -78,7 +77,6 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       partecipanti: 0,
       intralci: 0,
       aiutoConfuso: false,
-      quanti: 2,
       adrenalina: false,
       confusione: false,
       composizione: null,
@@ -167,7 +165,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
     const mano = s.fase === "mano";
 
     const gruppi = ["archetipo", "qualita", "abilita"].map(tipo => ({
-      etichetta: t(`NTE.Tipo.${tipo}Plurale`),
+      etichetta: t(tipo === "archetipo" ? "NTE.Tipo.archetipo" : `NTE.Tipo.${tipo}Plurale`),
       tratti: alv.map((e, i) => ({ e, i }))
         .filter(x => x.e.testo && A.tipoDi(x.i) === tipo)
         .map(x => ({ i: x.i, testo: x.e.testo, rafforzato: x.e.rafforzato, scelto: s.tratti.has(x.i) }))
@@ -195,10 +193,22 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
     if (p.partecipanti) riga("Partecipanti", `${p.partecipanti} ○`);
     if (p.intralci) riga("Intralci", `${p.intralci} ●`);
 
+    // Un bottone per ogni numero di gettoni: si estrae con un clic. Con l'adrenalina resta solo il numero obbligato.
     const massimo = S.massimoPrima(totale);
     const forzato = componi && sys.adrenalina ? Math.min(4, Math.max(1, totale)) : null;
-    const quanti = forzato ?? Math.min(s.quanti, massimo);
     const probabilita = game.settings.get(SISTEMA, "probabilita") && !casuali && totale > 0;
+    const estrazioni = [1, 2, 3, 4].map(n => {
+      const disabilitato = totale <= 0 || (forzato !== null ? n !== forzato : n > massimo);
+      const pb = probabilita && !disabilitato ? Math.round(S.probAlmenoUnBianco(bianchi, neri, n) * 100) : null;
+      const pu = pb !== null && s.pericolo ? Math.round(S.probUscita(bianchi, neri, n, s.pericolo, p.cicatrici) * 100) : null;
+      return {
+        n,
+        disabilitato,
+        etichetta: t("NTE.Prova.Estrai", { n }),
+        prob: pb !== null ? `${pb}%` : "",
+        suggerimento: pb !== null ? [t("NTE.Prova.ProbBianco", { p: pb }), pu !== null ? t("NTE.Prova.ProbUscita", { p: pu }) : ""].filter(Boolean).join(" · ") : ""
+      };
+    });
 
     Object.assign(ctx, {
       eroe: actor.name,
@@ -210,6 +220,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       pericoli: NTE.pericoli.map(v => ({ valore: v, etichetta: t(`NTE.Pericolo.${v}`), scelta: v === s.pericolo })),
       gruppi,
       nessunTratto: !gruppi.length,
+      suggerimento: gruppi.length > 0 && s.tratti.size === 0,
       sventure,
       cicatrici,
       adrenalina: componi ? sys.adrenalina : s.adrenalina,
@@ -219,12 +230,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
       neri,
       casuali,
       totale,
-      quanti: [1, 2, 3, 4].map(n => ({ n, scelto: n === quanti, disabilitato: forzato !== null ? n !== forzato : n > massimo })),
-      quantiScelti: quanti,
-      puoEstrarre: totale > 0,
-      probabilita,
-      probBianco: probabilita ? Math.round(S.probAlmenoUnBianco(bianchi, neri, quanti) * 100) : 0,
-      probUscita: probabilita && s.pericolo ? Math.round(S.probUscita(bianchi, neri, quanti, s.pericolo, p.cicatrici) * 100) : null,
+      estrazioni,
       contatori: [
         { chiave: "aiuti", etichetta: t("NTE.Prova.Aiuti"), valore: s.aiuti, segno: "○" },
         { chiave: "ostacoli", etichetta: t("NTE.Prova.Ostacoli"), valore: s.ostacoli, segno: "●" }
@@ -360,12 +366,7 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
     this.render();
   }
 
-  static #onQuanti(event, target) {
-    this.s.quanti = Number(target.dataset.n) || 1;
-    this.render();
-  }
-
-  static #onEstrai() {
+  static #onEstrai(event, target) {
     const s = this.s;
     if (s.fase !== "componi") return;
     const sys = this.actor.system;
@@ -373,7 +374,8 @@ export class ProvaApp extends ConDimensione(HandlebarsApplicationMixin(Applicati
     const comp = S.componi(p, caso);
     const totale = comp.bianchi + comp.neri;
     if (!totale) return;
-    const quanti = sys.adrenalina ? Math.min(4, totale) : Math.min(s.quanti, S.massimoPrima(totale));
+    const scelti = Math.max(1, Number(target?.dataset?.n) || 1);
+    const quanti = sys.adrenalina ? Math.min(4, totale) : Math.min(scelti, S.massimoPrima(totale));
     const { estratti, resto } = S.estrai(S.riempi(comp.bianchi, comp.neri), quanti, caso);
     Object.assign(s, {
       fase: "mano",

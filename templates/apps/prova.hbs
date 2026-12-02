@@ -1,137 +1,100 @@
 <div class="nte-prova-corpo">
   {{#if componi}}
-  <section class="nte-blocco nte-richiesta">
-    <h2>{{localize "NTE.Prova.Richiesta"}}</h2>
-    <label class="nte-campo">
-      <span class="nte-etichetta">{{localize "NTE.Prova.Obiettivo"}}</span>
-      <input type="text" name="obiettivo" value="{{s.obiettivo}}" placeholder="{{localize 'NTE.Prova.ObiettivoPlaceholder'}}">
-    </label>
+  <section class="nte-prova-richiesta">
+    <input type="text" name="obiettivo" value="{{s.obiettivo}}" placeholder="{{localize 'NTE.Prova.ObiettivoPlaceholder'}}" aria-label="{{localize 'NTE.Prova.Obiettivo'}}">
     <div class="nte-riga-campi">
-      <label class="nte-campo">
-        <span class="nte-etichetta">{{localize "NTE.Prova.Difficolta"}}</span>
-        <select name="difficolta">{{#each difficolta}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
-      </label>
-      <label class="nte-campo">
-        <span class="nte-etichetta">{{localize "NTE.Prova.Pericolo"}}</span>
-        <select name="pericolo">{{#each pericoli}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
-      </label>
+      <label class="nte-campo-breve"><span class="nte-etichetta">{{localize "NTE.Prova.Difficolta"}}</span><select name="difficolta">{{#each difficolta}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select></label>
+      <label class="nte-campo-breve"><span class="nte-etichetta">{{localize "NTE.Prova.Pericolo"}}</span><select name="pericolo">{{#each pericoli}}<option value="{{valore}}" {{#if scelta}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select></label>
       <label class="nte-spunta"><input type="checkbox" name="cruciale" {{#if s.cruciale}}checked{{/if}}>{{localize "NTE.Prova.Cruciale"}}</label>
     </div>
   </section>
 
   <div class="nte-prova-colonne">
-    <div class="nte-prova-sinistra">
-      <section class="nte-blocco">
-        <h2>{{localize "NTE.Prova.TrattiInGioco"}}</h2>
-        {{#if nessunTratto}}<p class="nte-vuoto">{{localize "NTE.Prova.NessunTratto"}}</p>{{/if}}
+    <section class="nte-prova-sinistra" aria-label="{{localize 'NTE.Prova.TrattiInGioco'}}">
+      {{#if nessunTratto}}<p class="nte-vuoto">{{localize "NTE.Prova.NessunTratto"}}</p>{{/if}}
+      <div class="nte-righe-prova">
         {{#each gruppi}}
-        <div class="nte-gruppo-tratti">
-          <span class="nte-etichetta">{{etichetta}}</span>
-          <div class="nte-chips">
-            {{#each tratti}}
-            <button type="button" class="nte-chip{{#if scelto}} attiva{{/if}}" data-action="tratto" data-indice="{{i}}" aria-pressed="{{scelto}}">{{testo}}{{#if rafforzato}} <span class="nte-piu-uno" title="{{localize 'NTE.Rafforzo.Titolo'}}">+1</span>{{/if}}</button>
-            {{/each}}
+        <span class="nte-etichetta">{{etichetta}}</span>
+        <div class="nte-chips">
+          {{#each tratti}}<button type="button" class="nte-chip{{#if scelto}} attiva{{/if}}" data-action="tratto" data-indice="{{i}}" aria-pressed="{{scelto}}">{{testo}}{{#if rafforzato}} <span class="nte-piu-uno" title="{{localize 'NTE.Rafforzo.Titolo'}}">+1</span>{{/if}}</button>{{/each}}
+        </div>
+        {{/each}}
+        {{#if sventure.length}}
+        <span class="nte-etichetta">{{localize "NTE.Prova.Sventure"}}</span>
+        <div class="nte-chips">
+          {{#each sventure}}<button type="button" class="nte-chip{{#if scelta}} attiva{{/if}}" data-action="voce" data-tipo="sventura" data-indice="{{i}}" aria-pressed="{{scelta}}">{{nome}} <span class="nte-dato">{{gettoni}} ●</span></button>{{/each}}
+        </div>
+        {{/if}}
+        {{#if cicatrici.length}}
+        <span class="nte-etichetta">{{localize "NTE.Prova.Cicatrici"}}</span>
+        <div class="nte-chips">
+          {{#each cicatrici}}<button type="button" class="nte-chip{{#if scelta}} attiva{{/if}}" data-action="voce" data-tipo="cicatrice" data-indice="{{i}}" aria-pressed="{{scelta}}" title="{{localize 'NTE.Prova.CicatriceSpiegazione'}}">{{nome}} <span class="nte-dato">+1 ●</span></button>{{/each}}
+        </div>
+        {{/if}}
+        <span class="nte-etichetta">{{localize "NTE.Prova.AltriEroi"}}</span>
+        <div class="nte-contatori">
+          {{#each contatori}}
+          <div class="nte-contatore-breve">
+            <span>{{etichetta}}</span>
+            <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="-1" aria-label="{{localize 'NTE.Meno'}} · {{etichetta}}"><i class="fa-solid fa-minus" inert></i></button>
+            <output>{{valore}} {{segno}}</output>
+            <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="1" aria-label="{{localize 'NTE.Piu'}} · {{etichetta}}"><i class="fa-solid fa-plus" inert></i></button>
           </div>
-        </div>
-        {{/each}}
-        <p class="nte-nota">{{localize "NTE.Prova.DallaScheda"}}</p>
-      </section>
-
-      {{#if sventure.length}}
-      <section class="nte-blocco">
-        <h2>{{localize "NTE.Prova.SventureInGioco"}}</h2>
-        <div class="nte-chips">
-          {{#each sventure}}
-          <button type="button" class="nte-chip{{#if scelta}} attiva{{/if}}" data-action="voce" data-tipo="sventura" data-indice="{{i}}" aria-pressed="{{scelta}}">{{nome}} <span class="nte-dato">{{gettoni}} ●</span></button>
           {{/each}}
+          <label class="nte-spunta"><input type="checkbox" name="gruppo" {{#if s.gruppo}}checked{{/if}}>{{localize "NTE.Prova.Gruppo"}}</label>
         </div>
-      </section>
-      {{/if}}
-
-      {{#if cicatrici.length}}
-      <section class="nte-blocco">
-        <h2>{{localize "NTE.Prova.CicatriciInGioco"}}</h2>
-        <div class="nte-chips">
-          {{#each cicatrici}}
-          <button type="button" class="nte-chip{{#if scelta}} attiva{{/if}}" data-action="voce" data-tipo="cicatrice" data-indice="{{i}}" aria-pressed="{{scelta}}">{{nome}} <span class="nte-dato">+1 ●</span></button>
-          {{/each}}
-        </div>
-        <p class="nte-nota">{{localize "NTE.Prova.CicatriceSpiegazione"}}</p>
-      </section>
-      {{/if}}
-
-      <section class="nte-blocco">
-        <h2>{{localize "NTE.Prova.AiutiOstacoli"}}</h2>
-        {{#each contatori}}
-        <div class="nte-contatore">
-          <span>{{etichetta}}</span>
-          <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="-1" aria-label="{{localize 'NTE.Meno'}}"><i class="fa-solid fa-minus" inert></i></button>
-          <output>{{valore}} {{segno}}</output>
-          <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="1" aria-label="{{localize 'NTE.Piu'}}"><i class="fa-solid fa-plus" inert></i></button>
-        </div>
-        {{/each}}
-        <label class="nte-spunta"><input type="checkbox" name="gruppo" {{#if s.gruppo}}checked{{/if}}>{{localize "NTE.Prova.Gruppo"}}</label>
         {{#if s.gruppo}}
-        {{#each contatoriGruppo}}
-        <div class="nte-contatore">
-          <span>{{etichetta}}</span>
-          <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="-1" aria-label="{{localize 'NTE.Meno'}}"><i class="fa-solid fa-minus" inert></i></button>
-          <output>{{valore}} {{segno}}</output>
-          <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="1" aria-label="{{localize 'NTE.Piu'}}"><i class="fa-solid fa-plus" inert></i></button>
+        <span class="nte-etichetta">{{localize "NTE.Prova.GruppoEtichetta"}}</span>
+        <div class="nte-contatori">
+          {{#each contatoriGruppo}}
+          <div class="nte-contatore-breve">
+            <span>{{etichetta}}</span>
+            <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="-1" aria-label="{{localize 'NTE.Meno'}} · {{etichetta}}"><i class="fa-solid fa-minus" inert></i></button>
+            <output>{{valore}} {{segno}}</output>
+            <button type="button" class="nte-icona" data-action="contatore" data-chiave="{{chiave}}" data-delta="1" aria-label="{{localize 'NTE.Piu'}} · {{etichetta}}"><i class="fa-solid fa-plus" inert></i></button>
+          </div>
+          {{/each}}
         </div>
-        {{/each}}
         {{/if}}
-      </section>
-    </div>
+      </div>
+      {{#if suggerimento}}<p class="nte-nota">{{localize "NTE.Prova.DallaScheda"}}</p>{{/if}}
+    </section>
 
-    <div class="nte-prova-destra">
-      <section class="nte-blocco nte-sacchetto-riepilogo">
-        <h2>{{localize "NTE.Prova.Sacchetto"}}</h2>
-        <p class="nte-totali"><span>{{bianchi}} ○</span><span>{{neri}} ●</span>{{#if casuali}}<span>{{localize "NTE.Prova.ACaso" n=casuali}}</span>{{/if}}</p>
-        <dl class="nte-righe-sacchetto">
-          {{#each righe}}<dt>{{etichetta}}</dt><dd>{{valore}}</dd>{{/each}}
-        </dl>
-        {{#if confusione}}
-        <p class="nte-stato-nota"><span class="nte-pallina nera" aria-hidden="true"></span>{{localize "NTE.Prova.ConfusioneNota"}}</p>
-        {{#if s.aiuti}}<label class="nte-spunta"><input type="checkbox" name="aiutoConfuso" {{#if s.aiutoConfuso}}checked{{/if}}>{{localize "NTE.Prova.AiutoConfuso"}}</label>{{/if}}
-        {{/if}}
-        {{#if adrenalina}}<p class="nte-stato-nota"><span class="nte-pallina nera" aria-hidden="true"></span>{{localize "NTE.Prova.AdrenalinaNota"}}</p>{{/if}}
-      </section>
-
-      <section class="nte-blocco">
-        <h2>{{localize "NTE.Prova.Quanti"}}</h2>
-        <div class="nte-quanti" role="group" aria-label="{{localize 'NTE.Prova.Quanti'}}">
-          {{#each quanti}}<button type="button" data-action="quanti" data-n="{{n}}" aria-pressed="{{scelto}}" {{#if disabilitato}}disabled{{/if}}>{{n}}</button>{{/each}}
-        </div>
-        {{#if probabilita}}
-        <p class="nte-probabilita">{{localize "NTE.Prova.ProbBianco" p=probBianco}}{{#if probUscita}} · {{localize "NTE.Prova.ProbUscita" p=probUscita}}{{/if}}</p>
-        {{/if}}
-        <button type="button" class="nte-primario nte-largo" data-action="estrai" {{#unless puoEstrarre}}disabled{{/unless}}>{{localize "NTE.Prova.Estrai" n=quantiScelti}}</button>
-      </section>
-    </div>
+    <section class="nte-prova-destra" aria-label="{{localize 'NTE.Prova.Sacchetto'}}">
+      <p class="nte-totali"><span>{{bianchi}} ○</span><span>{{neri}} ●</span>{{#if casuali}}<span>{{localize "NTE.Prova.ACaso" n=casuali}}</span>{{/if}}</p>
+      <p class="nte-composizione">{{#each righe}}<span>{{etichetta}} {{valore}}</span>{{/each}}</p>
+      {{#if confusione}}
+      <p class="nte-stato-nota"><span class="nte-pallina nera" aria-hidden="true"></span>{{localize "NTE.Prova.ConfusioneNota"}}</p>
+      {{#if s.aiuti}}<label class="nte-spunta"><input type="checkbox" name="aiutoConfuso" {{#if s.aiutoConfuso}}checked{{/if}}>{{localize "NTE.Prova.AiutoConfuso"}}</label>{{/if}}
+      {{/if}}
+      {{#if adrenalina}}<p class="nte-stato-nota"><span class="nte-pallina nera" aria-hidden="true"></span>{{localize "NTE.Prova.AdrenalinaNota"}}</p>{{/if}}
+      <span class="nte-etichetta">{{localize "NTE.Prova.EstraiEtichetta"}}</span>
+      <div class="nte-estrai" role="group" aria-label="{{localize 'NTE.Prova.EstraiEtichetta'}}">
+        {{#each estrazioni}}<button type="button" data-action="estrai" data-n="{{n}}" aria-label="{{etichetta}}"{{#if suggerimento}} title="{{suggerimento}}"{{/if}} {{#if disabilitato}}disabled{{/if}}><strong>{{n}}</strong>{{#if prob}}<span>{{prob}}</span>{{/if}}</button>{{/each}}
+      </div>
+    </section>
   </div>
   {{/if}}
 
   {{#if mano}}
-  <section class="nte-blocco nte-mano">
-    <h2>{{localize "NTE.Prova.Mano"}}</h2>
-    <div class="nte-gettoni-estratti" role="list">
-      {{#each gettoni}}
-      {{#if primoRischio}}<span class="nte-separatore-rischio">{{localize "NTE.Prova.Rischio"}}</span>{{/if}}
-      <span role="listitem" class="nte-gettone {{#if bianco}}bianco{{else}}nero{{/if}}{{#if rischio}} da-rischio{{/if}}" aria-label="{{#if bianco}}{{localize 'NTE.Successo'}}{{else}}{{localize 'NTE.Complicazione'}}{{/if}}"></span>
-      {{/each}}
+  <section class="nte-blocco nte-mano" aria-label="{{localize 'NTE.Prova.Mano'}}">
+    <div class="nte-mano-testa">
+      <div class="nte-gettoni-estratti" role="list">
+        {{#each gettoni}}
+        {{#if primoRischio}}<span class="nte-separatore-rischio">{{localize "NTE.Prova.Rischio"}}</span>{{/if}}
+        <span role="listitem" class="nte-gettone {{#if bianco}}bianco{{else}}nero{{/if}}{{#if rischio}} da-rischio{{/if}}" aria-label="{{#if bianco}}{{localize 'NTE.Successo'}}{{else}}{{localize 'NTE.Complicazione'}}{{/if}}"></span>
+        {{/each}}
+      </div>
+      <p class="nte-esito">
+        <strong>{{#if esito.riuscita}}{{localize "NTE.Prova.Riuscita"}}{{else}}{{localize "NTE.Prova.Fallita"}}{{/if}}</strong>
+        {{#if esito.ignorati}}<span>{{localize "NTE.Prova.Ignorati" n=esito.ignorati}}</span>{{/if}}
+      </p>
     </div>
-    <p class="nte-esito">
-      <strong>{{#if esito.riuscita}}{{localize "NTE.Prova.Riuscita"}}{{else}}{{localize "NTE.Prova.Fallita"}}{{/if}}</strong>
-      <span>{{esito.c.bianchi}} ○ · {{esito.c.neri}} ●</span>
-      {{#if esito.ignorati}}<span>{{localize "NTE.Prova.Ignorati" n=esito.ignorati}}</span>{{/if}}
-    </p>
     {{#if esito.esce}}<p class="nte-avviso-forte">{{localize "NTE.Prova.EsceDiScena" nome=eroe}}</p>{{/if}}
 
     {{#if usiBianchi.length}}
     <div class="nte-usi">
-      <h3>{{localize "NTE.Prova.SpendiBianchi"}}</h3>
-      <p class="nte-nota">{{localize "NTE.Prova.PrimoBianco"}}</p>
+      <span class="nte-etichetta">{{localize "NTE.Prova.SpendiBianchi"}} <span class="nte-etichetta-nota">{{localize "NTE.Prova.PrimoBianco"}}</span></span>
       {{#each usiBianchi}}
       <label class="nte-uso"><span class="nte-gettone bianco piccolo" aria-hidden="true"></span>
         <select data-uso-bianco="{{k}}" aria-label="{{localize 'NTE.Prova.SpendiBianchi'}}">{{#each opzioni}}<option value="{{valore}}" {{#if scelto}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>
@@ -145,7 +108,7 @@
     {{else}}
     {{#if usiNeri.length}}
     <div class="nte-usi">
-      <h3>{{localize "NTE.Prova.SpendiNeri"}}</h3>
+      <span class="nte-etichetta">{{localize "NTE.Prova.SpendiNeri"}}</span>
       {{#each usiNeri}}
       <label class="nte-uso"><span class="nte-gettone nero piccolo" aria-hidden="true"></span>
         <select data-uso-nero="{{k}}" aria-label="{{localize 'NTE.Prova.SpendiNeri'}}">{{#each opzioni}}<option value="{{valore}}" {{#if scelto}}selected{{/if}}>{{etichetta}}</option>{{/each}}</select>

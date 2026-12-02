@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
-Sistema per Foundry VTT (versione 13) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.3.0, in prova.
+Sistema per Foundry VTT (versioni 13 e 14) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
+Non è un prodotto ufficiale. Versione 0.4.0, in prova.
 
 ## Installazione
 
@@ -19,17 +19,17 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 | --- | --- |
 | Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati; il colore scelto tinge tutta la scheda, che si adatta alla larghezza della finestra |
 | Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
-| Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti, compendio con raccoglitori, esempi, ambientazioni e schede da confrontare |
-| Raccoglitori | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba) e dentro ognuno «cosa vuoi giocare»: mago, guerriero, hacker, commercialista… con archetipi, qualità, abilità e nomi presi dal manuale e da Echoes |
+| Creazione guidata | Bottone nell'intestazione della scheda: guida, elenco di quel che manca, varianti e compendio a passi (genere, cosa vuoi fare, ruolo), con eroi d'esempio e ambientazioni del manuale da aprire |
+| Ruoli | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba), dieci famiglie per genere e 602 ruoli: cuoco, mago, hacker, commercialista… Ognuno è un eroe di base (archetipo, 3 qualità, 4 abilità) da usare intero, con annulla, o parola per parola. I ruoli sono proposte scritte per il sistema; le parole del manuale e di Echoes restano accanto, con le fonti |
 | Dimensione | Tre misure per giocatore, piccola, media e grande, dalle tre A nell'intestazione di ogni finestra o dalle impostazioni |
-| Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo, estrazione da 1 a 4, rischio fino a 5, spesa dei gettoni, riepilogo in chat |
+| Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo; si estrae con un clic da 1 a 4, poi rischio fino a 5, spesa dei gettoni, riepilogo in chat |
 | Sfida (PNG) | Scheda del narratore con i cinque passi del manuale: descrizione, difficoltà e pericolo, eccezioni con «Usa», sventure e complicazioni possibili, approfondimenti, regole speciali; tre esempi del manuale |
 | Richiesta di prova | «Usa» manda la prova in chat; chi gioca la apre con «Affronta», già compilata per il suo eroe |
 | Sacchetto libero | Estrazione a mano con il rischio, visibile a tutti, al narratore o solo a sé |
 | Gettoni del narratore | I ● del rischio e delle complicazioni, da spendere sugli eroi |
 
-Sacchetto libero e gettoni del narratore si aprono dai controlli dei token, a sinistra.
-Da una macro: `game.nte.sacchetto()`, `game.nte.gettoni()`.
+Nella barra dei controlli in alto a sinistra c'è il gruppo **Nemeya**, con il marchio come icona: prova del mio eroe, sacchetto libero e, per il narratore, i gettoni del narratore.
+Da una macro: `game.nte.prova(attore)`, `game.nte.sacchetto()`, `game.nte.gettoni()`.
 
 ## Sviluppo
 

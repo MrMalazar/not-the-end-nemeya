@@ -146,7 +146,7 @@
         "Kicker": "Archetipo",
         "Titolo": "Qual è l'archetipo del mio eroe?",
         "Riga": "Scrivi un tratto che identifichi l'archetipo dell'eroe nell'esagono che si trova al centro dell'alveare.",
-        "Raccoglitori": "Se non sai da dove partire, nel compendio apri Raccoglitori: scegli il genere e cosa vuoi giocare."
+        "Raccoglitori": "Se non sai da dove partire, nel compendio qui sotto scegli il genere e un ruolo: è un eroe di base che puoi copiare."
       },
       "Qualita": {
         "Kicker": "Qualità",
@@ -181,7 +181,8 @@
       "Concludi": "Concludi",
       "Elenco": "Cosa resta",
       "Mancano": "{n} da scrivere",
-      "NienteManca": "tutto scritto"
+      "NienteManca": "tutto scritto",
+      "CopiataRuolo": "Usato «{nome}» come base dell'eroe"
     },
     "Variante": {
       "Gruppo": "Varianti",
@@ -195,14 +196,31 @@
     },
     "Compendio": {
       "Titolo": "Compendio",
-      "Cerca": "Cerca",
-      "Sezioni": "Sezioni del compendio",
-      "Tab": {
-        "raccoglitori": "Raccoglitori",
-        "esempi": "Esempi",
-        "ambientazioni": "Ambientazioni",
-        "schede": "Schede"
+      "Cerca": "Cerca un ruolo o una parola",
+      "Spiega": "Scegli il genere e cosa vuoi fare: ogni ruolo è un eroe di base da copiare tutto o da prendere a pezzi.",
+      "Passo": {
+        "Genere": "Che storia giocate",
+        "Famiglia": "Cosa vuoi fare",
+        "Ruolo": "Il tuo ruolo"
       },
+      "NessunRuolo": "Nessun ruolo con questa parola in questo genere",
+      "Proposta": "proposta",
+      "PropostaSpiega": "Ruolo scritto per questo sistema come esempio: non viene dal manuale.",
+      "UsaBase": "Usa come base",
+      "UsaBaseNota": "Riempie archetipo, 3 qualità e 4 abilità, e puoi annullare. Un clic su una parola mette solo quella.",
+      "ScegliRuolo": "Scegli un ruolo per vedere il suo eroe di base: archetipo, 3 qualità e 4 abilità.",
+      "Parole": {
+        "Fonti": "Parole del manuale e di Echoes · {famiglia}",
+        "Frasi": "Frasi d'esempio",
+        "Risorse": "Risorse degli eroi d'esempio",
+        "Nomi": "Nomi · {genere}"
+      },
+      "AlternativiTipi": "Tratti alternativi per tipo",
+      "Eroi": "Eroi d'esempio del manuale",
+      "EroiNota": "Eroi completi: confrontane due, oppure usane uno come base (copia nome, frase, alveare e risorse).",
+      "EroiTutti": "Il manuale non ha eroi di questo genere, eccoli tutti.",
+      "AmbientazioniNota": "Parole e risorse delle ambientazioni del manuale, per il campo che stai scrivendo.",
+      "AmbientazioniTutte": "Il manuale non ha ambientazioni di questo genere, eccole tutte.",
       "Ambientazioni": "Ambientazioni del manuale",
       "Alternativi": "Tratti alternativi",
       "Frasi": "Frasi",
@@ -213,7 +231,6 @@
       "Eccezionali": "Eccezionali",
       "NomiTipici": "Nomi tipici",
       "PerKnight": "Per i Knight",
-      "Nessuno": "Nessun esempio per questo campo",
       "Confronto": "Confronto",
       "ToglieConfronto": "Togli {nome} dal confronto",
       "UsaQuesta": "Usa questa scheda",
@@ -224,17 +241,19 @@
     "Prova": {
       "Titolo": "Prova",
       "Nuova": "Nuova prova",
-      "Richiesta": "Richiesta del narratore",
       "Obiettivo": "Cosa si tenta",
-      "ObiettivoPlaceholder": "Descrivi l'obiettivo dell'eroe",
+      "ObiettivoPlaceholder": "Cosa tenta l'eroe?",
       "Difficolta": "Difficoltà",
       "Pericolo": "Pericolo",
       "Cruciale": "Prova cruciale",
       "TrattiInGioco": "Tratti in gioco",
       "NessunTratto": "L'eroe non ha ancora tratti.",
+      "Sventure": "Sventure",
+      "Cicatrici": "Cicatrici",
+      "AltriEroi": "Altri eroi",
+      "GruppoEtichetta": "Gruppo",
+      "EstraiEtichetta": "Estrai",
       "DallaScheda": "Si possono scegliere anche cliccando i tratti sulla scheda.",
-      "SventureInGioco": "Sventure in gioco",
-      "CicatriciInGioco": "Cicatrici in gioco",
       "CicatriceSpiegazione": "Ogni cicatrice in gioco aggiunge 1 ● e fa ignorare 1 ● estratto.",
       "AiutiOstacoli": "Aiuti e ostacoli",
       "Aiuti": "Aiuti",
@@ -261,7 +280,7 @@
       "Quanti": "Quanti ne estrai",
       "ProbBianco": "Almeno un ○: {p}%",
       "ProbUscita": "Uscire di scena: {p}%",
-      "Estrai": "Estrai {n}",
+      "Estrai": "Estrai {n} gettoni",
       "Mano": "Mano",
       "Rischio": "Rischio",
       "Riuscita": "Riuscita",
@@ -269,7 +288,7 @@
       "Ignorati": "{n} ● ignorati per le cicatrici",
       "EsceDiScena": "{nome} esce di scena",
       "SpendiBianchi": "Spendi i ○",
-      "PrimoBianco": "Il primo ○ fa riuscire la prova.",
+      "PrimoBianco": "(il primo fa riuscire la prova)",
       "SpendiNeri": "Spendi i ●",
       "LiSpendeNarratore": "{n} ● al narratore, che li spende al posto del giocatore",
       "Uso": {
@@ -334,6 +353,10 @@
       "Rimetti": "Rimetti tutto",
       "Chat": "Dal sacchetto con {b} ○ e {n} ●",
       "AlNarratore": "I {n} ● li spende il narratore"
+    },
+    "Nemeya": {
+      "Titolo": "Nemeya",
+      "Prova": "Prova del mio eroe"
     },
     "Gettoni": {
       "Titolo": "Gettoni del narratore",
@@ -424,8 +447,6 @@
       "NessunEroe": "Seleziona il token del tuo eroe, oppure assegnati un eroe come personaggio."
     },
     "Raccoglitori": {
-      "Generi": "Generi",
-      "CosaGiochi": "Cosa vuoi giocare",
       "Fonti": "Fonti: {fonti}"
     },
     "Dimensione": {

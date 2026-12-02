@@ -25,9 +25,11 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _aperto = null;
   _campo = null;
   _risorsaAttiva = -1;
-  _tab = "raccoglitori";
   _genere = GENERI[0]?.id ?? "";
-  _raccoglitore = GENERI[0]?.raccoglitori[0]?.id ?? "";
+  _famiglia = GENERI[0]?.famiglie[0]?.id ?? "";
+  _ruolo = null;
+  _eroiAperti = false;
+  _ambAperte = false;
   _variantiAperte = false;
   _todoAperto = true;
   _ambiente = AMBIENTAZIONI[0]?.id ?? "";
@@ -36,6 +38,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _confronto = [];
   _precedente = null;
   _copiata = "";
+  _copiataRuolo = false;
   _varianti = { conta: "otto", lezione: false, cicatrice: false };
   _timer = null;
   _bottoneGuida = null;
@@ -59,10 +62,11 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       rara: EroeSheet.#onRara,
       gettoni: EroeSheet.#onGettoni,
       campo: EroeSheet.#onCampo,
-      tab: EroeSheet.#onTab,
       ambiente: EroeSheet.#onAmbiente,
       genere: EroeSheet.#onGenere,
-      raccoglitore: EroeSheet.#onRaccoglitore,
+      famiglia: EroeSheet.#onFamiglia,
+      ruolo: EroeSheet.#onRuolo,
+      usaRuolo: EroeSheet.#onUsaRuolo,
       gruppoAlt: EroeSheet.#onGruppoAlt,
       esempio: EroeSheet.#onEsempio,
       variante: EroeSheet.#onVariante,
@@ -163,8 +167,12 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       { chiave: "lezione", etichetta: t("NTE.Variante.Lezione"), attiva: this._varianti.lezione },
       { chiave: "cicatrice", etichetta: t("NTE.Variante.Cicatrice"), attiva: this._varianti.cicatrice }
     ];
-    const tabs = ["raccoglitori", "esempi", "ambientazioni", "schede"].map(k => ({ chiave: k, etichetta: t(`NTE.Compendio.Tab.${k}`), attiva: this._tab === k }));
     const variantiAttive = this._varianti.conta !== "otto" || this._varianti.lezione || this._varianti.cicatrice;
+    const opzioni = {
+      campo: this._campo, genere: this._genere, famiglia: this._famiglia, ruolo: this._ruolo, ambiente: this._ambiente,
+      altAperto: this._altAperto, cerca: this._cerca, confronto: this._confronto, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI, t
+    };
+    const compendio = V.contestoCompendio(opzioni);
     return {
       g: testo,
       todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
@@ -172,21 +180,14 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       variantiAperte: this._variantiAperte || variantiAttive,
       todoAperto: this._todoAperto,
       todoConta: mancanti ? t("NTE.Guida.Mancano", { n: mancanti }) : t("NTE.Guida.NienteManca"),
-      tabs,
       cerca: this._cerca,
-      isEsempi: this._tab === "esempi",
-      isRaccoglitori: this._tab === "raccoglitori",
-      ...V.contestoRaccoglitori(GENERI, this._genere, this._raccoglitore, t),
-      isAmbientazioni: this._tab === "ambientazioni",
-      isSchede: this._tab === "schede",
-      ambienti: AMBIENTAZIONI.map(a => ({ id: a.id, nome: a.nome, attivo: a.id === this._ambiente })),
-      sezioni: this._tab === "schede" ? [] : V.sezioniCompendio({
-        tab: this._tab, campo: this._campo, ambiente: this._ambiente, altAperto: this._altAperto,
-        cerca: this._cerca, genere: this._genere, raccoglitore: this._raccoglitore, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI, t
-      }),
-      gruppiSchede: V.gruppiSchede(SCHEDE, this._confronto),
+      ...compendio,
+      parole: V.sezioniParole(opzioni),
+      ...V.contestoEsempi(opzioni),
+      eroiAperti: this._eroiAperti,
+      ambAperte: this._ambAperte,
       confronto: V.colonneConfronto(SCHEDE, this._confronto, t),
-      copiata: this._copiata,
+      copiata: this._copiata ? t(this._copiataRuolo ? "NTE.Guida.CopiataRuolo" : "NTE.Guida.Copiata", { nome: this._copiata }) : "",
       puntiMiniatura: A.PUNTI_ESTERNI
     };
   }
@@ -264,13 +265,31 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (varianti) varianti.addEventListener("toggle", () => { this._variantiAperte = varianti.open; });
     const todo = html.querySelector("[data-todo]");
     if (todo) todo.addEventListener("toggle", () => { this._todoAperto = todo.open; });
+    for (const d of html.querySelectorAll("[data-extra]")) {
+      d.addEventListener("toggle", () => {
+        if (d.dataset.extra === "eroi") this._eroiAperti = d.open;
+        else this._ambAperte = d.open;
+      });
+    }
   }
 
-  /** La ricerca nasconde le voci senza ridisegnare, così il campo non perde il fuoco. */
+  /**
+   * La ricerca nasconde le voci senza ridisegnare, così il campo non perde il fuoco.
+   * Senza ricerca si vedono i ruoli della famiglia scelta; con la ricerca quelli di tutto il genere che contengono la parola.
+   */
   #filtra() {
     const q = this._cerca.trim().toLowerCase();
     const root = this.element?.querySelector(".nte-guida");
     if (!root) return;
+    let ruoli = 0;
+    for (const b of root.querySelectorAll("[data-filtro-ruolo]")) {
+      const mostra = q ? b.dataset.filtroRuolo.includes(q) : !("altra" in b.dataset);
+      b.hidden = !mostra;
+      if (mostra) ruoli++;
+    }
+    const nessuno = root.querySelector("[data-nessun-ruolo]");
+    if (nessuno) nessuno.hidden = ruoli > 0;
+    root.querySelector(".nte-famiglie")?.classList.toggle("in-ricerca", !!q);
     for (const el of root.querySelectorAll("[data-filtro]")) el.hidden = !!q && !el.dataset.filtro.includes(q);
     for (const sez of root.querySelectorAll("[data-sezione]")) {
       const voci = sez.querySelectorAll("[data-filtro]");
@@ -515,27 +534,45 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (sel) setTimeout(() => this.element?.querySelector(sel)?.focus(), 50);
   }
 
-  static #onTab(event, target) {
-    this._tab = target.dataset.tab;
-    this.render({ parts: ["guida"] });
-  }
-
   static #onAmbiente(event, target) {
     this._ambiente = target.dataset.ambiente;
     this.render({ parts: ["guida"] });
   }
 
   static #onGenere(event, target) {
-    const { g } = V.scegliRaccoglitore(GENERI, target.dataset.genere, null);
+    const { g } = V.scegliRuolo(GENERI, target.dataset.genere, null, null);
     if (!g) return;
     this._genere = g.id;
-    this._raccoglitore = g.raccoglitori[0]?.id ?? "";
+    this._famiglia = g.famiglie[0]?.id ?? "";
+    this._ruolo = null;
     this.render({ parts: ["guida"] });
   }
 
-  static #onRaccoglitore(event, target) {
-    this._raccoglitore = target.dataset.raccoglitore;
+  static #onFamiglia(event, target) {
+    this._famiglia = target.dataset.famiglia;
+    this._ruolo = null;
     this.render({ parts: ["guida"] });
+  }
+
+  /** Un clic sceglie il ruolo, un altro clic lo toglie. Dalla ricerca il ruolo porta con sé la sua famiglia. */
+  static #onRuolo(event, target) {
+    const id = target.dataset.ruolo;
+    this._ruolo = this._ruolo === id ? null : id;
+    if (target.dataset.famiglia) this._famiglia = target.dataset.famiglia;
+    this.render({ parts: ["guida"] });
+  }
+
+  /** Mette nell'alveare archetipo, 3 qualità e 4 abilità del ruolo; il riquadro in alto permette di annullare. */
+  static async #onUsaRuolo(event, target) {
+    if (!this.isEditable) return;
+    const { r } = V.scegliRuolo(GENERI, this._genere, this._famiglia, target.dataset.ruolo);
+    if (!r) return;
+    this._precedente = { "system.alveare": foundry.utils.deepClone(this.actor.system.alveare) };
+    this._copiata = r.nome;
+    this._copiataRuolo = true;
+    this._aperto = null;
+    this._campo = null;
+    await this.actor.update({ "system.alveare": A.daTratti(V.trattiRuolo(r)) });
   }
 
   static #onGruppoAlt(event, target) {
@@ -591,6 +628,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       "system.risorse": foundry.utils.deepClone(sys.risorse)
     };
     this._copiata = s.nome;
+    this._copiataRuolo = false;
     const risorse = (s.risorse || []).slice(0, 5).map(nome => ({ nome, rara: false }));
     while (risorse.length < 5) risorse.push({ nome: "", rara: false });
     this._aperto = null;
