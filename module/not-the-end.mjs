@@ -63,6 +63,7 @@ Hooks.once("init", () => {
   precarica([
     percorso("templates/eroe/scheda.hbs"),
     percorso("templates/eroe/guida.hbs"),
+    percorso("templates/eroe/simbolo.hbs"),
     percorso("templates/sfida/scheda.hbs"),
     percorso("templates/chat/richiesta.hbs"),
     percorso("templates/apps/prova.hbs"),

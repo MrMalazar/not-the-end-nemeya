@@ -1,0 +1,66 @@
+<div class="nte-scelta-simbolo tipo-{{tipoChiave}}" style="--nte-accento: {{accento}}; --nte-su-accento: {{suAccento}};">
+  <div class="nte-scelta-testa">
+    <div class="nte-eroe nte-scelta-anteprima"{{#if colore}} style="--nte-simbolo: {{colore}};"{{/if}} aria-hidden="true">
+      <div class="nte-esagono pieno {{tipoChiave}} {{lunghezza}}{{#if svgAttuale}} con-simbolo{{/if}}">
+        <svg class="nte-esagono-forma" viewBox="0 0 104 90">
+          <polygon class="esterno" points="{{puntiEsterni}}"></polygon>
+          <polygon class="interno" points="{{puntiInterni}}"></polygon>
+        </svg>
+        <span class="nte-esagono-tag">{{tipo}}</span>
+        <span class="nte-esagono-testo">{{testo}}</span>
+        <span class="nte-esagono-simbolo">{{{svgAttuale}}}</span>
+      </div>
+    </div>
+
+    <fieldset class="nte-scelta-blocco">
+      <legend>{{localize "NTE.Simbolo.Colore"}}</legend>
+      <div class="nte-scelta-campioni">
+        <label class="nte-scelta-colore eroe" title="{{localize 'NTE.Simbolo.ColoreEroe'}}">
+          <input type="radio" name="colore" value=""{{#if coloreEroe}} checked{{/if}} aria-label="{{localize 'NTE.Simbolo.ColoreEroe'}}">
+          <span class="nte-campione"></span>
+        </label>
+        {{#each colori}}
+        <label class="nte-scelta-colore" title="{{etichetta}}">
+          <input type="radio" name="colore" value="{{valore}}"{{#if scelto}} checked{{/if}} aria-label="{{etichetta}}">
+          <span class="nte-campione" style="--c: {{valore}};"></span>
+        </label>
+        {{/each}}
+        <label class="nte-scelta-colore libero" title="{{localize 'NTE.Simbolo.ColoreLibero'}}">
+          <input type="radio" name="colore" value="libero"{{#if libero}} checked{{/if}} aria-label="{{localize 'NTE.Simbolo.ColoreLibero'}}">
+          <span class="nte-campione"><input type="color" name="coloreLibero" value="{{valoreLibero}}" aria-label="{{localize 'NTE.Simbolo.ColoreLibero'}}"></span>
+        </label>
+      </div>
+      <p class="nte-scelta-spiega">{{localize "NTE.Simbolo.ColoreSpiega"}}</p>
+      <label class="nte-spunta"><input type="checkbox" name="perTutti"><span>{{localize "NTE.Simbolo.PerTutti"}}</span></label>
+    </fieldset>
+  </div>
+
+  <fieldset class="nte-scelta-blocco">
+    <legend>{{localize "NTE.Simbolo.Simbolo"}}</legend>
+    <div class="nte-scelta-voci nte-scelta-base">
+      <label class="nte-scelta-voce larga">
+        <input type="radio" name="simbolo" value=""{{#if automatico}} checked{{/if}}>
+        <span class="nte-scelta-icona">{{#if auto}}{{{auto.svg}}}{{else}}<i class="fa-solid fa-wand-magic-sparkles" inert></i>{{/if}}</span>
+        <span class="nte-scelta-nome">{{localize "NTE.Simbolo.Automatico"}}{{#if auto}}: {{auto.nome}}{{/if}}</span>
+      </label>
+      <label class="nte-scelta-voce larga">
+        <input type="radio" name="simbolo" value="-"{{#if nessuno}} checked{{/if}}>
+        <span class="nte-scelta-icona"><i class="fa-solid fa-ban" inert></i></span>
+        <span class="nte-scelta-nome">{{localize "NTE.Simbolo.Nessuno"}}</span>
+      </label>
+    </div>
+    {{#each gruppi}}
+    <div class="nte-scelta-riga">
+      <span class="nte-scelta-gruppo">{{nome}}</span>
+      <div class="nte-scelta-voci">
+        {{#each voci}}
+        <label class="nte-scelta-voce" title="{{nome}}">
+          <input type="radio" name="simbolo" value="{{id}}"{{#if scelto}} checked{{/if}} aria-label="{{nome}}">
+          <span class="nte-scelta-icona">{{{svg}}}</span>
+        </label>
+        {{/each}}
+      </div>
+    </div>
+    {{/each}}
+  </fieldset>
+</div>

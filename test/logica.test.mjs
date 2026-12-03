@@ -26,10 +26,15 @@ test("ogni qualità ha sei vicini e il centro tocca solo le qualità", () => {
 });
 
 test("normalizza riempie fino a 19 e pulisce i vuoti", () => {
-  const alv = A.normalizza([{ testo: " Astuto ", alt: "modo", rafforzato: true }, { testo: "", alt: "x", rafforzato: true }]);
+  const alv = A.normalizza([
+    { testo: " Astuto ", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68" },
+    { testo: "", alt: "x", rafforzato: true, simbolo: "lotta", coloreSimbolo: "#123456" },
+    { testo: "Forte", coloreSimbolo: "red; background: url(x)" }
+  ]);
   assert.equal(alv.length, 19);
-  assert.deepEqual(alv[0], { testo: "Astuto", alt: "modo", rafforzato: true });
-  assert.deepEqual(alv[1], { testo: "", alt: "", rafforzato: false });
+  assert.deepEqual(alv[0], { testo: "Astuto", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68" });
+  assert.deepEqual(alv[1], { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "" });
+  assert.equal(alv[2].coloreSimbolo, "", "nella scheda arriva solo un colore #rrggbb");
 });
 
 test("guida: abilità solo accanto a una qualità", () => {
@@ -611,4 +616,104 @@ test("dimensione: misure scalate e mai oltre lo schermo", () => {
   assert.equal(D.misura(100, "w", 1), 320);
   globalThis.innerWidth = prima;
   assert.deepEqual(Object.keys(D.FATTORI), D.DIMENSIONI);
+});
+
+/* Simboli dei tratti */
+
+const SI = await import("../module/logic/simboli.mjs");
+const SD = await import("../module/data/simboli.mjs");
+
+test("simboli: 62 simboli con un'icona ciascuno, ogni radice porta a un simbolo che c'è", () => {
+  const id = new Set(SD.SIMBOLI.map(x => x.id));
+  assert.equal(SD.SIMBOLI.length, 62);
+  assert.equal(id.size, 62);
+  assert.deepEqual([...new Set(SD.SIMBOLI.map(x => x.come))].sort(), [...V.COME].sort());
+  for (const x of SD.SIMBOLI) {
+    const icona = SD.ICONE.gioco[x.id];
+    assert.ok(icona && icona[0] > 0 && icona[1].includes("<path"), x.id);
+  }
+  for (const campo of ["v", "n", "q"]) for (const [, c] of SD.RADICI[campo]) assert.ok(id.has(c), `${campo} ${c}`);
+  for (const c of Object.values(SD.GENERICI)) assert.ok(c === null || id.has(c), c);
+  const svg = SI.iconaSvg("cucina");
+  assert.match(svg, /^<svg viewBox="0 0 \d+ \d+" [^>]*fill="currentColor"/);
+  assert.equal(SI.simbolo("nessuno-che-esiste"), null);
+});
+
+test("simboli: dalle parole del tratto, verbi per le abilità, nomi per gli archetipi, aggettivi per le qualità", () => {
+  assert.equal(SI.concettoDi("Cucinare", "abilita"), "cucina");
+  assert.equal(SI.concettoDi("Fare la spesa al mercato", "abilita"), "commercio");
+  assert.equal(SI.concettoDi("Mani leste", "abilita"), "serrature");
+  assert.equal(SI.concettoDi("Cuoco", "archetipo"), "cucina");
+  assert.equal(SI.concettoDi("Svelta", "qualita"), "movimento");
+  assert.equal(SI.concettoDi("Paziente", "qualita"), "calma");
+  assert.equal(SI.concettoDi("Xyzzy", "qualita"), null);
+  assert.equal(SI.concettoDi("", "abilita"), null);
+});
+
+test("simboli: l'esagono mostra quello trovato, quello scelto o nessuno, piccolo sotto la parola", () => {
+  const alv = alveareDi([[0, "Cuoco"], [1, "Svelta"], [7, "Cucinare"], [8, "Xyzzy"]]);
+  alv[1].simbolo = "lotta";
+  alv[1].coloreSimbolo = "#E9E4DA";
+  alv[7].simbolo = "-";
+  const o = { t: tr, idBase: "e", modifica: false };
+  const es = V.esagoni(alv, o);
+  assert.ok(es[0].simbolo.startsWith("<svg") && es[0].simboloNome);
+  assert.match(es[0].classi, /con-simbolo/);
+  assert.equal(es[1].simboloNome, SI.simbolo("lotta").nome, "scelto a mano");
+  assert.equal(es[1].coloreSimbolo, "#E9E4DA");
+  assert.equal(es[7].simbolo, "", "«nessuno»");
+  assert.doesNotMatch(es[7].classi, /con-simbolo/);
+  assert.equal(es[8].simbolo, "", "parola senza simbolo");
+  assert.equal(es[2].simbolo, "", "esagono vuoto");
+  assert.ok(es.every(e => !e.sceltaSimbolo), "in gioco il simbolo non si cambia");
+  const mod = V.esagoni(alv, { ...o, modifica: true });
+  assert.ok(mod[7].sceltaSimbolo && mod[0].sceltaSimbolo && !mod[2].sceltaSimbolo);
+  assert.equal(mod[7].etichettaSimbolo, "NTE.Simbolo.Aggiungi");
+  assert.ok(mod[0].etichettaSimbolo.startsWith("NTE.Simbolo.Cambia"));
+  assert.equal(V.esagoni(alv, { ...o, simboli: false })[0].simbolo, "");
+});
+
+test("simboli: cambiare il testo tiene la scelta se il tratto vuol dire la stessa cosa", () => {
+  const e = { testo: "Cucinare", alt: "", rafforzato: true, simbolo: "lotta", coloreSimbolo: "#2E5E98" };
+  const corretto = V.cambiaTesto(e, "Cucinare bene", "abilita");
+  assert.equal(corretto.simbolo, "lotta");
+  assert.equal(corretto.rafforzato, true);
+  const altro = V.cambiaTesto(e, "Fare la spesa al mercato", "abilita", { alt: "modo" });
+  assert.equal(altro.simbolo, "", "un tratto nuovo torna al simbolo trovato dalle parole");
+  assert.equal(altro.coloreSimbolo, "#2E5E98", "il colore resta");
+  assert.equal(altro.alt, "modo");
+  assert.equal(V.cambiaTesto({ ...e, simbolo: "-" }, "Cucinare", "abilita").simbolo, "-");
+});
+
+test("simboli: la finestra di scelta, poi la scelta ripulita e applicata", () => {
+  const colori = [{ valore: "#9A521F", etichetta: "Rame" }, { valore: "#1F6E68", etichetta: "Petrolio" }];
+  const base = { testo: "Cucinare", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "" };
+  const d = V.sceltaSimbolo(base, "abilita", { accento: "#1F6E68", colori, t: tr });
+  assert.ok(d.automatico && !d.nessuno && d.coloreEroe && !d.libero);
+  assert.equal(d.auto.nome, SI.simbolo("cucina").nome);
+  assert.equal(d.svgAttuale, SI.iconaSvg("cucina"));
+  assert.equal(d.gruppi.length, 7);
+  assert.equal(d.gruppi.reduce((n, g) => n + g.voci.length, 0), 62);
+  assert.equal(d.suAccento, "#FFFFFF");
+  const scelta = V.sceltaSimbolo({ ...base, simbolo: "lotta", coloreSimbolo: "#1f6e68" }, "abilita", { colori, t: tr });
+  assert.ok(scelta.gruppi.flatMap(g => g.voci).find(v => v.id === "lotta").scelto);
+  assert.ok(scelta.colori[1].scelto && !scelta.libero);
+  const libero = V.sceltaSimbolo({ ...base, simbolo: "-", coloreSimbolo: "#ABCDEF" }, "abilita", { colori, t: tr });
+  assert.ok(libero.nessuno && libero.libero && libero.svgAttuale === "");
+  assert.equal(libero.valoreLibero, "#ABCDEF");
+
+  assert.deepEqual(V.letturaSimbolo({ simbolo: "lotta", colore: "#2E5E98" }), { simbolo: "lotta", colore: "#2E5E98", perTutti: false });
+  assert.deepEqual(V.letturaSimbolo({ simbolo: "inventato", colore: "libero", coloreLibero: "#ABCDEF", perTutti: true }), { simbolo: "", colore: "#ABCDEF", perTutti: true });
+  assert.equal(V.letturaSimbolo({ simbolo: "-", colore: "url(x)" }).colore, "");
+
+  const alv = alveareDi([[0, "Cuoco"], [1, "Svelta"], [7, "Cucinare"]]);
+  const uno = V.conSimbolo(alv, 7, { simbolo: "lotta", colore: "#2E5E98", perTutti: false });
+  assert.equal(uno[7].simbolo, "lotta");
+  assert.equal(uno[7].coloreSimbolo, "#2E5E98");
+  assert.equal(uno[0].coloreSimbolo, "");
+  const tutti = V.conSimbolo(uno, 1, { simbolo: "", colore: "#D4A017", perTutti: true });
+  assert.deepEqual([0, 1, 7].map(i => tutti[i].coloreSimbolo), ["#D4A017", "#D4A017", "#D4A017"]);
+  assert.equal(tutti[7].simbolo, "lotta", "il colore per tutti non tocca i simboli scelti");
+  assert.equal(tutti[2].coloreSimbolo, "", "gli esagoni vuoti restano vuoti");
+  assert.equal(V.conSimbolo(alv, 3, { simbolo: "lotta", colore: "", perTutti: false })[3].simbolo, "", "niente simbolo senza tratto");
 });

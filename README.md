@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
 Sistema per Foundry VTT (versioni 13 e 14) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.8.0, in prova.
+Non è un prodotto ufficiale. Versione 0.9.0, in prova.
 
 ## Installazione
 
@@ -18,6 +18,7 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 | Parte | Cosa fa |
 | --- | --- |
 | Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati (bollino «○ +1»); qualità tinte con doppio bordo, abilità a contorno; il colore scelto tinge tutta la scheda, che si adatta alla larghezza della finestra |
+| Simboli | Sotto la parola di ogni tratto un piccolo simbolo (62 icone di Game Icons), trovato dalle parole: verbi per le abilità, nomi per gli archetipi, aggettivi per le qualità. Il colore viene da quello dell'eroe, smorzato; in Modifica un clic sul simbolo apre la scelta: dalle parole, nessuno o uno dei 62, divisi per parola di «Come te la cavi?», e il colore, per quel tratto o per tutti, con l'anteprima dell'esagono. Se il tratto cambia e vuol dire altro, il simbolo torna quello trovato dalle parole |
 | Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
 | Ricomincia | Svuota le parti scelte della scheda (alveare, frase e rischio, risorse, segni, aspetto) per rifarla, con annulla subito dopo; dalla creazione guidata, dal bottone accanto a Gioco e Modifica o dal menu della finestra |
 | Creazione guidata | Bottone nell'intestazione della scheda: sei fasi una sotto l'altra (che storia giocate, cosa vuoi fare, come te la cavi, il tuo ruolo, l'alveare, frase risorse e nome) e la fine con Concludi. Ogni fase dice cosa fare e perché, e finisce con un bottone per la fase dopo. In alto resta una mappa delle fasi con quello che hai scelto o scritto in ognuna; un clic porta alla fase. Un esagono o un campo cliccato sulla scheda porta la guida alla sua fase, con i consigli e le parole per quel campo. Eroi d'esempio, ambientazioni, parole del manuale e varianti stanno nella loro fase, in riquadri da aprire |
@@ -36,10 +37,11 @@ Da una macro: `game.nte.prova(attore)`, `game.nte.sacchetto()`, `game.nte.getton
 ## Sviluppo
 
 - Le regole stanno in `module/logic/` e non dipendono da Foundry: si provano con `node --test`.
+- I simboli stanno in `module/data/simboli.mjs` (concetti, radici delle parole, icone), generato dalle liste di lavoro: non va modificato a mano.
 - I ruoli proposti stanno in `module/data/ruoli/<genere>.mjs`, un file per genere, e il compendio carica solo quello del genere aperto (`module/data/carica.mjs`). Ogni categoria ha i suoi ruoli base (`{nome, come, ruoli}`), ogni sfumatura è `[nome, 3 qualità, 4 abilità]` più `{f, q}` quando vale per tutti; i file si generano dalle liste di lavoro e non vanno modificati a mano.
 - Un rilascio su GitHub con un tag tipo `v0.1.1` prepara da solo `system.json` e `system.zip` (`.github/workflows/release.yml`).
 
 ## Licenze
 
-Testi ed esempi tratti dal manuale e da Echoes: CC BY-NC-SA 3.0 IT, vedi [ATTRIBUZIONI.md](ATTRIBUZIONI.md).
+Testi ed esempi tratti dal manuale e da Echoes: CC BY-NC-SA 3.0 IT. Icone dei simboli: Game Icons, CC BY 3.0. Vedi [ATTRIBUZIONI.md](ATTRIBUZIONI.md).
 La licenza del codice è ancora da scegliere.

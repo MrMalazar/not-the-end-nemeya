@@ -607,6 +607,41 @@
   stroke-dasharray: none;
 }
 
+/* Simbolo del tratto: piccolo, sotto la parola, nel colore dell'eroe smorzato (o in quello scelto). */
+.nte-eroe .nte-esagono.con-simbolo .nte-esagono-testo { bottom: 31%; }
+
+.nte-eroe .nte-esagono-simbolo {
+  position: absolute;
+  left: 50%;
+  top: 67%;
+  z-index: 1;
+  width: 12.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: var(--nte-simbolo, color-mix(in srgb, var(--nte-accento) 60%, var(--nte-tenue)));
+  opacity: .85;
+  pointer-events: none;
+}
+
+.nte-eroe .nte-esagono-simbolo svg { display: block; width: 100%; height: 100%; }
+.nte-eroe .nte-esagono.qualita .nte-esagono-simbolo { color: var(--nte-simbolo, color-mix(in srgb, var(--nte-accento) 55%, var(--nte-inchiostro))); }
+.nte-eroe .nte-esagono.archetipo .nte-esagono-simbolo { color: var(--nte-simbolo, var(--nte-su-accento)); opacity: .8; }
+.nte-eroe button.nte-esagono-simbolo { pointer-events: auto; cursor: pointer; }
+/* Il simbolo è piccolo: la zona che si può cliccare è più larga dell'icona. */
+.nte-eroe button.nte-esagono-simbolo::after { content: ""; position: absolute; inset: -6px; }
+.nte-eroe button.nte-esagono-simbolo:hover,
+.nte-eroe button.nte-esagono-simbolo:focus-visible { opacity: 1; outline: 1px dashed currentColor; outline-offset: 2px; box-shadow: none; }
+.nte-eroe button.nte-esagono-simbolo.senza { opacity: 0; color: var(--nte-tenue); font-size: clamp(7px, 1.7cqw, 11px); }
+.nte-eroe .nte-esagono:hover button.nte-esagono-simbolo.senza,
+.nte-eroe button.nte-esagono-simbolo.senza:focus-visible { opacity: .7; }
+
 .nte-eroe .nte-esagono-btn {
   position: absolute;
   inset: 0;
@@ -1960,6 +1995,103 @@
 .nte-finestra-reset .nte-reset-parti .nte-spunta { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13.5px; }
 .nte-finestra-reset .nte-reset-parti .nte-spunta:hover { background: var(--nte-accento-tenue); }
 .nte-finestra-reset .nte-reset-parti input { margin: 0; flex: none; }
+
+/* Finestra del simbolo: in alto l'esagono come verrà e i colori; sotto i simboli, una riga per parola di «Come». */
+.nte-finestra-simbolo .nte-scelta-simbolo {
+  --nte-accento-tenue: color-mix(in srgb, var(--nte-accento) 14%, var(--nte-superficie));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.nte-finestra-simbolo .nte-scelta-testa { display: flex; align-items: center; gap: 20px; }
+.nte-finestra-simbolo .nte-scelta-blocco { min-width: 0; margin: 0; padding: 0; border: 0; }
+.nte-finestra-simbolo .nte-scelta-blocco > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  font-family: var(--nte-font-titoli);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte-finestra-simbolo .nte-scelta-blocco > legend + * { clear: both; }
+.nte-finestra-simbolo .nte-scelta-testa .nte-scelta-blocco { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+
+/* L'anteprima usa l'esagono della scheda: le misure del testo sono quelle dell'alveare, riportate su questo riquadro. */
+.nte-finestra-simbolo .nte-scelta-anteprima { flex: none; width: 132px; container-type: inline-size; }
+.nte-finestra-simbolo .nte-scelta-anteprima .nte-esagono { position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 104 / 90; }
+.nte-finestra-simbolo .nte-scelta-anteprima .nte-esagono-tag { font-size: 6.1cqw; }
+.nte-finestra-simbolo .nte-scelta-anteprima .nte-esagono-testo { font-size: 12.5cqw; }
+.nte-finestra-simbolo .nte-scelta-anteprima .nte-esagono.lungo .nte-esagono-testo { font-size: 11.5cqw; }
+.nte-finestra-simbolo .nte-scelta-anteprima .nte-esagono.lunghissimo .nte-esagono-testo { font-size: 10.1cqw; }
+
+.nte-finestra-simbolo .nte-scelta-campioni { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nte-finestra-simbolo .nte-scelta-colore { position: relative; display: block; cursor: pointer; }
+.nte-finestra-simbolo .nte-scelta-colore > input[type="radio"],
+.nte-finestra-simbolo .nte-scelta-voce > input[type="radio"] { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.nte-finestra-simbolo .nte-campione {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22);
+}
+.nte.theme-dark.nte-finestra-simbolo .nte-campione,
+.theme-dark .nte-finestra-simbolo .nte-campione { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); }
+.nte-finestra-simbolo .nte-scelta-colore:has(> input:checked) .nte-campione { box-shadow: 0 0 0 2px var(--nte-carta), 0 0 0 4px var(--nte-inchiostro); }
+.nte-finestra-simbolo .nte-scelta-colore:has(> input:focus-visible) .nte-campione { outline: 2px solid var(--nte-accento); outline-offset: 5px; }
+.nte-finestra-simbolo .eroe .nte-campione { background: color-mix(in srgb, var(--nte-accento) 60%, var(--nte-tenue)); }
+.nte-finestra-simbolo .tipo-qualita .eroe .nte-campione { background: color-mix(in srgb, var(--nte-accento) 55%, var(--nte-inchiostro)); }
+.nte-finestra-simbolo .tipo-archetipo .eroe .nte-campione { background: radial-gradient(circle, var(--nte-su-accento) 0 30%, var(--nte-accento) 34%); }
+.nte-finestra-simbolo .libero .nte-campione {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(#C0392B, #D4A017, #2E8B57, #2E5E98, #7A3E9D, #C0392B);
+}
+.nte-finestra-simbolo .libero .nte-campione input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.nte-finestra-simbolo .nte-scelta-spiega { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--nte-tenue); }
+.nte-finestra-simbolo .nte-scelta-testa .nte-spunta { font-size: 13px; }
+
+.nte-finestra-simbolo .nte-scelta-base { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.nte-finestra-simbolo .nte-scelta-riga {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-top: 1px solid var(--nte-linea-tenue);
+}
+.nte-finestra-simbolo .nte-scelta-gruppo {
+  font-family: var(--nte-font-titoli);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--nte-tenue);
+}
+.nte-finestra-simbolo .nte-scelta-riga .nte-scelta-voci { display: flex; flex-wrap: wrap; gap: 2px; }
+.nte-finestra-simbolo .nte-scelta-voce {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--nte-inchiostro);
+  cursor: pointer;
+}
+.nte-finestra-simbolo .nte-scelta-voce.larga { padding: 5px 11px 5px 7px; border-color: var(--nte-linea); font-size: 13px; }
+.nte-finestra-simbolo .nte-scelta-voce:hover { background: var(--nte-accento-tenue); }
+.nte-finestra-simbolo .nte-scelta-voce:has(> input:checked) { background: var(--nte-accento-tenue); border-color: var(--nte-accento); }
+.nte-finestra-simbolo .nte-scelta-voce:has(> input:focus-visible) { outline: 2px solid var(--nte-accento); outline-offset: 1px; }
+.nte-finestra-simbolo .nte-scelta-icona { display: grid; place-items: center; flex: none; width: 26px; height: 26px; }
+.nte-finestra-simbolo .nte-scelta-icona svg { display: block; width: 100%; height: 100%; }
+.nte-finestra-simbolo .nte-scelta-icona i { font-size: 15px; color: var(--nte-tenue); }
 
 /* ---------------------------------------------------------------- */
 /* Sfide: elementi comuni a scheda e libreria                        */

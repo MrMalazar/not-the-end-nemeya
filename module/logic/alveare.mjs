@@ -35,7 +35,13 @@ export function adiacenti(i, j) {
 }
 
 export function vuoto() {
-  return { testo: "", alt: "", rafforzato: false };
+  return { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "" };
+}
+
+/** Un colore #rrggbb, oppure vuoto: nient'altro arriva negli stili della scheda. */
+export function coloreValido(c) {
+  const s = String(c ?? "").trim();
+  return /^#[0-9a-f]{6}$/i.test(s) ? s : "";
 }
 
 /** Restituisce sempre 19 esagoni puliti, anche da dati incompleti. */
@@ -47,7 +53,10 @@ export function normalizza(alveare) {
     out.push({
       testo,
       alt: testo ? String(e.alt ?? "") : "",
-      rafforzato: testo ? !!e.rafforzato : false
+      rafforzato: testo ? !!e.rafforzato : false,
+      // Simbolo scelto a mano («» = dalle parole del tratto, «-» = nessuno) e suo colore («» = dal colore dell'eroe).
+      simbolo: testo ? String(e.simbolo ?? "").slice(0, 40) : "",
+      coloreSimbolo: testo ? coloreValido(e.coloreSimbolo) : ""
     });
   }
   return out;
@@ -137,7 +146,7 @@ export function daTratti(tratti) {
   const alv = Array.from({ length: NUMERO }, vuoto);
   for (const t of tratti || []) {
     const i = Number(t[0]);
-    if (Number.isInteger(i) && i >= 0 && i < NUMERO) alv[i] = { testo: String(t[1]), alt: t[3] || "", rafforzato: false };
+    if (Number.isInteger(i) && i >= 0 && i < NUMERO) alv[i] = Object.assign(vuoto(), { testo: String(t[1]), alt: t[3] || "" });
   }
   return alv;
 }

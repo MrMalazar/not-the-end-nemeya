@@ -80,6 +80,13 @@
           {{#if piu}}<i class="fa-solid fa-plus nte-esagono-piu" inert></i>{{/if}}
         </button>
         {{/if}}
+        {{#unless aperto}}
+        {{#if sceltaSimbolo}}
+        <button type="button" class="nte-esagono-simbolo{{#unless simbolo}} senza{{/unless}}" data-action="simbolo" data-indice="{{i}}"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-label="{{etichettaSimbolo}}" title="{{etichettaSimbolo}}">{{#if simbolo}}{{{simbolo}}}{{else}}<i class="fa-solid fa-plus" inert></i>{{/if}}</button>
+        {{else if simbolo}}
+        <span class="nte-esagono-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-hidden="true">{{{simbolo}}}</span>
+        {{/if}}
+        {{/unless}}
         {{#if mostraRafforzo}}
         <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}><span class="nte-rafforzo-gettone" aria-hidden="true"></span><span aria-hidden="true">+1</span></button>
         {{/if}}

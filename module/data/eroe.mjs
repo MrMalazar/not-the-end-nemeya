@@ -13,7 +13,9 @@ export class EroeData extends foundry.abstract.TypeDataModel {
       alveare: new f.ArrayField(new f.SchemaField({
         testo: testo(),
         alt: testo(),
-        rafforzato: flag()
+        rafforzato: flag(),
+        simbolo: testo(),
+        coloreSimbolo: testo()
       }), { initial: () => Array.from({ length: NUMERO }, vuoto) }),
       risorse: new f.ArrayField(new f.SchemaField({
         nome: testo(),

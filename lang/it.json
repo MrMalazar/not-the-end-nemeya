@@ -49,6 +49,21 @@
       "Togli": "Togli il rafforzamento",
       "Titolo": "Rafforzato: aggiunge 1 ○"
     },
+    "Simbolo": {
+      "Titolo": "Simbolo del tratto",
+      "Cambia": "Simbolo: {nome}. Clic per cambiarlo o per cambiarne il colore",
+      "Aggiungi": "Aggiungi un simbolo",
+      "Simbolo": "Simbolo",
+      "Automatico": "Dalle parole",
+      "Nessuno": "Nessuno",
+      "Colore": "Colore",
+      "ColoreEroe": "Colore dell'eroe",
+      "ColoreSpiega": "Il primo nasce dal colore dell'eroe e cambia con lui.",
+      "ColoreLibero": "Altro colore",
+      "PerTutti": "Usa questo colore per tutti i simboli dell'eroe",
+      "Applica": "Applica",
+      "Annulla": "Annulla"
+    },
     "Ritratto": {
       "Cambia": "Cambia il ritratto"
     },
@@ -73,7 +88,9 @@
       "viola": "Viola",
       "oliva": "Oliva",
       "Titolo": "Colore della scheda",
-      "Libero": "Scegli un altro colore"
+      "Libero": "Scegli un altro colore",
+      "avorio": "Avorio",
+      "inchiostro": "Inchiostro"
     },
     "Sventura": {
       "Titolo": "Sventure",
@@ -227,7 +244,8 @@
         "Cosa": "Clicca un esagono della scheda e scrivi il tratto: l'archetipo al centro, 3 qualità intorno, 4 abilità nella corona esterna, vicino alle qualità.",
         "Perche": "I tratti sono quello che l'eroe mette in gioco nelle prove. Le parole qui sotto ti aiutano a sceglierli.",
         "Vuoto": "Clicca un esagono della scheda, o una riga qui sopra, per leggere i consigli su quel tratto.",
-        "Varianti": "Regole alternative del manuale: più o meno tratti, oppure una lezione o una cicatrice al posto di un tratto. Usale se il tavolo è d'accordo."
+        "Varianti": "Regole alternative del manuale: più o meno tratti, oppure una lezione o una cicatrice al posto di un tratto. Usale se il tavolo è d'accordo.",
+        "Simboli": "Sotto ogni tratto compare un piccolo simbolo, trovato dalle parole: cliccalo per sceglierne un altro o per cambiarne il colore."
       },
       "Dettagli": {
         "Breve": "Dettagli",

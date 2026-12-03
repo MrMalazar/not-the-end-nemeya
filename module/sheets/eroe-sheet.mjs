@@ -1,4 +1,4 @@
-import { NTE, percorso, t, escapeHtml } from "../config.mjs";
+import { NTE, percorso, t, escapeHtml, renderizza } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as V from "../logic/scheda.mjs";
 import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
@@ -14,6 +14,35 @@ const LARGHEZZA = 840;
 const LARGHEZZA_GUIDA = 480;
 const STATI = ["adrenalina", "confusione"];
 const LISTE = ["risorse", "sventure", "cicatrici"];
+
+/** Nella finestra del simbolo l'esagono in cima segue la scelta; toccare il colore libero lo sceglie. */
+function seguiSceltaSimbolo(root) {
+  const anteprima = root.querySelector(".nte-scelta-anteprima");
+  const esagono = anteprima?.querySelector(".nte-esagono");
+  const posto = anteprima?.querySelector(".nte-esagono-simbolo");
+  if (!esagono || !posto) return;
+  const libero = root.querySelector("input[name='coloreLibero']");
+  const radioLibero = root.querySelector("input[name='colore'][value='libero']");
+  const aggiorna = () => {
+    const scelto = root.querySelector("input[name='simbolo']:checked");
+    const svg = scelto && scelto.value !== "-" ? scelto.closest("label")?.querySelector(".nte-scelta-icona svg") : null;
+    posto.innerHTML = svg ? svg.outerHTML : "";
+    esagono.classList.toggle("con-simbolo", !!svg);
+    const c = root.querySelector("input[name='colore']:checked")?.value ?? "";
+    const colore = A.coloreValido(c === "libero" ? libero?.value : c);
+    if (colore) anteprima.style.setProperty("--nte-simbolo", colore);
+    else anteprima.style.removeProperty("--nte-simbolo");
+  };
+  if (libero && radioLibero) {
+    const scegli = () => {
+      radioLibero.checked = true;
+      aggiorna();
+    };
+    libero.addEventListener("click", scegli);
+    libero.addEventListener("input", scegli);
+  }
+  root.addEventListener("change", aggiorna);
+}
 
 /**
  * Scheda dell'eroe.
@@ -62,6 +91,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       guida: EroeSheet.#onGuida,
       esagono: EroeSheet.#onEsagono,
       rafforzo: EroeSheet.#onRafforzo,
+      simbolo: EroeSheet.#onSimbolo,
       ritratto: EroeSheet.#onRitratto,
       colore: EroeSheet.#onColore,
       stato: EroeSheet.#onStato,
@@ -435,7 +465,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       return;
     }
     const eraVuoto = !alv[i].testo;
-    alv[i] = testo ? Object.assign({}, alv[i], { testo }) : A.vuoto();
+    alv[i] = testo ? V.cambiaTesto(alv[i], testo, A.tipoDi(i)) : A.vuoto();
     if (avanza && this._guida && eraVuoto && testo) {
       const liberi = A.postiLiberi(A.tipoDi(i), alv, this._varianti);
       if (liberi.length) {
@@ -469,7 +499,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       return;
     }
     const eraVuoto = !alv[i].testo;
-    alv[i] = Object.assign({}, alv[i], { testo, alt: alt || "" });
+    alv[i] = V.cambiaTesto(alv[i], testo, A.tipoDi(i), { alt: alt || "" });
     this._aperto = null;
     if (eraVuoto) {
       const liberi = A.postiLiberi(A.tipoDi(i), alv, this._varianti);
@@ -888,6 +918,48 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
           callback: (event, button) => Object.fromEntries(V.PARTI_RESET.map(k => [k, !!button.form?.elements?.[k]?.checked]))
         },
         { action: "annulla", label: t("NTE.Reset.Annulla"), icon: "fa-solid fa-xmark" }
+      ]
+    });
+  }
+
+  /**
+   * Il simbolo di un esagono: una finestra per sceglierlo (o lasciarlo alle parole del tratto, o toglierlo)
+   * e per il suo colore; il colore può valere per tutti i simboli dell'eroe.
+   */
+  static async #onSimbolo(event, target) {
+    if (!this.isEditable) return;
+    const i = Number(target.dataset.indice);
+    const sys = this.actor.system;
+    const alv = A.normalizza(sys.alveare);
+    if (!alv[i]?.testo) return;
+    const risposta = await this.#chiediSimbolo(alv[i], A.tipoDi(i), sys);
+    if (!risposta || typeof risposta !== "object") return;
+    await this.actor.update({ "system.alveare": V.conSimbolo(alv, i, V.letturaSimbolo(risposta)) });
+  }
+
+  async #chiediSimbolo(e, tipo, sys) {
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    if (!DialogV2) return null;
+    const colori = NTE.colori.concat(NTE.coloriSimboli).map(c => ({ valore: c.valore, etichetta: t(`NTE.Colore.${c.nome}`) }));
+    const dati = V.sceltaSimbolo(e, tipo, { accento: sys.colore || NTE.coloreDiSerie, colori, t });
+    const content = await renderizza(percorso("templates/eroe/simbolo.hbs"), dati);
+    const leggi = form => {
+      const el = form?.elements ?? {};
+      return { simbolo: el.simbolo?.value ?? "", colore: el.colore?.value ?? "", coloreLibero: el.coloreLibero?.value ?? "", perTutti: !!el.perTutti?.checked };
+    };
+    return DialogV2.wait({
+      window: { title: t("NTE.Simbolo.Titolo"), icon: "fa-solid fa-shapes" },
+      classes: ["nte", "nte-finestra-simbolo"],
+      position: { width: 640 },
+      content,
+      rejectClose: false,
+      render: (ev, dialog) => {
+        const root = dialog?.querySelector ? dialog : (dialog?.element ?? ev?.target?.element);
+        if (root?.querySelector) seguiSceltaSimbolo(root);
+      },
+      buttons: [
+        { action: "applica", label: t("NTE.Simbolo.Applica"), icon: "fa-solid fa-check", default: true, callback: (event, button) => leggi(button.form) },
+        { action: "annulla", label: t("NTE.Simbolo.Annulla"), icon: "fa-solid fa-xmark" }
       ]
     });
   }

@@ -53,3 +53,17 @@ lo scenario non dichiara una licenza. Entrano solo con il permesso de La Gilda.
 
 - Barlow Condensed, di The Barlow Project Authors, SIL Open Font License 1.1 (`fonts/OFL-BarlowCondensed.txt`)
 - Inter, di The Inter Project Authors, SIL Open Font License 1.1 (`fonts/OFL-Inter.txt`)
+
+## Icone dei simboli
+
+I simboli dei tratti (`module/data/simboli.mjs`) sono 62 icone di Game Icons (https://game-icons.net),
+rilasciate in Creative Commons BY 3.0. Sono usate come sono: il sistema ne cambia solo il colore e la misura.
+
+- Lorc: anchor, archery-target, brain, candle-light, circuitry, claw-hammer, compass, conversation, crossed-swords, crown, crystal-ball, domino-mask, drama-masks, eyeball, feather, feathered-wing, gears, ghost, hood, hourglass, lightning-helix, lips, lotus, magnifying-glass, moon, mountains, open-book, padlock, paw-print, quill-ink, raining, run, rune-stone, scales, sewing-needle, snowflake-1, sun, whirlwind
+- Delapouite: biceps, cooking-pot, house, lockpicks, musical-notes, nose-side, oak-leaf, palette, pencil-ruler, rolling-dices, shaking-hands, sparkles, steering-wheel, teacher, two-coins
+- Sbed: death-skull, health-normal, shield, water-drop
+- Skoll: bowie-knife, hearts, sound-waves
+- Carl Olsen: flame
+- Caro Asercion: round-potion
+
+Licenza: https://creativecommons.org/licenses/by/3.0/

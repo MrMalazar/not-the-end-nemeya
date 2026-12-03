@@ -12,7 +12,12 @@ export const NTE = {
     { valore: "#664A90", nome: "viola" },
     { valore: "#5E6826", nome: "oliva" }
   ],
-  coloreDiSerie: "#9A521F"
+  coloreDiSerie: "#9A521F",
+  // Per i simboli dei tratti, oltre ai colori della scheda: uno chiaro e uno scuro.
+  coloriSimboli: [
+    { valore: "#E9E4DA", nome: "avorio" },
+    { valore: "#3A3530", nome: "inchiostro" }
+  ]
 };
 
 /** renderTemplate e loadTemplates hanno cambiato posto in v13: si prende quello che c'è. */

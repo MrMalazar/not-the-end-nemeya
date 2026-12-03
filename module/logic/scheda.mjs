@@ -3,6 +3,7 @@
  * t(chiave, dati) è la funzione di traduzione.
  */
 import * as A from "./alveare.mjs";
+import * as S from "./simboli.mjs";
 
 /** Testo bianco o scuro sopra un colore, quello che si legge meglio (WCAG). */
 export function testoSopra(colore) {
@@ -30,7 +31,6 @@ export function esagoni(alveare, o) {
       bloccato = !valido;
     }
     const tag = pieno && e.alt ? o.t(`NTE.Alt.${e.alt}`) : o.t(`NTE.Tipo.${tipo}`);
-    const lunghezza = e.testo.length;
     const inGioco = !o.modifica && pieno && !!o.inGioco && o.inGioco.has(i);
     let avviso = "";
     if (o.modifica && o.guida && pieno) {
@@ -38,6 +38,10 @@ export function esagoni(alveare, o) {
       else if (A.orfana(i, alv)) avviso = o.t("NTE.Guida.Avviso.Orfana");
     }
     const stato = pieno ? "" : o.t(o.modifica ? (bloccato ? "NTE.Esagono.Chiuso" : "NTE.Esagono.Libero") : "NTE.Esagono.Vuoto");
+    // Il simbolo sotto la parola: scelto a mano («-» = nessuno), oppure trovato dalle parole del tratto.
+    const scelto = S.simbolo(e.simbolo);
+    const sim = pieno && o.simboli !== false ? (scelto ? scelto.id : (e.simbolo === "-" ? null : S.concettoDi(e.testo, tipo))) : null;
+    const nomeSim = sim ? S.simbolo(sim).nome : "";
     return {
       i,
       x: p[0],
@@ -57,6 +61,11 @@ export function esagoni(alveare, o) {
       puoRafforzare: !!o.modifica,
       etichettaRafforzo: o.t(e.rafforzato ? "NTE.Rafforzo.Togli" : "NTE.Rafforzo.Metti"),
       avviso,
+      simbolo: sim ? S.iconaSvg(sim) : "",
+      simboloNome: nomeSim,
+      coloreSimbolo: sim ? e.coloreSimbolo : "",
+      sceltaSimbolo: pieno && !!o.modifica,
+      etichettaSimbolo: pieno ? (sim ? o.t("NTE.Simbolo.Cambia", { nome: nomeSim }) : o.t("NTE.Simbolo.Aggiungi")) : "",
       idInput: `${o.idBase}-esagono-${i}`,
       classi: [
         tipo,
@@ -66,7 +75,8 @@ export function esagoni(alveare, o) {
         aperto ? "aperto" : "",
         inGioco ? "in-gioco" : "",
         o.campo === `esagono:${i}` && !aperto ? "scelto" : "",
-        lunghezza > 26 ? "lunghissimo" : (lunghezza > 15 ? "lungo" : "")
+        sim ? "con-simbolo" : "",
+        classeLunghezza(e.testo)
       ].filter(Boolean).join(" ")
     };
   });
@@ -170,6 +180,80 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
   return g;
 }
 
+/** Le parole lunghe si stringono un poco per stare nell'esagono. */
+export function classeLunghezza(testo) {
+  const n = String(testo ?? "").length;
+  return n > 26 ? "lunghissimo" : (n > 15 ? "lungo" : "");
+}
+
+/**
+ * Un esagono con un testo nuovo. Il simbolo scelto a mano (anche «nessuno») resta se il tratto vuol dire
+ * ancora la stessa cosa, cioè se le parole portano allo stesso simbolo (una correzione, una parola in più);
+ * se il tratto è un altro, torna quello trovato dalle parole. Il colore resta.
+ */
+export function cambiaTesto(e, testo, tipo, extra = {}) {
+  const prima = String(e?.testo ?? "");
+  const nuovo = String(testo ?? "");
+  const stesso = prima === nuovo || (!!prima && !!nuovo && S.concettoDi(prima, tipo) === S.concettoDi(nuovo, tipo));
+  return Object.assign({}, e, extra, { testo: nuovo, simbolo: stesso ? String(e?.simbolo ?? "") : "" });
+}
+
+/**
+ * La finestra del simbolo di un esagono: un'anteprima dell'esagono, il colore (quello che viene dal colore
+ * dell'eroe, uno della scheda o uno libero) e il simbolo: «dalle parole» (quello che il sistema trova),
+ * «nessuno», oppure uno dei simboli, divisi per parola di «Come te la cavi?».
+ * o: { accento, colori: [{ valore, etichetta }], t }
+ */
+export function sceltaSimbolo(e, tipo, o = {}) {
+  const t = o.t || (k => k);
+  const auto = S.concettoDi(e.testo, tipo);
+  const scelto = S.simbolo(e.simbolo)?.id || (e.simbolo === "-" ? "-" : "");
+  const attuale = scelto === "-" ? null : (scelto || auto);
+  const colore = A.coloreValido(e.coloreSimbolo);
+  const colori = (o.colori || []).map(c => ({ valore: c.valore, etichetta: c.etichetta, scelto: !!colore && colore.toLowerCase() === c.valore.toLowerCase() }));
+  const libero = !!colore && !colori.some(c => c.scelto);
+  return {
+    testo: e.testo,
+    tipo: t(`NTE.Tipo.${tipo}`),
+    tipoChiave: tipo,
+    lunghezza: classeLunghezza(e.testo),
+    accento: A.coloreValido(o.accento) || "#9A521F",
+    suAccento: testoSopra(A.coloreValido(o.accento) || "#9A521F"),
+    puntiEsterni: A.PUNTI_ESTERNI,
+    puntiInterni: A.PUNTI_INTERNI,
+    svgAttuale: attuale ? S.iconaSvg(attuale) : "",
+    auto: auto ? { svg: S.iconaSvg(auto), nome: S.simbolo(auto).nome } : null,
+    automatico: scelto === "",
+    nessuno: scelto === "-",
+    gruppi: COME.map(w => ({
+      nome: t(`NTE.Come.${w}`),
+      voci: S.SIMBOLI.filter(x => x.come === w).map(x => ({ id: x.id, nome: x.nome, svg: S.iconaSvg(x.id), scelto: scelto === x.id }))
+    })),
+    colore,
+    coloreEroe: !colore,
+    colori,
+    libero,
+    valoreLibero: libero ? colore : (A.coloreValido(o.accento) || "#9A521F")
+  };
+}
+
+/** Quello che la finestra restituisce, ripulito: simbolo noto, «» o «-»; colore #rrggbb o «». */
+export function letturaSimbolo(valori) {
+  const v = valori || {};
+  const simbolo = v.simbolo === "-" ? "-" : (S.simbolo(v.simbolo)?.id || "");
+  const colore = A.coloreValido(v.colore === "libero" ? v.coloreLibero : v.colore);
+  return { simbolo, colore, perTutti: !!v.perTutti };
+}
+
+/** Applica la scelta all'alveare: il simbolo all'esagono i; il colore a lui o, se vale per tutti, a ogni tratto. */
+export function conSimbolo(alveare, i, scelta) {
+  const alv = A.normalizza(alveare);
+  if (!alv[i]?.testo) return alv;
+  alv[i] = Object.assign({}, alv[i], { simbolo: scelta.simbolo, coloreSimbolo: scelta.colore });
+  if (scelta.perTutti) for (const e of alv) if (e.testo) e.coloreSimbolo = scelta.colore;
+  return alv;
+}
+
 /* Le fasi della creazione guidata: le prime quattro portano a un ruolo, le ultime due riempiono la scheda. */
 export const FASI = ["Storia", "Campo", "Come", "Ruolo", "Alveare", "Dettagli"];
 const CAMPI_ALVEARE = ["archetipo", "qualita", "abilita"];
@@ -224,7 +308,7 @@ export function fasiGuida(o) {
     Campo: { valore: famiglia ? famiglia.nome : "" },
     Come: { valore: paroleCome || t("NTE.Fase.Facoltativa"), stato: paroleCome, facoltativa: true },
     Ruolo: { valore: c.ruolo ? c.ruolo.nome : t("NTE.Guida.DaScegliere"), stato: c.ruolo ? c.ruolo.nome : "" },
-    Alveare: { valore: tratti, stato: tratti, ok: statoAlveare.length > 0 && statoAlveare.every(x => x.ok) },
+    Alveare: { valore: tratti, stato: tratti, ok: statoAlveare.length > 0 && statoAlveare.every(x => x.ok), nota: n.arc + n.q + n.a > 0 ? t("NTE.Fase.Alveare.Simboli") : "" },
     Dettagli: { valore: dettagli, stato: dettagli, ok: scritti === DA_SCRIVERE.length, nota: t("NTE.Fase.Dettagli.Nota") }
   };
   const fase = {};
