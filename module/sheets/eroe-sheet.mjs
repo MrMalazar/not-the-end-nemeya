@@ -1,14 +1,34 @@
-import { NTE, percorso, t, escapeHtml, renderizza } from "../config.mjs";
+import { SISTEMA, NTE, percorso, t, escapeHtml, renderizza } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as V from "../logic/scheda.mjs";
+import * as P from "../logic/prova.mjs";
 import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
 import { GENERI } from "../data/raccoglitori.mjs";
 import { ruoliGenere } from "../data/carica.mjs";
-import { ProvaApp } from "../apps/prova.mjs";
 import { ConDimensione, fattore, misura } from "../apps/dimensione.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
+
+const caso = () => (CONFIG.Dice?.randomUniform?.() ?? Math.random());
+
+// Le prove in corso, una per eroe: restano anche se la scheda si chiude e si riapre.
+const PROVE = new Map();
+
+/**
+ * Apre la scheda dell'eroe in modo Gioco con la prova pronta: dal bottone della barra, dall'API o da una richiesta del narratore.
+ * Con una richiesta la prova parte già compilata (obiettivo, difficoltà, pericolo); senza, resta quella in corso o ne parte una libera.
+ * Una prova già estratta e non chiusa non si perde.
+ */
+export async function apriProva(actor, richiesta = null) {
+  if (!actor?.isOwner) return;
+  const ora = PROVE.get(actor.uuid);
+  const nuova = richiesta ? ora?.fase !== "mano" : (!ora || ora.fase === "chiusa");
+  if (nuova) PROVE.set(actor.uuid, P.nuova(richiesta));
+  const sheet = actor.sheet;
+  if (typeof sheet?.vaiAllaProva === "function") await sheet.vaiAllaProva();
+  else await sheet?.render({ force: true });
+}
 
 const LARGHEZZA = 840;
 const LARGHEZZA_GUIDA = 480;
@@ -96,6 +116,17 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       colore: EroeSheet.#onColore,
       stato: EroeSheet.#onStato,
       prova: EroeSheet.#onProva,
+      provaTratto: EroeSheet.#onProvaTratto,
+      provaVoce: EroeSheet.#onProvaVoce,
+      provaContatore: EroeSheet.#onProvaContatore,
+      provaAltri: EroeSheet.#onProvaAltri,
+      provaDifficolta: EroeSheet.#onProvaDifficolta,
+      provaPericolo: EroeSheet.#onProvaPericolo,
+      provaQuanti: EroeSheet.#onProvaQuanti,
+      provaEstrai: EroeSheet.#onProvaEstrai,
+      provaRischia: EroeSheet.#onProvaRischia,
+      provaChiudi: EroeSheet.#onProvaChiudi,
+      provaAnnulla: EroeSheet.#onProvaAnnulla,
       aggiungi: EroeSheet.#onAggiungi,
       togli: EroeSheet.#onTogli,
       rara: EroeSheet.#onRara,
@@ -132,6 +163,30 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   /*  Rendering                                   */
   /* -------------------------------------------- */
 
+  /** La prova in corso per questo eroe (null = nessuna): in modo Gioco prende il posto della colonna. */
+  get _prova() {
+    return PROVE.get(this.actor?.uuid) ?? null;
+  }
+
+  set _prova(v) {
+    const k = this.actor?.uuid;
+    if (!k) return;
+    if (v) PROVE.set(k, v);
+    else PROVE.delete(k);
+  }
+
+  /** Porta la scheda in modo Gioco per la prova, chiudendo la creazione guidata se è aperta. */
+  async vaiAllaProva() {
+    if (this._guida) {
+      this._guida = false;
+      this.#allarga(false);
+    }
+    this._modo = "gioco";
+    this._aperto = null;
+    await this.render({ force: true });
+    this.bringToFront?.();
+  }
+
   async _renderFrame(options) {
     const frame = await super._renderFrame(options);
     const ancora = this.window?.controls ?? this.window?.close;
@@ -166,7 +221,9 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const guida = this.isEditable && this._guida;
     const accento = sys.colore || NTE.coloreDiSerie;
     const isGM = game.user.isGM;
-    const prova = ProvaApp.aperta(actor);
+    const tiro = !modifica && this._prova ? this._prova : null;
+    // Sull'alveare i tratti della prova portano il loro ○: quelli scelti, poi quelli usati fino alla chiusura.
+    const inGioco = new Set(tiro?.fase === "componi" ? tiro.tratti : (tiro?.fase === "mano" ? tiro.trattiUsati : []));
 
     const risorse = (sys.risorse || []).map((r, i) => ({ i, nome: r.nome, rara: r.rara, id: `${this.id}-risorsa-${i}`, etichetta: t("NTE.Risorsa.N", { n: i + 1 }) }));
     const sventure = (sys.sventure || []).map((s, i) => ({
@@ -195,7 +252,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       puntiInterni: A.PUNTI_INTERNI,
       esagoni: V.esagoni(alv, {
         modifica, guida, aperto: this._aperto, varianti: this._varianti, campo: this._campo,
-        t, idBase: this.id, inGioco: prova?.trattiInGioco(), puoProvare: actor.isOwner
+        t, idBase: this.id, inGioco, puoProvare: actor.isOwner
       }),
       colori: NTE.colori.map(c => ({ valore: c.valore, etichetta: t(`NTE.Colore.${c.nome}`), scelto: c.valore === accento })),
       risorse: modifica ? risorse : risorse.filter(r => String(r.nome).trim()),
@@ -204,6 +261,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       cicatrici: modifica ? cicatrici : cicatrici.filter(c => String(c.nome).trim()),
       stati: STATI.map(k => ({ chiave: k, etichetta: t(`NTE.Stato.${k}`), attivo: !!sys[k], spiegazione: t(`NTE.Stato.${k}Spiegazione`) })),
       puoProvare: actor.isOwner,
+      prova: tiro ? P.contesto(tiro, sys, { t, probabilita: !!game.settings.get(SISTEMA, "probabilita") }) : null,
       annulla: this.isEditable ? this._annulla : ""
     });
     if (guida) {
@@ -360,6 +418,45 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
         ev.stopPropagation();
         const valore = el.type === "number" ? Number(el.value) : el.value;
         this.#aggiornaVoce(el.dataset.lista, Number(el.dataset.indice), { [el.dataset.chiave]: valore });
+      });
+    }
+    this.#ascoltaProva(html);
+  }
+
+  /** I campi della prova restano nella prova: non vanno alla scheda dell'eroe. */
+  #ascoltaProva(html) {
+    for (const el of html.querySelectorAll("[data-prova]")) {
+      const k = el.dataset.prova;
+      if (k === "obiettivo") {
+        el.addEventListener("input", () => {
+          const s = this._prova;
+          if (s) this._prova = { ...s, obiettivo: el.value };
+        });
+        el.addEventListener("keydown", ev => {
+          if (ev.key !== "Enter") return;
+          ev.preventDefault();
+          el.blur();
+        });
+        el.addEventListener("change", ev => ev.stopPropagation());
+        continue;
+      }
+      el.addEventListener("change", ev => {
+        ev.stopPropagation();
+        if (!["cruciale", "gruppo", "aiutoConfuso"].includes(k)) return;
+        this.#cambiaProva(s => (s.fase === "componi" ? { ...s, [k]: el.checked, quanti: k === "cruciale" ? s.quanti : null } : s));
+      });
+    }
+    for (const sel of html.querySelectorAll("[data-uso-bianco], [data-uso-nero]")) {
+      sel.addEventListener("change", ev => {
+        ev.stopPropagation();
+        const bianco = sel.dataset.usoBianco !== undefined;
+        const campo = bianco ? "usiBianchi" : "usiNeri";
+        const k = Number(bianco ? sel.dataset.usoBianco : sel.dataset.usoNero);
+        this.#cambiaProva(s => {
+          const usi = [...s[campo]];
+          usi[k] = sel.value;
+          return { ...s, [campo]: usi };
+        });
       });
     }
   }
@@ -556,8 +653,12 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const i = Number(target.dataset.indice);
     const alv = A.normalizza(this.actor.system.alveare);
     if (!(this.isEditable && this._modo === "modifica")) {
+      // In Gioco un tratto entra nella prova o ne esce; senza una prova aperta ne parte una libera.
       if (!this.actor.isOwner || !alv[i]?.testo) return;
-      ProvaApp.perAttore(this.actor).alternaTratto(i);
+      const ora = this._prova;
+      if (ora?.fase === "mano") return;
+      this._prova = P.alternaTratto(!ora || ora.fase === "chiusa" ? P.nuova() : ora, i);
+      this.render({ parts: ["scheda"] });
       return;
     }
     clearTimeout(this._timer);
@@ -598,11 +699,86 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     await this.actor.update({ [`system.${k}`]: !this.actor.system[k] });
   }
 
+  /** «Nuova prova»: una prova libera nella scheda. Una prova già estratta e non chiusa resta dov'è. */
   static #onProva() {
     if (!this.actor.isOwner) return;
-    const app = ProvaApp.perAttore(this.actor);
-    if (app.chiusa) app.nuova();
-    app.render({ force: true });
+    if (this._prova?.fase !== "mano") this._prova = P.nuova();
+    return this.vaiAllaProva();
+  }
+
+  #cambiaProva(fn) {
+    const s = this._prova;
+    if (!s || !this.actor.isOwner) return;
+    this._prova = fn(s);
+    this.render({ parts: ["scheda"] });
+  }
+
+  static #onProvaTratto(event, target) {
+    this.#cambiaProva(s => P.alternaTratto(s, Number(target.dataset.indice)));
+  }
+
+  static #onProvaVoce(event, target) {
+    this.#cambiaProva(s => P.alternaVoce(s, target.dataset.tipo, Number(target.dataset.indice)));
+  }
+
+  static #onProvaContatore(event, target) {
+    this.#cambiaProva(s => P.contatore(s, target.dataset.chiave, Number(target.dataset.delta)));
+  }
+
+  static #onProvaAltri() {
+    this.#cambiaProva(s => ({ ...s, altriAperti: !(s.altriAperti || !!(s.aiuti || s.ostacoli || s.gruppo)) }));
+  }
+
+  static #onProvaDifficolta(event, target) {
+    this.#cambiaProva(s => P.difficolta(s, target.dataset.valore));
+  }
+
+  static #onProvaPericolo(event, target) {
+    this.#cambiaProva(s => P.pericolo(s, target.dataset.valore));
+  }
+
+  static #onProvaQuanti(event, target) {
+    this.#cambiaProva(s => P.quanti(s, target.dataset.n));
+  }
+
+  static #onProvaEstrai() {
+    const s = this._prova;
+    if (!s || s.fase !== "componi") return;
+    const sys = this.actor.system;
+    const ctx = P.contesto(s, sys, { t });
+    if (!ctx.puoEstrarre) return;
+    this.#cambiaProva(x => P.estrai(x, sys, ctx.quanti, caso));
+  }
+
+  static #onProvaRischia() {
+    this.#cambiaProva(s => P.rischia(s, caso));
+  }
+
+  /** Chiudere la prova: gli effetti sulla scheda, il riepilogo in chat, i ● al narratore se ne ha. */
+  static async #onProvaChiudi() {
+    const s = this._prova;
+    if (!s || s.fase !== "mano" || !this.actor.isOwner) return;
+    const actor = this.actor;
+    const r = P.chiudi(s, actor.system, actor.name, t);
+    this._prova = r.stato;
+    await actor.update(r.update);
+    const content = await renderizza(percorso("templates/chat/prova.hbs"), r.dati);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content,
+      flags: {
+        [SISTEMA]: {
+          prova: true,
+          alNarratore: r.alNarratore ? { n: r.alNarratore, eroe: actor.name, uuid: actor.uuid, motivo: s.rischiato ? "rischio" : "complicazione", obiettivo: r.dati.obiettivo } : null
+        }
+      }
+    });
+    this.render({ parts: ["scheda"] });
+  }
+
+  static #onProvaAnnulla() {
+    this._prova = null;
+    this.render({ parts: ["scheda"] });
   }
 
   static async #onAggiungi(event, target) {

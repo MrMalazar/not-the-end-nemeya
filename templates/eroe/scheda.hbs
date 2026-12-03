@@ -91,11 +91,15 @@
         <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}><span class="nte-rafforzo-gettone" aria-hidden="true"></span><span aria-hidden="true">+1</span></button>
         {{/if}}
         {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}" aria-label="{{avviso}}">!</span>{{/if}}
+        {{#if inGioco}}<span class="nte-esagono-gettone" aria-hidden="true"></span>{{/if}}
       </div>
       {{/each}}
     </div>
     </div>
 
+    {{#if prova}}
+    {{> "systems/not-the-end-nemeya/templates/eroe/prova.hbs"}}
+    {{else}}
     <div class="nte-colonna">
       <section class="nte-blocco" aria-labelledby="{{idBase}}-sventure">
         <div class="nte-blocco-testa">
@@ -181,5 +185,6 @@
         {{/if}}
       </section>
     </div>
+    {{/if}}
   </div>
 </section>

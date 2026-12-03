@@ -1,9 +1,8 @@
 import { SISTEMA, NTE, percorso, precarica, t } from "./config.mjs";
 import { EroeData } from "./data/eroe.mjs";
 import { SfidaData } from "./data/sfida.mjs";
-import { EroeSheet } from "./sheets/eroe-sheet.mjs";
+import { EroeSheet, apriProva } from "./sheets/eroe-sheet.mjs";
 import { SfidaSheet } from "./sheets/sfida-sheet.mjs";
-import { ProvaApp } from "./apps/prova.mjs";
 import { SacchettoLibero } from "./apps/sacchetto-libero.mjs";
 import { GettoniNarratore, registraGettoni } from "./apps/gettoni-narratore.mjs";
 import { LibreriaSfide } from "./apps/libreria-sfide.mjs";
@@ -26,15 +25,6 @@ Hooks.once("init", () => {
   game.settings.register(SISTEMA, "probabilita", {
     name: "NTE.Impostazioni.Probabilita.Nome",
     hint: "NTE.Impostazioni.Probabilita.Suggerimento",
-    scope: "client",
-    config: true,
-    type: Boolean,
-    default: false
-  });
-
-  game.settings.register(SISTEMA, "confermaEstrazione", {
-    name: "NTE.Impostazioni.Conferma.Nome",
-    hint: "NTE.Impostazioni.Conferma.Suggerimento",
     scope: "client",
     config: true,
     type: Boolean,
@@ -64,9 +54,9 @@ Hooks.once("init", () => {
     percorso("templates/eroe/scheda.hbs"),
     percorso("templates/eroe/guida.hbs"),
     percorso("templates/eroe/simbolo.hbs"),
+    percorso("templates/eroe/prova.hbs"),
     percorso("templates/sfida/scheda.hbs"),
     percorso("templates/chat/richiesta.hbs"),
-    percorso("templates/apps/prova.hbs"),
     percorso("templates/apps/sacchetto.hbs"),
     percorso("templates/apps/gettoni.hbs"),
     percorso("templates/apps/libreria.hbs"),
@@ -75,7 +65,7 @@ Hooks.once("init", () => {
   ]);
 
   game.nte = {
-    prova: actor => ProvaApp.perAttore(actor).render({ force: true }),
+    prova: (actor, richiesta) => apriProva(actor, richiesta ?? null),
     sacchetto: () => SacchettoLibero.apri(),
     gettoni: () => GettoniNarratore.apri(),
     sfide: () => LibreriaSfide.apri()
@@ -150,9 +140,7 @@ function apriProvaDellUtente() {
     ui.notifications.warn(t("NTE.Richiesta.NessunEroe"));
     return;
   }
-  const app = ProvaApp.perAttore(eroe);
-  if (app.chiusa) app.nuova();
-  app.render({ force: true });
+  apriProva(eroe);
 }
 
 Hooks.on("createChatMessage", message => {
@@ -172,7 +160,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
       ui.notifications.warn(t("NTE.Richiesta.NessunEroe"));
       return;
     }
-    ProvaApp.perAttore(eroe).impostaRichiesta(r);
+    apriProva(eroe, r);
   });
 });
 

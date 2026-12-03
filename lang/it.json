@@ -342,26 +342,18 @@
       "Titolo": "Prova",
       "Nuova": "Nuova prova",
       "Obiettivo": "Cosa si tenta",
-      "ObiettivoPlaceholder": "Cosa tenta l'eroe?",
+      "ObiettivoPlaceholder": "Cosa tenti?",
       "Difficolta": "Difficoltà",
       "Pericolo": "Pericolo",
       "Cruciale": "Prova cruciale",
-      "TrattiInGioco": "Tratti in gioco",
-      "NessunTratto": "L'eroe non ha ancora tratti.",
       "Sventure": "Sventure",
       "Cicatrici": "Cicatrici",
-      "AltriEroi": "Altri eroi",
-      "GruppoEtichetta": "Gruppo",
-      "EstraiEtichetta": "Estrai",
-      "DallaScheda": "Si possono scegliere anche cliccando i tratti sulla scheda.",
       "CicatriceSpiegazione": "Ogni cicatrice in gioco aggiunge 1 ● e fa ignorare 1 ● estratto.",
-      "AiutiOstacoli": "Aiuti e ostacoli",
       "Aiuti": "Aiuti",
       "Ostacoli": "Ostacoli",
       "Gruppo": "Prova di gruppo",
       "Partecipanti": "Eroi con un tratto",
       "Intralci": "Eroi senza tratti",
-      "Sacchetto": "Sacchetto",
       "ACaso": "{n} a caso",
       "Riga": {
         "Tratti": "Tratti",
@@ -388,7 +380,6 @@
       "Ignorati": "{n} ● ignorati per le cicatrici",
       "EsceDiScena": "{nome} esce di scena",
       "SpendiBianchi": "Spendi i ○",
-      "PrimoBianco": "(il primo fa riuscire la prova)",
       "SpendiNeri": "Spendi i ●",
       "LiSpendeNarratore": "{n} ● al narratore, che li spende al posto del giocatore",
       "Uso": {
@@ -408,10 +399,27 @@
       "Rischia": "Rischia: estrai altri {n}",
       "RischioBloccato": "Nel sacchetto non restano abbastanza gettoni",
       "Chiudi": "Chiudi la prova",
-      "Chiusa": "Prova chiusa",
       "InChat": "Il riepilogo è in chat, gli effetti sono sulla scheda.",
-      "ScegliN": "Scegli {n} gettoni",
-      "EstraiScegli": "Scegli quanti gettoni estrarre"
+      "EstraiScegli": "Scegli quanti gettoni estrarre",
+      "Passo": {
+        "DalNarratore": "richiesta del narratore",
+        "Annulla": "Chiudi la prova senza estrarre",
+        "Torna": "Torna alla scheda",
+        "Tratti": "Tratti",
+        "Togli": "Togli {tratto} dalla prova",
+        "Altri": "Aiuti, ostacoli, prova di gruppo",
+        "PericoloNo": "No",
+        "Estrai": "Estrai",
+        "NelSacchetto": "nel sacchetto {b} ○ · {n} ●",
+        "UnGettone": "1 gettone",
+        "NGettoni": "{n} gettoni",
+        "EstraiUno": "Estrai 1 gettone",
+        "ScegliDifficolta": "Scegli la difficoltà",
+        "Esito": "Cosa è uscito",
+        "Rischio": "Vuoi rischiare?",
+        "RischioNota": "Altri {n} gettoni fino a 5: se rischi, tutti i ● li spende il narratore.",
+        "Spendi": "Spendi i gettoni"
+      }
     },
     "Difficolta": {
       "1": "1 · Facilissima",
@@ -482,11 +490,7 @@
     "Impostazioni": {
       "Probabilita": {
         "Nome": "Mostra le probabilità",
-        "Suggerimento": "Nella finestra della prova mostra la probabilità di estrarre almeno un ○ e di uscire di scena. Opzione personale di ogni giocatore."
-      },
-      "Conferma": {
-        "Nome": "Conferma prima di estrarre",
-        "Suggerimento": "Nella finestra della prova un clic sul numero lo sceglie, poi si estrae con il bottone sotto. Di serie un clic sul numero estrae subito. Vale solo per te."
+        "Suggerimento": "Nella prova, sotto ogni numero di gettoni, mostra la probabilità di estrarre almeno un ○; passandoci sopra, anche quella di uscire di scena. Opzione personale di ogni giocatore."
       },
       "Dimensione": {
         "Nome": "Dimensione delle finestre",

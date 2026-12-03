@@ -130,8 +130,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 38px;
-  padding: 0 16px;
+  height: auto;
+  min-height: 38px;
+  padding: 5px 16px;
   border: 0;
   border-radius: 8px;
   background: var(--nte-accento);
@@ -149,8 +150,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 14px;
+  height: auto;
+  min-height: 36px;
+  padding: 5px 14px;
   border: 1px solid var(--nte-linea-forte);
   border-radius: 8px;
   background: var(--nte-superficie);
@@ -186,6 +188,7 @@
   align-items: center;
   gap: 6px;
   width: auto;
+  height: auto;
   min-height: 30px;
   padding: 5px 10px;
   border: 1px solid var(--nte-linea-forte);
@@ -601,6 +604,24 @@
 .nte-eroe .nte-esagono.in-gioco.abilita .esterno,
 .nte-eroe .nte-esagono.in-gioco.qualita .esterno { fill: var(--nte-accento-tenue); }
 
+/* Un tratto nella prova porta il suo ○ in cima all'esagono: lo stesso gettone che finisce nel sacchetto. */
+.nte-eroe .nte-esagono-gettone {
+  position: absolute;
+  top: 17%;
+  left: 86%;
+  z-index: 2;
+  width: 3.6cqw;
+  height: 3.6cqw;
+  min-width: 11px;
+  min-height: 11px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--nte-anello-bianco);
+  border-radius: 50%;
+  background: var(--nte-gettone-bianco);
+  box-shadow: 0 1px 3px rgb(0 0 0 / .35);
+  pointer-events: none;
+}
+
 .nte-eroe .nte-esagono:focus-within .esterno {
   stroke: var(--nte-accento);
   stroke-width: 3;
@@ -817,6 +838,190 @@
   gap: 18px;
   padding-top: 4px;
 }
+
+/* ---------------------------------------------------------------- */
+/* Prova nella scheda: al posto della colonna, un passo sotto l'altro */
+/* ---------------------------------------------------------------- */
+
+.nte-eroe .nte-tiro { gap: 14px; }
+
+.nte-eroe .nte-tiro-testa {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--nte-accento);
+}
+.nte-eroe .nte-tiro-titoli { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nte-eroe .nte-tiro-kicker { display: block; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--nte-accento-testo); }
+.nte-eroe .nte-tiro-testa h2 { margin-top: 2px; font-size: 21px; font-weight: 700; letter-spacing: .03em; line-height: 1.1; color: var(--nte-inchiostro); overflow-wrap: anywhere; }
+/* Cosa si tenta: si scrive nel titolo stesso della prova. */
+.nte-eroe .nte-tiro .nte-tiro-obiettivo {
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  font-family: var(--nte-font-titoli);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: var(--nte-inchiostro);
+}
+.nte-eroe .nte-tiro .nte-tiro-obiettivo:hover { border-color: var(--nte-linea-forte); }
+.nte-eroe .nte-tiro .nte-tiro-obiettivo:focus { border-color: var(--nte-accento); border-style: solid; background: var(--nte-superficie); outline: none; }
+.nte-eroe .nte-tiro .nte-tiro-obiettivo::placeholder { color: var(--nte-tenue); opacity: .8; }
+
+.nte-eroe .nte-passi { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.nte-eroe .nte-passo { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 10px; padding-bottom: 16px; }
+.nte-eroe .nte-passo:last-child { padding-bottom: 0; }
+.nte-eroe .nte-passo::before { content: ""; position: absolute; left: 13px; top: 32px; bottom: 4px; width: 2px; background: var(--nte-linea); }
+.nte-eroe .nte-passo:last-child::before { display: none; }
+
+.nte-eroe .nte-passo-n {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--nte-linea-forte);
+  border-radius: 50%;
+  background: var(--nte-carta-chiara);
+  font-family: var(--nte-font-titoli);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--nte-inchiostro);
+}
+.nte-eroe .nte-passo-n i { font-size: 12px; }
+.nte-eroe .nte-passo.fatto .nte-passo-n { border-color: var(--nte-accento); color: var(--nte-accento-testo); }
+.nte-eroe .nte-passo.attivo .nte-passo-n { background: var(--nte-accento); border-color: var(--nte-accento); color: var(--nte-su-accento); box-shadow: 0 0 0 4px var(--nte-accento-tenue); }
+
+.nte-eroe .nte-passo-corpo { min-width: 0; display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.nte-eroe .nte-passo h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 16.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.15; color: var(--nte-inchiostro); }
+.nte-eroe .nte-passo h3 small { font-family: var(--nte-font); font-size: 12px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--nte-tenue); }
+.nte-eroe .nte-passo.attivo h3 { color: var(--nte-accento-testo); }
+.nte-eroe .nte-passo-nota { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro input[type="text"] { height: 34px; }
+/* Difficoltà e pericolo: un clic sul valore. */
+.nte-eroe .nte-tiro-scelte { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.nte-eroe .nte-tiro-scelte.sei { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.nte-eroe .nte-tiro-scelte button {
+  height: auto;
+  min-height: 34px;
+  margin: 0;
+  padding: 4px 2px;
+  border: 1.5px solid var(--nte-linea-forte);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-family: var(--nte-font-titoli);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nte-eroe .nte-tiro-scelte:not(.sei) button { font-family: var(--nte-font); font-size: 12.5px; font-weight: 600; }
+.nte-eroe .nte-tiro-scelte button:hover { border-color: var(--nte-accento); }
+.nte-eroe .nte-tiro-scelte button[aria-checked="true"] { border-color: var(--nte-accento); background: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-passo-corpo > .nte-etichetta { font-size: 11.5px; }
+.nte-eroe .nte-tiro .nte-chip i { margin-left: 6px; font-size: 10px; opacity: .7; }
+.nte-eroe .nte-tiro .nte-piu-uno { font-size: 11px; font-weight: 700; }
+.nte-eroe .nte-tiro .nte-dato { font-size: 11.5px; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-chip.attiva .nte-dato { color: inherit; opacity: .8; }
+
+.nte-eroe .nte-passo-altri {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--nte-accento-testo);
+  cursor: pointer;
+}
+.nte-eroe .nte-passo-altri i { width: 10px; font-size: 10px; }
+.nte-eroe .nte-passo-altri-corpo { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--nte-linea); border-radius: 8px; background: var(--nte-superficie); }
+.nte-eroe .nte-tiro .nte-contatore-breve { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.nte-eroe .nte-tiro .nte-contatore-breve > span { flex: 1; min-width: 0; }
+.nte-eroe .nte-tiro .nte-contatore-breve output { min-width: 36px; text-align: center; font-weight: 600; }
+
+/* Il sacchetto disegnato: i gettoni che contiene, prima dell'estrazione. */
+.nte-eroe .nte-sacchetto-figura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  padding: 10px 12px;
+  border: 1.5px dashed var(--nte-linea-forte);
+  border-radius: 10px 10px 22px 22px;
+  background: var(--nte-superficie);
+}
+.nte-eroe .nte-sacchetto-figura .nte-gettone { width: 18px; height: 18px; border-width: 1.5px; }
+.nte-eroe .nte-sacchetto-figura .nte-gettone.caso { border-color: var(--nte-anello-nero); background: repeating-linear-gradient(45deg, var(--nte-gettone-bianco) 0 3px, var(--nte-gettone-nero) 3px 6px); }
+.nte-eroe .nte-sacchetto-oltre { font-size: 12px; font-weight: 700; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-composizione { margin: 0; font-size: 12px; line-height: 1.5; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-composizione span + span::before { content: " · "; }
+.nte-eroe .nte-tiro .nte-stato-nota { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; }
+
+/* Quanti gettoni: prima si sceglie il numero, poi si estrae con il bottone che lo dice a parole. */
+/* L'ultimo passo resta in fondo alla vista mentre si scorre: la scelta e il bottone si vedono sempre. */
+.nte-eroe .nte-passo.nte-passo-fondo {
+  position: sticky;
+  bottom: -20px;
+  z-index: 3;
+  margin-top: -6px;
+  padding: 12px 0 20px;
+  background: color-mix(in srgb, var(--nte-accento) 6%, var(--nte-carta));
+  box-shadow: 0 -12px 14px -12px rgb(0 0 0 / .45);
+}
+.nte-eroe .nte-passo-fondo .nte-sacchetto-figura { min-height: 0; gap: 4px; padding: 7px 10px; }
+.nte-eroe .nte-passo-fondo .nte-sacchetto-figura .nte-gettone { width: 15px; height: 15px; }
+.nte-eroe .nte-tiro-quanti { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.nte-eroe .nte-quanti-voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 56px;
+  margin: 0;
+  padding: 6px 2px 5px;
+  border: 1.5px solid var(--nte-linea-forte);
+  border-radius: 10px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  cursor: pointer;
+}
+.nte-eroe .nte-quanti-cerchi { display: flex; justify-content: center; gap: 2px; height: 9px; }
+.nte-eroe .nte-quanti-cerchi span { width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; }
+.nte-eroe .nte-quanti-voce strong { font-family: var(--nte-font-titoli); font-size: 19px; line-height: 1; }
+.nte-eroe .nte-quanti-voce small { font-size: 11px; line-height: 1; color: var(--nte-tenue); }
+.nte-eroe .nte-quanti-voce:hover:not(:disabled) { border-color: var(--nte-accento); }
+.nte-eroe .nte-quanti-voce[aria-checked="true"] { border-color: var(--nte-accento); background: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-quanti-voce[aria-checked="true"] small { color: inherit; opacity: .85; }
+.nte-eroe .nte-quanti-voce:disabled { opacity: .4; cursor: not-allowed; }
+.nte-eroe .nte-tiro-estrai { height: 40px; font-size: 15px; }
+
+/* Dopo l'estrazione: cosa è uscito, il rischio, i gettoni da spendere. */
+.nte-eroe .nte-tiro-riassunto { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
+.nte-eroe .nte-tiro-riassunto span { padding: 2px 8px; border: 1px solid var(--nte-linea); border-radius: 999px; font-size: 12px; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-mano-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.nte-eroe .nte-tiro .nte-usi { display: flex; flex-direction: column; gap: 6px; }
+.nte-eroe .nte-tiro .nte-uso { display: flex; align-items: center; gap: 8px; }
+.nte-eroe .nte-tiro .nte-uso select { flex: 1; min-width: 0; height: 32px; }
+.nte-eroe .nte-tiro .nte-etichetta-nota { font-family: var(--nte-font); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-nota-esito { margin: 0; padding-left: 10px; border-left: 3px solid var(--nte-accento); font-size: 13px; }
+.nte-eroe .nte-tiro-fine { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--nte-linea); border-radius: 12px; background: var(--nte-superficie); }
+.nte-eroe .nte-tiro-comandi { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .nte-eroe .nte-sventura {
   display: flex;
@@ -1632,81 +1837,10 @@
 .nte-eroe [hidden] { display: none !important; }
 
 /* ---------------------------------------------------------------- */
-/* Prova                                                             */
+/* Gettoni, esito e mano: la prova nella scheda e il sacchetto libero  */
 /* ---------------------------------------------------------------- */
 
-.nte-prova .window-content { padding: 14px 16px; }
-.nte-prova .nte-prova-corpo { display: flex; flex-direction: column; gap: 14px; }
-
-/* Richiesta: obiettivo, difficoltà, pericolo */
-.nte-prova .nte-prova-richiesta { display: flex; flex-direction: column; gap: 10px; }
-.nte-prova .nte-prova-richiesta input[type="text"] { height: 38px; font-size: 15px; }
-.nte-prova .nte-riga-campi { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 14px; }
-.nte-prova .nte-campo-breve { display: flex; flex-direction: column; gap: 4px; flex: 1 1 170px; min-width: 0; }
-.nte-prova .nte-campo-breve select { height: 34px; }
-.nte-prova .nte-riga-campi .nte-spunta { flex: none; height: 34px; }
-
-.nte-prova .nte-prova-colonne { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
-.nte-prova .nte-prova-sinistra { flex: 2 1 330px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-
-/* Cosa va nel sacchetto: un'etichetta a sinistra, le scelte a destra */
-.nte-prova .nte-righe-prova { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: start; gap: 8px 12px; }
-.nte-prova .nte-righe-prova > .nte-etichetta { padding-top: 7px; font-size: 11.5px; }
-.nte-prova .nte-contatori { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-height: 32px; }
-.nte-prova .nte-contatore-breve { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; }
-.nte-prova .nte-contatore-breve output { min-width: 34px; text-align: center; font-weight: 600; }
-.nte-prova .nte-piu-uno { font-size: 11px; font-weight: 700; color: var(--nte-accento); }
-.nte-prova .nte-dato { font-size: 11.5px; color: var(--nte-tenue); }
-
-.nte-prova .nte-prova-destra {
-  flex: 1 1 220px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border: 1px solid var(--nte-linea);
-  border-radius: 10px;
-  background: var(--nte-superficie);
-}
-
 .nte .nte-totali { display: flex; gap: 14px; margin: 0; font-size: 22px; font-weight: 600; font-family: var(--nte-font-titoli); }
-.nte-prova .nte-composizione { margin: 0; font-size: 12px; line-height: 1.5; color: var(--nte-tenue); }
-.nte-prova .nte-composizione span + span::before { content: " · "; }
-.nte-prova .nte-stato-nota { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12.5px; }
-
-/* Estrai: un bottone per numero, si estrae con un clic */
-.nte-prova .nte-estrai { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-
-.nte-prova .nte-estrai button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  height: 46px;
-  padding: 0;
-  border: 1px solid var(--nte-accento);
-  border-radius: 8px;
-  background: var(--nte-accento);
-  color: var(--nte-su-accento);
-  cursor: pointer;
-}
-
-.nte-prova .nte-estrai button strong { font-family: var(--nte-font-titoli); font-size: 19px; line-height: 1; }
-.nte-prova .nte-estrai button span { font-size: 11px; opacity: .85; }
-.nte-prova .nte-estrai button:hover:not(:disabled) { filter: brightness(1.08); }
-
-.nte-prova .nte-estrai button:disabled {
-  border-color: var(--nte-linea);
-  background: transparent;
-  color: var(--nte-tenue);
-  cursor: not-allowed;
-}
-
-/* Con «Conferma prima di estrarre» i numeri si scelgono e il bottone sotto estrae. */
-.nte-prova .nte-estrai button[aria-pressed="false"]:not(:disabled) { background: var(--nte-superficie); color: var(--nte-accento-testo); }
-.nte-prova .nte-estrai button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--nte-carta), 0 0 0 4px var(--nte-accento); }
-.nte-prova .nte-conferma-estrai { margin-top: 2px; }
 
 .nte .nte-quanti { display: flex; gap: 6px; }
 
@@ -1735,7 +1869,6 @@
   background: var(--nte-superficie);
 }
 
-.nte-prova .nte-mano-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
 .nte .nte-gettoni-estratti { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .nte .nte-separatore-rischio {
@@ -1753,13 +1886,7 @@
 .nte .nte-esito strong { font-family: var(--nte-font-titoli); font-size: 22px; text-transform: uppercase; letter-spacing: .04em; }
 .nte .nte-avviso-forte { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--nte-rosso); color: #FFFFFF; font-weight: 600; font-size: 13.5px; }
 .nte .nte-narratore { margin: 0; font-size: 13.5px; font-weight: 600; }
-.nte-prova .nte-usi { display: flex; flex-direction: column; gap: 6px; }
-.nte-prova .nte-etichetta-nota { font-family: var(--nte-font); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--nte-tenue); }
-.nte-prova .nte-uso { display: flex; align-items: center; gap: 10px; }
-.nte-prova .nte-uso select { flex: 1; height: 32px; }
-.nte-prova .nte-nota-esito { margin: 0; font-size: 13px; padding-left: 10px; border-left: 3px solid var(--nte-accento); }
 .nte .nte-comandi-mano { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-.nte-prova .nte-chiusa { align-items: flex-start; }
 
 /* ---------------------------------------------------------------- */
 /* Sacchetto libero e gettoni del narratore                          */
@@ -2482,3 +2609,36 @@
   .nte-libreria .nte-libreria-elenco { border-right: 0; }
   .nte-libreria .nte-libreria-dettaglio { grid-column: 2; border-top: 1px solid var(--nte-linea); }
 }
+
+/* ---------------------------------------------------------------- */
+/* Bottoni che vanno a capo                                          */
+/* ---------------------------------------------------------------- */
+
+/* Foundry dà a ogni bottone un'altezza fissa. Con la A grande, un nome lungo o una colonna stretta
+   il testo va a capo: questi bottoni si allungano invece di schiacciarlo o farlo uscire. */
+.nte-eroe .nte-stato,
+.nte-eroe .nte-avanti,
+.nte-eroe .nte-sezione-apri,
+.nte-eroe .nte-guida-intro .nte-secondario { height: auto; min-height: 32px; padding-top: 4px; padding-bottom: 4px; }
+.nte-eroe .nte-famiglia { height: auto; min-height: 34px; padding-top: 4px; padding-bottom: 4px; }
+.nte-eroe .nte-annulla .nte-secondario,
+.nte-sfida .nte-usa,
+.nte .nte-prove .nte-usa { height: auto; min-height: 30px; padding-top: 4px; padding-bottom: 4px; }
+.nte-sfida .nte-aggiungi { height: auto; min-height: 32px; }
+.nte-eroe .nte-fase-strumenti .nte-caso { height: auto; min-height: 36px; }
+.nte-eroe .nte-mappa-voce,
+.nte-eroe .nte-come-voce,
+.nte-eroe .nte-ruolo,
+.nte-eroe .nte-base,
+.nte-eroe .nte-somiglia-ruolo,
+.nte-eroe .nte-concludi,
+.nte-eroe .nte-quanti-voce,
+.nte-eroe .nte-passo-altri,
+.nte-eroe button.nte-esagono-simbolo,
+.nte-sfida .nte-esempio-voce,
+.nte-sfida .nte-passo-bottone,
+.nte-sfida .nte-sfida-tipo,
+.nte-libreria .nte-libreria-carta,
+.nte-libreria .nte-libreria-tipo,
+.nte.nte-chat-richiesta .nte-affronta { height: auto; }
+

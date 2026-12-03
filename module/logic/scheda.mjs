@@ -52,6 +52,7 @@ export function esagoni(alveare, o) {
       testo: e.testo,
       tag,
       aperto,
+      inGioco,
       piu: valido,
       disabilitato: !o.modifica && !(pieno && o.puoProvare),
       label: pieno ? `${tag}: ${e.testo}` : `${tag}, ${stato}`,

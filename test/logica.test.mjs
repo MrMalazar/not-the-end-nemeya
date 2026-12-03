@@ -717,3 +717,132 @@ test("simboli: la finestra di scelta, poi la scelta ripulita e applicata", () =>
   assert.equal(tutti[2].coloreSimbolo, "", "gli esagoni vuoti restano vuoti");
   assert.equal(V.conSimbolo(alv, 3, { simbolo: "lotta", colore: "", perTutti: false })[3].simbolo, "", "niente simbolo senza tratto");
 });
+
+/* La prova dentro la scheda */
+
+const PR = await import("../module/logic/prova.mjs");
+const sequenza = valori => { let k = 0; return () => valori[k++ % valori.length]; };
+const sysProva = (extra = {}) => ({
+  alveare: alveareDi([[0, "Cuoco"], [1, "Svelta"], [7, "Cucinare"], [8, "Fiutare"]]),
+  sventure: [{ nome: "Ferita", gettoni: 2 }, { nome: "", gettoni: 1 }],
+  cicatrici: [{ nome: "Ho perso tutto" }],
+  adrenalina: false,
+  confusione: false,
+  ...extra
+});
+
+test("prova: di serie la compone chi gioca; una richiesta del narratore la precompila", () => {
+  const libera = PR.nuova();
+  assert.equal(libera.fase, "componi");
+  assert.equal(libera.difficolta, null, "la difficoltà si sceglie con un clic");
+  assert.equal(libera.pericolo, 0);
+  assert.equal(libera.dalNarratore, false);
+  const r = PR.nuova({ obiettivo: "Entrare nel castello", difficolta: 4, pericolo: 2 });
+  assert.deepEqual([r.obiettivo, r.difficolta, r.pericolo, r.dalNarratore], ["Entrare nel castello", 4, 2, true]);
+  const strana = PR.nuova({ difficolta: 9, pericolo: 7 });
+  assert.deepEqual([strana.difficolta, strana.pericolo], [null, 0]);
+});
+
+test("prova: tratti, voci, contatori e scelte si cambiano solo mentre si compone", () => {
+  let s = PR.nuova();
+  s = PR.alternaTratto(s, 0);
+  s = PR.alternaTratto(s, 7);
+  s = PR.alternaTratto(s, 0);
+  assert.deepEqual(s.tratti, [7]);
+  s = PR.alternaVoce(s, "sventura", 0);
+  s = PR.alternaVoce(s, "cicatrice", 0);
+  assert.deepEqual([s.sventure, s.cicatrici], [[0], [0]]);
+  s = PR.contatore(s, "aiuti", 1);
+  s = PR.contatore(s, "ostacoli", -1);
+  s = PR.contatore(s, "inventato", 1);
+  assert.deepEqual([s.aiuti, s.ostacoli, s.inventato], [1, 0, undefined]);
+  s = PR.difficolta(s, "3");
+  s = PR.difficolta(s, 8);
+  s = PR.pericolo(s, "2");
+  s = PR.quanti(s, 2);
+  assert.deepEqual([s.difficolta, s.pericolo, s.quanti], [3, 2, 2]);
+  assert.equal(PR.quanti(s, 2).quanti, null, "un secondo clic sullo stesso numero lo toglie");
+  assert.equal(PR.alternaTratto(s, 1).quanti, null, "cambiare il sacchetto toglie il numero scelto");
+  const mano = { ...s, fase: "mano" };
+  assert.equal(PR.alternaTratto(mano, 1), mano);
+  assert.equal(PR.difficolta(mano, 5), mano);
+});
+
+test("prova: il sacchetto conta tratti, rafforzati, difficoltà, sventure, cicatrici e aiuti", () => {
+  const sys = sysProva();
+  sys.alveare[1].rafforzato = true;
+  const s = { ...PR.nuova(), tratti: [0, 1, 7, 3], sventure: [0], cicatrici: [0], aiuti: 1, ostacoli: 2, difficolta: 3 };
+  const c = PR.contaSacchetto(PR.parametri(s, sys), tr);
+  assert.deepEqual([c.bianchi, c.neri, c.casuali], [3 + 1 + 1, 3 + 2 + 1 + 2, 0], "il tratto 3 è vuoto e non conta");
+  assert.equal(PR.contaSacchetto(PR.parametri({ ...s, difficolta: null }, sys), tr).neri, 5, "senza difficoltà nessun ● di difficoltà");
+  const confuso = PR.contaSacchetto(PR.parametri(s, sysProva({ confusione: true })), tr);
+  assert.deepEqual([confuso.bianchi, confuso.casuali], [1, 3], "con la confusione i tratti pescano a caso");
+});
+
+test("prova: i passi in fila, il bottone dice cosa manca e poi cosa fa", () => {
+  const sys = sysProva();
+  let ctx = PR.contesto(PR.nuova(), sys, { t: tr });
+  assert.ok(ctx.passoTratti && !ctx.passoDifficolta && !ctx.passoEstrai && !ctx.puoEstrarre);
+  assert.equal(ctx.etichettaEstrai, "NTE.Prova.Passo.ScegliDifficolta");
+  let s = PR.alternaTratto(PR.nuova(), 0);
+  ctx = PR.contesto(s, sys, { t: tr });
+  assert.ok(ctx.fattoTratti && ctx.passoDifficolta);
+  s = PR.difficolta(s, 2);
+  ctx = PR.contesto(s, sys, { t: tr });
+  assert.ok(ctx.passoEstrai && ctx.fattoDifficolta && !ctx.puoEstrarre);
+  assert.equal(ctx.etichettaEstrai, "NTE.Prova.EstraiScegli");
+  assert.deepEqual(ctx.scelte.map(x => x.disabilitato), [false, false, false, true], "1 ○ e 2 ●: si estraggono al massimo 3 gettoni");
+  assert.ok(ctx.scelte.every(x => x.prob === ""), "le probabilità solo se l'opzione è attiva");
+  s = PR.quanti(s, 2);
+  ctx = PR.contesto(s, sys, { t: tr, probabilita: true });
+  assert.ok(ctx.puoEstrarre);
+  assert.equal(ctx.etichettaEstrai, 'NTE.Prova.Estrai:{"n":2}');
+  assert.equal(ctx.scelte[1].prob, "67%");
+  assert.equal(PR.contesto(PR.quanti(s, 1), sys, { t: tr }).etichettaEstrai, 'NTE.Prova.Passo.EstraiUno:{"n":1}');
+  const adr = PR.contesto({ ...s, quanti: null }, sysProva({ adrenalina: true }), { t: tr });
+  assert.equal(adr.quanti, 3, "con l'adrenalina il numero è obbligato (qui tutti e 3)");
+  assert.deepEqual(adr.scelte.map(x => x.disabilitato), [true, true, false, true]);
+});
+
+test("prova: si estrae solo con la difficoltà; poi rischio e chiusura", () => {
+  const sys = sysProva();
+  sys.alveare[1].rafforzato = true;
+  let s = { ...PR.nuova(), tratti: [0, 1], cicatrici: [0] };
+  assert.equal(PR.estrai(s, sys, 2, sequenza([0])).fase, "componi", "senza difficoltà non si estrae");
+  s = PR.difficolta(s, 2);
+  // Sacchetto: 3 ○ (2 tratti + 1 rafforzato), 3 ● (difficoltà 2 + cicatrice). Con rng 0 si pesca sempre il primo.
+  const m = PR.estrai(s, sys, 2, sequenza([0]));
+  assert.equal(m.fase, "mano");
+  assert.deepEqual(m.primi, ["bianco", "bianco"]);
+  assert.deepEqual(m.trattiUsati, [0, 1]);
+  const ctx = PR.contesto(m, sys, { t: tr });
+  assert.ok(ctx.esito.riuscita && ctx.passoRischio && ctx.puoRischiare);
+  assert.equal(ctx.usiBianchi.length, 1, "il primo ○ fa riuscire la prova, il secondo si spende");
+  assert.equal(ctx.numeroSpendi, 6);
+  const rischio = PR.rischia(m, sequenza([0.99]));
+  assert.equal(rischio.primi.length + rischio.extra.length, 5);
+  assert.equal(PR.rischia(rischio, sequenza([0])), rischio, "si rischia una volta sola");
+  const e = PR.esito(rischio, tr);
+  assert.equal(e.ignorati, Math.min(e.c.neri, 1), "una cicatrice in gioco fa ignorare 1 ●");
+
+  const conRafforzo = { ...m, usiBianchi: ["rafforza:0"] };
+  const fine = PR.chiudi(conRafforzo, sys, "Bruno", tr);
+  assert.equal(fine.stato.fase, "chiusa");
+  assert.equal(fine.update["system.alveare"][1].rafforzato, false, "il ○ del tratto rafforzato è finito nel sacchetto");
+  assert.equal(fine.update["system.alveare"][0].rafforzato, true);
+  assert.equal(fine.update["system.adrenalina"], false);
+  assert.deepEqual(fine.dati.rafforzati, ["Cuoco"]);
+  assert.equal(fine.dati.riuscita, true);
+  assert.equal(fine.alNarratore, 0);
+
+  const nera = { ...PR.difficolta({ ...PR.nuova(), tratti: [7] }, 3), quanti: 3 };
+  const mn = PR.estrai(nera, sys, 3, sequenza([0.99]));
+  assert.deepEqual(mn.primi, ["nero", "nero", "nero"]);
+  const spesa = PR.chiudi({ ...mn, usiNeri: ["sventura", "adrenalina", "adrenalina"] }, sys, "Bruno", tr);
+  assert.equal(spesa.dati.riuscita, false);
+  assert.equal(spesa.update["system.adrenalina"], true);
+  assert.equal(spesa.dati.sventure, 1);
+  assert.equal(spesa.alNarratore, 1, "la seconda adrenalina diventa una complicazione al narratore");
+  assert.deepEqual(spesa.update["system.sventure"].at(-1), { nome: "", gettoni: 1 });
+});
+

@@ -1,7 +1,7 @@
 # Not the End · Nemeya
 
 Sistema per Foundry VTT (versioni 13 e 14) per **Not the End**, il gioco di ruolo di Claudio Pustorino pubblicato da Fumble GDR.
-Non è un prodotto ufficiale. Versione 0.9.0, in prova.
+Non è un prodotto ufficiale. Versione 0.10.0, in prova.
 
 ## Installazione
 
@@ -19,20 +19,20 @@ A mano: scarica `system.zip` dall'ultimo rilascio ed estrailo in `Data/systems/n
 | --- | --- |
 | Scheda dell'eroe | Alveare di 19 esagoni, frase, per cosa rischia, ritratto, risorse, sventure, adrenalina, confusione, cicatrici, tratti rafforzati (bollino «○ +1»); qualità tinte con doppio bordo, abilità a contorno; il colore scelto tinge tutta la scheda, che si adatta alla larghezza della finestra |
 | Simboli | Sotto la parola di ogni tratto un piccolo simbolo (62 icone di Game Icons), trovato dalle parole: verbi per le abilità, nomi per gli archetipi, aggettivi per le qualità. Il colore viene da quello dell'eroe, smorzato; in Modifica un clic sul simbolo apre la scelta: dalle parole, nessuno o uno dei 62, divisi per parola di «Come te la cavi?», e il colore, per quel tratto o per tutti, con l'anteprima dell'esagono. Se il tratto cambia e vuol dire altro, il simbolo torna quello trovato dalle parole |
-| Modi | Gioco: un clic su un tratto lo mette nella prova. Modifica: si scrive direttamente negli esagoni |
+| Modi | Gioco: un clic su un tratto apre la prova nella scheda o ve lo aggiunge. Modifica: si scrive direttamente negli esagoni |
 | Ricomincia | Svuota le parti scelte della scheda (alveare, frase e rischio, risorse, segni, aspetto) per rifarla, con annulla subito dopo; dalla creazione guidata, dal bottone accanto a Gioco e Modifica o dal menu della finestra |
 | Creazione guidata | Bottone nell'intestazione della scheda: sei fasi una sotto l'altra (che storia giocate, cosa vuoi fare, come te la cavi, il tuo ruolo, l'alveare, frase risorse e nome) e la fine con Concludi. Ogni fase dice cosa fare e perché, e finisce con un bottone per la fase dopo. In alto resta una mappa delle fasi con quello che hai scelto o scritto in ognuna; un clic porta alla fase. Un esagono o un campo cliccato sulla scheda porta la guida alla sua fase, con i consigli e le parole per quel campo. Eroi d'esempio, ambientazioni, parole del manuale e varianti stanno nella loro fase, in riquadri da aprire |
 | Ruoli | Sei generi (fantasy, fantascienza, mondo reale, storico, horror, fiaba), dieci categorie di una parola per genere, una decina di ruoli base per categoria (785 in tutto, come cuoco, mago, hacker, pirata) e le loro sfumature: 5851 ruoli. Ogni sfumatura è un eroe di base (archetipo, 3 qualità, 4 abilità) da usare intero, con annulla, o parola per parola. I ruoli che valgono per tutti hanno due forme (Borsaiolo / Borsaiola) e la forma scelta decide nome e qualità. Nella fase 3 «Come te la cavi?» (Forza, Astuzia, Testa, Parole, Mani, Dono, Istinto) lascia i ruoli base che usano le parole scelte, prima quelli che le usano di più; nella fase 4 la ricerca su tutto il genere mostra le sfumature trovate sotto il loro ruolo base; nella fase 5 «Somiglia a» propone i ruoli vicini a quello che c'è già nell'alveare, con i tratti per completarli. I ruoli sono proposte scritte per il sistema; le parole del manuale e di Echoes restano accanto, con le fonti |
-| Dimensione | Tre misure per giocatore, piccola, media e grande, dalle tre A nell'intestazione di ogni finestra o dalle impostazioni |
-| Prova | Obiettivo, difficoltà, pericolo, tratti, sventure e cicatrici in gioco, aiuti e ostacoli, prova di gruppo; si estrae con un clic da 1 a 4 (oppure, con l'opzione «Conferma prima di estrarre», si sceglie il numero e si conferma), poi rischio fino a 5, spesa dei gettoni, riepilogo in chat |
+| Dimensione | Tre misure per giocatore, piccola, media e grande, dalle tre A nell'intestazione di ogni finestra o dalle impostazioni; i bottoni crescono con il testo, così con la A grande niente si schiaccia |
+| Prova | Dentro la scheda, al posto della colonna, senza finestre: la compone chi gioca in tre passi. 1. Tratti: un clic sugli esagoni (ognuno mostra il suo ○), più sventure, cicatrici, aiuti, ostacoli e prova di gruppo. 2. Difficoltà e pericolo con un clic. 3. Estrai: il sacchetto disegnato, il numero di gettoni da 1 a 4 e il bottone «Estrai N gettoni», che resta in fondo alla vista. Poi cosa è uscito, rischio fino a 5, spesa dei gettoni, riepilogo in chat. L'obiettivo si scrive nel titolo |
 | Sfida (PNG) | Scheda del narratore. Gioco: prove con gettoni di difficoltà e bollino del pericolo, «Usa» su ogni prova, sventure e complicazioni, regole speciali, fonte. Modifica: creazione guidata in sette passi (le domande del manuale), con esempi cliccabili presi dalle sfide raccolte dello stesso tipo |
 | Libreria delle sfide | 81 sfide dal manuale e da Echoes, divise per tipo, filtrabili per genere e con la ricerca; «Usa» manda una prova in chat, «Crea la sfida» la mette tra gli attori, oppure la copia nella scheda da cui si è aperta |
-| Richiesta di prova | «Usa» manda la prova in chat; chi gioca la apre con «Affronta», già compilata per il suo eroe |
+| Richiesta di prova | «Usa» manda la prova in chat; con «Affronta» chi gioca apre la scheda del suo eroe con la prova già compilata (obiettivo, difficoltà, pericolo) e sceglie i tratti |
 | Sacchetto libero | Estrazione a mano con il rischio, visibile a tutti, al narratore o solo a sé |
 | Gettoni del narratore | I ● del rischio e delle complicazioni, da spendere sugli eroi |
 
 Nella barra dei controlli in alto a sinistra c'è il gruppo **Nemeya**, con il marchio come icona: prova del mio eroe, sacchetto libero e, per il narratore, i gettoni del narratore e la libreria delle sfide.
-Da una macro: `game.nte.prova(attore)`, `game.nte.sacchetto()`, `game.nte.gettoni()`, `game.nte.sfide()`.
+Da una macro: `game.nte.prova(attore)` (apre la scheda con la prova), `game.nte.sacchetto()`, `game.nte.gettoni()`, `game.nte.sfide()`.
 
 ## Sviluppo
 
