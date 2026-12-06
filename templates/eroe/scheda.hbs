@@ -73,14 +73,8 @@
         {{#if aperto}}
         <span class="nte-esagono-tag">{{tag}}</span>
         <input type="text" class="nte-esagono-input" id="{{idInput}}" data-esagono-input="{{i}}" value="{{testo}}" aria-label="{{etichettaTipo}}" placeholder="{{localize 'NTE.Esagono.Scrivi'}}">
-        {{!-- Le azioni di un tratto già scritto stanno fuori dall'esagono, sotto il tratto aperto: dentro l'esagono un clic fa una cosa sola. --}}
-        {{#if testo}}
-        <div class="nte-esagono-barra {{barraLato}}" role="toolbar" aria-label="{{localize 'NTE.Esagono.Azioni'}}">
-          <button type="button" class="nte-barra-voce{{#if rafforzato}} attiva{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{#if rafforzato}}true{{else}}false{{/if}}" title="{{etichettaRafforzo}}"><span class="nte-rafforzo-gettone" aria-hidden="true"></span>{{#if rafforzato}}{{localize "NTE.Rafforzo.Rafforzato"}}{{else}}{{localize "NTE.Rafforzo.Rafforza"}}{{/if}}</button>
-          <button type="button" class="nte-barra-voce" data-action="simbolo" data-indice="{{i}}" title="{{etichettaSimbolo}}">{{#if simbolo}}<span class="nte-barra-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-hidden="true">{{{simbolo}}}</span>{{else}}<i class="fa-solid fa-shapes" inert></i>{{/if}}{{localize "NTE.Simbolo.Simbolo"}}</button>
-        </div>
-        {{/if}}
         {{else}}
+        {{!-- Un clic: in Gioco il tratto entra nella prova, in Modifica si scrive. Tasto destro: il menu per modificarlo. --}}
         <button type="button" class="nte-esagono-btn" data-action="esagono" data-indice="{{i}}" aria-label="{{label}}" {{#if disabilitato}}disabled{{/if}}>
           <span class="nte-esagono-tag">{{tag}}</span>
           <span class="nte-esagono-testo">{{testo}}</span>

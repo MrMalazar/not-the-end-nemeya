@@ -1,4 +1,4 @@
-import { SISTEMA, NTE, percorso, precarica, t } from "./config.mjs";
+import { SISTEMA, NTE, percorso, precarica, t, gettoniHtml } from "./config.mjs";
 import { EroeData } from "./data/eroe.mjs";
 import { SfidaData } from "./data/sfida.mjs";
 import { EroeSheet, apriProva } from "./sheets/eroe-sheet.mjs";
@@ -10,6 +10,8 @@ import { DIMENSIONI, aggiornaDimensioni } from "./apps/dimensione.mjs";
 
 Hooks.once("init", () => {
   CONFIG.NTE = NTE;
+  // {{nteGettoni testo}}: i ○ e i ● dei testi disegnati come gettoni.
+  globalThis.Handlebars?.registerHelper("nteGettoni", testo => new Handlebars.SafeString(gettoniHtml(testo, { bianco: t("NTE.Gettone.Bianco"), nero: t("NTE.Gettone.Nero") })));
   CONFIG.Actor.dataModels.eroe = EroeData;
   CONFIG.Actor.dataModels.sfida = SfidaData;
 

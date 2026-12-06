@@ -8,6 +8,7 @@ import * as S from "./sacchetto.mjs";
 
 const DIFFICOLTA = [1, 2, 3, 4, 5, 6];
 const PERICOLI = [0, 4, 3, 2, 1];
+const CLASSI_PERICOLO = { 0: "niente", 4: "poco", 3: "abbastanza", 2: "molto", 1: "estremo" };
 const CONTATORI = ["aiuti", "ostacoli", "partecipanti", "intralci"];
 
 /**
@@ -34,7 +35,6 @@ export function nuova(r = null) {
     partecipanti: 0,
     intralci: 0,
     aiutoConfuso: false,
-    altriAperti: false,
     adrenalina: false,
     confusione: false,
     composizione: null,
@@ -74,6 +74,23 @@ export function pericolo(s, v) {
   const n = Number(v);
   if (s.fase !== "componi" || !PERICOLI.includes(n)) return s;
   return { ...s, pericolo: n };
+}
+
+/** Prova cruciale, prova di gruppo, aiuti confusi: un clic accende, un altro spegne. */
+export function opzione(s, chiave) {
+  if (s.fase !== "componi" || !["cruciale", "gruppo", "aiutoConfuso"].includes(chiave)) return s;
+  return { ...s, [chiave]: !s[chiave], quanti: chiave === "cruciale" ? s.quanti : null };
+}
+
+/** Dopo l'estrazione: come si spende il gettone k (○ in più o ● uscito). Se si è rischiato, i ● li spende il narratore. */
+export function uso(s, colore, k, valore) {
+  const n = Number(k);
+  if (s.fase !== "mano" || !Number.isInteger(n) || n < 0 || n > 20) return s;
+  const campo = colore === "nero" ? "usiNeri" : "usiBianchi";
+  if (campo === "usiNeri" && s.rischiato) return s;
+  const usi = [...s[campo]];
+  usi[n] = String(valore ?? "");
+  return { ...s, [campo]: usi };
 }
 
 /** Quanti gettoni estrarre: un secondo clic sullo stesso numero lo toglie. */
@@ -190,19 +207,26 @@ export function contesto(s, sys, o = {}) {
     chiusa,
     difficolta: DIFFICOLTA.map(v => ({ valore: v, titolo: t(`NTE.Difficolta.${v}`), scelta: v === s.difficolta })),
     nomeDifficolta: conDifficolta ? t(`NTE.Difficolta.${s.difficolta}`) : "",
-    pericoli: PERICOLI.map(v => ({ valore: v, etichetta: v ? `${v} ●` : t("NTE.Prova.Passo.PericoloNo"), titolo: t(`NTE.Pericolo.${v}`), scelta: v === s.pericolo })),
+    // Il pericolo a parole, come nella scheda della sfida: quanti ● fanno uscire di scena.
+    pericoli: PERICOLI.map(v => ({
+      valore: v,
+      parola: t(`NTE.PericoloBreve.${v}`),
+      sotto: v ? t("NTE.Sfida.EsciBreve", { n: v }) : t("NTE.Sfida.Sicura"),
+      classe: CLASSI_PERICOLO[v],
+      titolo: t(`NTE.Pericolo.${v}`),
+      scelta: v === s.pericolo
+    })),
+    descrizionePericolo: s.pericolo ? t("NTE.Prova.EsciCon", { n: s.pericolo }) : "",
     scelti,
     sventure,
     cicatrici,
-    altriAperti: s.altriAperti || !!(s.aiuti || s.ostacoli || s.gruppo),
-    altriConta: s.aiuti + s.ostacoli + (s.gruppo ? s.partecipanti + s.intralci : 0),
     contatori: [
-      { chiave: "aiuti", etichetta: t("NTE.Prova.Aiuti"), valore: s.aiuti, segno: "○" },
-      { chiave: "ostacoli", etichetta: t("NTE.Prova.Ostacoli"), valore: s.ostacoli, segno: "●" }
+      { chiave: "aiuti", etichetta: t("NTE.Prova.Aiuti"), valore: s.aiuti, colore: "bianco" },
+      { chiave: "ostacoli", etichetta: t("NTE.Prova.Ostacoli"), valore: s.ostacoli, colore: "nero" }
     ],
     contatoriGruppo: [
-      { chiave: "partecipanti", etichetta: t("NTE.Prova.Partecipanti"), valore: s.partecipanti, segno: "○" },
-      { chiave: "intralci", etichetta: t("NTE.Prova.Intralci"), valore: s.intralci, segno: "●" }
+      { chiave: "partecipanti", etichetta: t("NTE.Prova.Partecipanti"), valore: s.partecipanti, colore: "bianco" },
+      { chiave: "intralci", etichetta: t("NTE.Prova.Intralci"), valore: s.intralci, colore: "nero" }
     ],
     sacchetto: { ...c, ...figure(c) },
     adrenalina,
@@ -286,8 +310,8 @@ function contestoMano(s, alv, t) {
   return {
     gettoni: [...s.primi, ...s.extra].map((g, j) => ({ bianco: g === S.BIANCO, rischio: j >= s.primi.length, primoRischio: j === s.primi.length && s.extra.length > 0 })),
     esito: e,
-    usiBianchi: usiBianchi.map((u, j) => ({ k: j, opzioni: opzioniBianco(j) })),
-    usiNeri: usiNeri.map((u, j) => ({ k: j, opzioni: opzioniNero(j) })),
+    usiBianchi: usiBianchi.map((u, j) => ({ k: j, n: j + 1, opzioni: opzioniBianco(j) })),
+    usiNeri: usiNeri.map((u, j) => ({ k: j, n: j + 1, opzioni: opzioniNero(j) })),
     puoRischiare: S.puoRischiare(s.primi, s.resto, s.rischiato),
     quantiRischio: k,
     rischioBloccato: !s.rischiato && s.resto.length < k,
@@ -362,6 +386,7 @@ export function chiudi(s, sys, nome, t = k => k) {
   if (sventure) update["system.sventure"] = [...(sys.sventure || []).map(v => ({ ...v })), { nome: "", gettoni: sventure }];
 
   const segni = arr => arr.map(g => (g === S.BIANCO ? "○" : "●")).join(" ");
+  const colori = arr => arr.map(g => (g === S.BIANCO ? "bianco" : "nero"));
   const dati = {
     eroe: nome,
     obiettivo: s.obiettivo.trim(),
@@ -371,8 +396,12 @@ export function chiudi(s, sys, nome, t = k => k) {
     tratti: s.trattiUsati.map(i => alv[i]?.testo).filter(Boolean),
     sacchetto: t("NTE.Chat.Sacchetto", { b: s.composizione.bianchi, n: s.composizione.neri }),
     casuali: s.composizione.casuali.length,
+    bianchi: s.composizione.bianchi,
+    neri: s.composizione.neri,
     primi: segni(s.primi),
     extra: segni(s.extra),
+    primiG: colori(s.primi),
+    extraG: colori(s.extra),
     rischiato: s.rischiato,
     riuscita: e.riuscita,
     esce: e.esce,

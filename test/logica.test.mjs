@@ -665,9 +665,6 @@ test("simboli: l'esagono mostra quello trovato, quello scelto o nessuno, piccolo
   assert.doesNotMatch(es[7].classi, /con-simbolo/);
   assert.equal(es[8].simbolo, "", "parola senza simbolo");
   assert.equal(es[2].simbolo, "", "esagono vuoto");
-  const mod = V.esagoni(alv, { ...o, modifica: true });
-  assert.equal(mod[7].etichettaSimbolo, "NTE.Simbolo.Aggiungi");
-  assert.ok(mod[0].etichettaSimbolo.startsWith("NTE.Simbolo.Cambia"));
   assert.equal(V.esagoni(alv, { ...o, simboli: false })[0].simbolo, "");
 });
 
@@ -719,6 +716,7 @@ test("simboli: la finestra di scelta, poi la scelta ripulita e applicata", () =>
 /* La prova dentro la scheda */
 
 const PR = await import("../module/logic/prova.mjs");
+const C = await import("../module/config.mjs");
 const sequenza = valori => { let k = 0; return () => valori[k++ % valori.length]; };
 const sysProva = (extra = {}) => ({
   alveare: alveareDi([[0, "Cuoco"], [1, "Svelta"], [7, "Cucinare"], [8, "Fiutare"]]),
@@ -853,8 +851,40 @@ test("esagoni: dentro l'esagono un clic fa una cosa sola; il +1 si vede solo sui
   assert.match(es[1].classi, /rafforzato/);
   assert.match(es[1].label, /NTE\.Rafforzo\.Rafforzato/, "chi usa un lettore di schermo sente che è rafforzato");
   assert.equal(es[18].aperto, true);
-  assert.equal(es[18].barraLato, "sopra", "per l'esagono più in basso la barra sta sopra");
-  assert.deepEqual([es[10].barraLato, es[8].barraLato, es[1].barraLato, es[9].barraLato, es[11].barraLato], ["sinistra", "sinistra", "", "destra", "destra"], "verso il bordo dell'alveare la barra si allinea al lato dell'esagono");
-  assert.equal("puoRafforzare" in es[0] || "sceltaSimbolo" in es[0], false);
+  assert.equal("barraLato" in es[0] || "etichettaRafforzo" in es[0] || "etichettaSimbolo" in es[0], false, "niente più barra");
+  // Dal menu del tasto destro si scrive nel tratto anche in Gioco.
+  const gioco = V.esagoni(alv, { t: tr, idBase: "e", modifica: false, aperto: 0 });
+  assert.equal(gioco[0].aperto, true);
+  assert.equal(gioco[1].aperto, false);
+});
+
+test("prova: cruciale, gruppo e aiuti confusi sono interruttori; la spesa si sceglie gettone per gettone", () => {
+  let s = { ...PR.nuova(), quanti: 2 };
+  s = PR.opzione(s, "cruciale");
+  assert.deepEqual([s.cruciale, s.quanti], [true, 2], "la prova cruciale non cambia il sacchetto");
+  s = PR.opzione(s, "gruppo");
+  assert.deepEqual([s.gruppo, s.quanti], [true, null], "la prova di gruppo sì");
+  assert.equal(PR.opzione(s, "gruppo").gruppo, false);
+  assert.equal(PR.opzione(s, "inventata"), s);
+  const sys = sysProva();
+  const m = PR.estrai({ ...PR.difficolta(PR.alternaTratto(PR.nuova(), 0), 2), quanti: 3 }, sys, 3, sequenza([0.99, 0.99, 0]));
+  assert.equal(PR.opzione(m, "cruciale"), m, "dopo l'estrazione non si cambia");
+  const neri = m.primi.filter(g => g === "nero").length;
+  assert.ok(neri >= 1);
+  const u = PR.uso(m, "nero", 0, "sventura");
+  assert.equal(u.usiNeri[0], "sventura");
+  assert.equal(PR.contesto(u, sys, { t: tr }).usiNeri[0].opzioni.find(o => o.scelto).valore, "sventura");
+  assert.equal(PR.uso(m, "nero", -1, "sventura"), m);
+  assert.equal(PR.uso({ ...m, rischiato: true }, "nero", 0, "sventura").usiNeri.length, 0, "se si rischia i ● li spende il narratore");
+  const ctx = PR.contesto({ ...PR.nuova(), pericolo: 3 }, sys, { t: tr });
+  assert.deepEqual(ctx.pericoli.map(p => p.classe), ["niente", "poco", "abbastanza", "molto", "estremo"]);
+  assert.equal(ctx.pericoli.find(p => p.scelta).sotto, 'NTE.Sfida.EsciBreve:{"n":3}', "ogni pericolo dice con quanti ● si esce di scena");
+  assert.equal(ctx.descrizionePericolo, 'NTE.Prova.EsciCon:{"n":3}');
+  assert.deepEqual(ctx.contatori.map(c => c.colore), ["bianco", "nero"], "aiuti ○, ostacoli ●");
+});
+
+test("gettoni nei testi: i segni ○ e ● diventano gettoni disegnati, il resto resta testo", () => {
+  const h = C.gettoniHtml("2 ○ e <b>1</b> ●", { bianco: "bianco", nero: "nero" });
+  assert.equal(h, '2 <span class="nte-gettone bianco mini" role="img" aria-label="bianco"></span> e &lt;b&gt;1&lt;/b&gt; <span class="nte-gettone nero mini" role="img" aria-label="nero"></span>');
 });
 

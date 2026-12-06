@@ -112,6 +112,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       esagono: EroeSheet.#onEsagono,
       rafforzo: EroeSheet.#onRafforzo,
       simbolo: EroeSheet.#onSimbolo,
+      modificaTratto: EroeSheet.#onModificaTratto,
+      svuota: EroeSheet.#onSvuota,
       ritratto: EroeSheet.#onRitratto,
       colore: EroeSheet.#onColore,
       stato: EroeSheet.#onStato,
@@ -119,7 +121,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       provaTratto: EroeSheet.#onProvaTratto,
       provaVoce: EroeSheet.#onProvaVoce,
       provaContatore: EroeSheet.#onProvaContatore,
-      provaAltri: EroeSheet.#onProvaAltri,
+      provaOpzione: EroeSheet.#onProvaOpzione,
+      provaUso: EroeSheet.#onProvaUso,
       provaDifficolta: EroeSheet.#onProvaDifficolta,
       provaPericolo: EroeSheet.#onProvaPericolo,
       provaQuanti: EroeSheet.#onProvaQuanti,
@@ -217,7 +220,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const alv = A.normalizza(sys.alveare);
     if (this._modo === null) this._modo = this.isEditable && !alv.some(e => e.testo) ? "modifica" : "gioco";
     const modifica = this.isEditable && this._modo === "modifica";
-    if (!modifica) this._aperto = null;
+    if (!this.isEditable) this._aperto = null;
     const guida = this.isEditable && this._guida;
     const accento = sys.colore || NTE.coloreDiSerie;
     const isGM = game.user.isGM;
@@ -323,6 +326,14 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     };
   }
 
+  async _onFirstRender(context, options) {
+    await super._onFirstRender?.(context, options);
+    const CM = foundry.applications?.ux?.ContextMenu;
+    if (CM && this.isEditable) {
+      new (CM.implementation ?? CM)(this.element, ".nte-esagono-btn", this.#vociEsagono(), { fixed: true, jQuery: false });
+    }
+  }
+
   async _onRender(context, options) {
     await super._onRender(context, options);
     // Il colore dell'eroe vale per tutta la finestra: intestazione, sfondo, alveare, guida.
@@ -385,11 +396,6 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   }
 
   #ascoltaScheda(html) {
-    if (Number.isInteger(this._fuocoSu)) {
-      const j = this._fuocoSu;
-      this._fuocoSu = null;
-      requestAnimationFrame(() => html.querySelector(`[data-action="esagono"][data-indice="${j}"]`)?.focus({ preventScroll: true }));
-    }
     const inp = html.querySelector("[data-esagono-input]");
     if (inp) {
       const i = Number(inp.dataset.esagonoInput);
@@ -405,21 +411,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
         }
       });
       inp.addEventListener("change", ev => ev.stopPropagation());
-      // Il tratto resta aperto finché il fuoco non esce dall'esagono: la sua barra ne fa parte.
-      const box = inp.closest(".nte-esagono");
-      box?.addEventListener("focusout", ev => {
-        if (!box.isConnected || (ev.relatedTarget && box.contains(ev.relatedTarget))) return;
-        this.#chiudiEsagono(i, inp.value, false);
-      });
-      const barra = box?.querySelector(".nte-esagono-barra");
-      if (barra) {
-        const bottoni = [...barra.querySelectorAll("button")];
-        // Un clic sulla barra (bottoni o bordo) non toglie il fuoco al testo: è il bottone a salvarlo e a chiudere il tratto.
-        barra.addEventListener("mousedown", ev => ev.preventDefault());
-        const aggiorna = () => { for (const b of bottoni) b.disabled = !inp.value.trim(); };
-        inp.addEventListener("input", aggiorna);
-        aggiorna();
-      }
+      // Uscendo dal campo il tratto si salva e si chiude.
+      inp.addEventListener("blur", () => this.#chiudiEsagono(i, inp.value, false));
       requestAnimationFrame(() => {
         if (!inp.isConnected) return;
         inp.focus();
@@ -457,26 +450,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
           el.blur();
         });
         el.addEventListener("change", ev => ev.stopPropagation());
-        continue;
       }
-      el.addEventListener("change", ev => {
-        ev.stopPropagation();
-        if (!["cruciale", "gruppo", "aiutoConfuso"].includes(k)) return;
-        this.#cambiaProva(s => (s.fase === "componi" ? { ...s, [k]: el.checked, quanti: k === "cruciale" ? s.quanti : null } : s));
-      });
-    }
-    for (const sel of html.querySelectorAll("[data-uso-bianco], [data-uso-nero]")) {
-      sel.addEventListener("change", ev => {
-        ev.stopPropagation();
-        const bianco = sel.dataset.usoBianco !== undefined;
-        const campo = bianco ? "usiBianchi" : "usiNeri";
-        const k = Number(bianco ? sel.dataset.usoBianco : sel.dataset.usoNero);
-        this.#cambiaProva(s => {
-          const usi = [...s[campo]];
-          usi[k] = sel.value;
-          return { ...s, [campo]: usi };
-        });
-      });
     }
   }
 
@@ -687,31 +661,69 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.#ridisegna();
   }
 
-  /**
-   * Un bottone della barra chiude il tratto aperto: il testo scritto fin lì vale come se si fosse premuto Invio.
-   * Restituisce l'alveare con quel testo e se è cambiato; se il tratto non era aperto, l'alveare com'è.
-   */
-  #chiudiPerAzione(i, event) {
-    const alv = A.normalizza(this.actor.system.alveare);
-    if (this._aperto !== i) return { alv, cambiato: false };
-    const inp = this.element?.querySelector(`[data-esagono-input="${i}"]`);
-    const testo = String(inp?.value ?? alv[i].testo).trim();
-    this._aperto = null;
-    // Da tastiera il fuoco torna sull'esagono quando la scheda si ridisegna.
-    if (event?.detail === 0) this._fuocoSu = i;
-    if (!testo || testo === alv[i].testo) return { alv, cambiato: false };
-    alv[i] = V.cambiaTesto(alv[i], testo, A.tipoDi(i));
-    return { alv, cambiato: true };
+  /** Menu del tasto destro: si scrive nel tratto, anche in Gioco. */
+  static #onModificaTratto(event, target) {
+    if (!this.isEditable) return;
+    const i = Number(target.dataset.indice);
+    clearTimeout(this._timer);
+    this._campo = `esagono:${i}`;
+    this._aperto = i;
+    this.#ridisegna();
   }
 
-  /** Dalla barra del tratto aperto: il +1 si mette o si toglie, il testo scritto si salva e il tratto si chiude. */
+  /** Menu del tasto destro: il +1 si mette o si toglie. */
   static async #onRafforzo(event, target) {
-    if (!(this.isEditable && this._modo === "modifica")) return;
+    if (!this.isEditable) return;
     const i = Number(target.dataset.indice);
-    const { alv } = this.#chiudiPerAzione(i, event);
-    if (!alv[i]?.testo) return this.#ridisegna();
+    const alv = A.normalizza(this.actor.system.alveare);
+    if (!alv[i]?.testo) return;
     alv[i].rafforzato = !alv[i].rafforzato;
     await this.actor.update({ "system.alveare": alv });
+  }
+
+  /** Menu del tasto destro: il tratto si svuota (parola, simbolo e +1), dopo una conferma. */
+  static async #onSvuota(event, target) {
+    if (!this.isEditable) return;
+    const i = Number(target.dataset.indice);
+    const alv = A.normalizza(this.actor.system.alveare);
+    if (!alv[i]?.testo) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({
+      window: { title: t("NTE.Esagono.Menu.Svuota") },
+      content: `<p>${escapeHtml(t("NTE.Esagono.Menu.SvuotaDomanda", { tratto: alv[i].testo }))}</p>`
+    });
+    if (!ok) return;
+    alv[i] = A.vuoto();
+    if (this._aperto === i) this._aperto = null;
+    await this.actor.update({ "system.alveare": alv });
+  }
+
+  /**
+   * Il menu del tasto destro sugli esagoni, in Gioco e in Modifica: quello che si può cambiare di un tratto.
+   * Foundry 14 vuole label, onClick e visible; Foundry 13 name, callback e condition.
+   */
+  #vociEsagono() {
+    const nuovo = (game.release?.generation ?? 13) >= 14;
+    const tratto = el => A.normalizza(this.actor.system.alveare)[Number(el?.dataset?.indice)] ?? A.vuoto();
+    const voce = (label, icona, visibile, azione) => {
+      const vede = el => this.isEditable && visibile(el, tratto(el));
+      const fa = (ev, el) => azione.call(this, ev, el);
+      return nuovo
+        ? { label, icon: `<i class="fa-solid ${icona}"></i>`, visible: vede, onClick: fa }
+        : { name: label, icon: `<i class="fa-solid ${icona}"></i>`, condition: vede, callback: el => fa(null, el) };
+    };
+    const scrivibile = (el, e) => {
+      if (e.testo) return false;
+      const alv = A.normalizza(this.actor.system.alveare);
+      return !this._guida || !!A.tipoAccettato(Number(el.dataset.indice), alv, this._varianti);
+    };
+    return [
+      voce("NTE.Esagono.Menu.Modifica", "fa-pen", (el, e) => !!e.testo, EroeSheet.#onModificaTratto),
+      voce("NTE.Esagono.Menu.Scrivi", "fa-pen", scrivibile, EroeSheet.#onModificaTratto),
+      voce("NTE.Esagono.Menu.Rafforza", "fa-circle-plus", (el, e) => !!e.testo && !e.rafforzato, EroeSheet.#onRafforzo),
+      voce("NTE.Esagono.Menu.TogliRafforzo", "fa-circle-minus", (el, e) => !!e.testo && !!e.rafforzato, EroeSheet.#onRafforzo),
+      voce("NTE.Esagono.Menu.Simbolo", "fa-shapes", (el, e) => !!e.testo, EroeSheet.#onSimbolo),
+      voce("NTE.Esagono.Menu.Svuota", "fa-eraser", (el, e) => !!e.testo, EroeSheet.#onSvuota)
+    ];
   }
 
   static #onRitratto() {
@@ -762,8 +774,14 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.#cambiaProva(s => P.contatore(s, target.dataset.chiave, Number(target.dataset.delta)));
   }
 
-  static #onProvaAltri() {
-    this.#cambiaProva(s => ({ ...s, altriAperti: !(s.altriAperti || !!(s.aiuti || s.ostacoli || s.gruppo)) }));
+  /** Prova cruciale, prova di gruppo, aiuti confusi: bottoni che si accendono e si spengono. */
+  static #onProvaOpzione(event, target) {
+    this.#cambiaProva(s => P.opzione(s, target.dataset.chiave));
+  }
+
+  /** Come si spende un gettone dopo l'estrazione: una scelta fra bottoni. */
+  static #onProvaUso(event, target) {
+    this.#cambiaProva(s => P.uso(s, target.dataset.colore, target.dataset.k, target.dataset.valore));
   }
 
   static #onProvaDifficolta(event, target) {
@@ -1137,18 +1155,13 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
 
   /**
    * Il simbolo di un esagono: una finestra per sceglierlo (o lasciarlo alle parole del tratto, o toglierlo)
-   * e per il suo colore; il colore può valere per tutti i simboli dell'eroe. Si apre dalla barra del tratto aperto:
-   * prima il testo scritto si salva e il tratto si chiude.
+   * e per il suo colore; il colore può valere per tutti i simboli dell'eroe. Si apre dal menu del tasto destro.
    */
   static async #onSimbolo(event, target) {
     if (!this.isEditable) return;
     const i = Number(target.dataset.indice);
     const sys = this.actor.system;
-    let { alv, cambiato } = this.#chiudiPerAzione(i, event);
-    if (cambiato) {
-      await this.actor.update({ "system.alveare": alv });
-      alv = A.normalizza(this.actor.system.alveare);
-    } else this.#ridisegna();
+    const alv = A.normalizza(sys.alveare);
     if (!alv[i]?.testo) return;
     const risposta = await this.#chiediSimbolo(alv[i], A.tipoDi(i), sys);
     if (!risposta || typeof risposta !== "object") return;

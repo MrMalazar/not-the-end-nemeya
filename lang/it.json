@@ -43,19 +43,24 @@
       "Chiuso": "posto chiuso",
       "Vuoto": "vuoto",
       "Scrivi": "Scrivi",
-      "Azioni": "Azioni del tratto"
+      "Menu": {
+        "Modifica": "Modifica il tratto",
+        "Scrivi": "Scrivi un tratto",
+        "Rafforza": "Rafforza (+1)",
+        "TogliRafforzo": "Togli il +1",
+        "Simbolo": "Cambia il simbolo",
+        "Svuota": "Svuota il tratto",
+        "SvuotaDomanda": "Svuotare «{tratto}»? Vanno via parola, simbolo e +1."
+      }
     },
     "Rafforzo": {
       "Metti": "Rafforza il tratto",
       "Togli": "Togli il rafforzamento",
       "Titolo": "Rafforzato: aggiunge 1 ○",
-      "Rafforza": "Rafforza",
       "Rafforzato": "Rafforzato"
     },
     "Simbolo": {
       "Titolo": "Simbolo del tratto",
-      "Cambia": "Simbolo: {nome}. Cambialo o cambiane il colore",
-      "Aggiungi": "Scegli un simbolo",
       "Simbolo": "Simbolo",
       "Automatico": "Dalle parole",
       "Nessuno": "Nessuno",
@@ -248,7 +253,7 @@
         "Perche": "I tratti sono quello che l'eroe mette in gioco nelle prove. Le parole qui sotto ti aiutano a sceglierli.",
         "Vuoto": "Clicca un esagono della scheda, o una riga qui sopra, per leggere i consigli su quel tratto.",
         "Varianti": "Regole alternative del manuale: più o meno tratti, oppure una lezione o una cicatrice al posto di un tratto. Usale se il tavolo è d'accordo.",
-        "Simboli": "Sotto ogni tratto compare un piccolo simbolo, trovato dalle parole. Aprendo il tratto, «Simbolo» lo cambia e «Rafforza» mette il +1."
+        "Simboli": "Sotto ogni tratto compare un piccolo simbolo, trovato dalle parole. Col tasto destro su un tratto lo cambi, lo rafforzi, lo riscrivi o lo svuoti."
       },
       "Dettagli": {
         "Breve": "Dettagli",
@@ -370,20 +375,20 @@
         "Intralci": "Gruppo, senza tratti"
       },
       "ConfusioneNota": "Confusione: i tratti aggiungono gettoni pescati alla cieca.",
-      "AiutoConfuso": "Anche gli aiuti sono confusi",
+      "AiutoConfuso": "Aiuti confusi",
       "AdrenalinaNota": "Adrenalina: si estraggono per forza 4 gettoni.",
-      "Quanti": "Quanti ne estrai",
+      "Quanti": "Quanti gettoni estrai",
       "ProbBianco": "Almeno un ○: {p}%",
       "ProbUscita": "Uscire di scena: {p}%",
       "Estrai": "Estrai {n} gettoni",
       "Mano": "Mano",
       "Rischio": "Rischio",
-      "Riuscita": "Riuscita",
-      "Fallita": "Fallita",
+      "Riuscita": "Successo",
+      "Fallita": "Fallimento",
       "Ignorati": "{n} ● ignorati per le cicatrici",
       "EsceDiScena": "{nome} esce di scena",
-      "SpendiBianchi": "Spendi i ○",
-      "SpendiNeri": "Spendi i ●",
+      "SpendiBianchi": "○ in più",
+      "SpendiNeri": "● da spendere",
       "LiSpendeNarratore": "{n} ● al narratore, che li spende al posto del giocatore",
       "Uso": {
         "Migliora": "Migliora l'esito",
@@ -410,10 +415,8 @@
         "Torna": "Torna alla scheda",
         "Tratti": "Tratti",
         "Togli": "Togli {tratto} dalla prova",
-        "Altri": "Aiuti, ostacoli, prova di gruppo",
-        "PericoloNo": "No",
         "Estrai": "Estrai",
-        "NelSacchetto": "nel sacchetto {b} ○ · {n} ●",
+        "NelSacchetto": "nel sacchetto",
         "UnGettone": "1 gettone",
         "NGettoni": "{n} gettoni",
         "EstraiUno": "Estrai 1 gettone",
@@ -422,7 +425,8 @@
         "Rischio": "Vuoi rischiare?",
         "RischioNota": "Altri {n} gettoni fino a 5: se rischi, tutti i ● li spende il narratore.",
         "Spendi": "Spendi i gettoni"
-      }
+      },
+      "EsciCon": "esci di scena con {n} ●"
     },
     "Difficolta": {
       "1": "1 · Facilissima",
@@ -433,11 +437,11 @@
       "6": "6 · Quasi impossibile"
     },
     "Pericolo": {
-      "0": "Per niente pericolosa",
-      "4": "Poco · esci con 4 ●",
-      "3": "Abbastanza · esci con 3 ●",
-      "2": "Molto · esci con 2 ●",
-      "1": "Estremamente · esci con 1 ●"
+      "0": "Senza pericolo",
+      "4": "Poco · esci di scena con 4 ●",
+      "3": "Abbastanza · esci di scena con 3 ●",
+      "2": "Molto · esci di scena con 2 ●",
+      "1": "Estremamente · esci di scena con 1 ●"
     },
     "Chat": {
       "Sacchetto": "Sacchetto: {b} ○ e {n} ●",
@@ -447,7 +451,15 @@
       "Sventure": "Sventure: {n} ●, le scrive il narratore",
       "Adrenalina": "Adrenalina per la prossima prova",
       "Confusione": "Confusione per la prossima prova",
-      "Complica": "{n} ● al narratore per complicare la scena"
+      "Complica": "{n} ● al narratore per complicare la scena",
+      "Dettagli": "Dettagli",
+      "Tratti": "Tratti",
+      "Difficolta": "Difficoltà",
+      "Pericolo": "Pericolo",
+      "SacchettoTitolo": "Sacchetto",
+      "Estratti": "Estratti",
+      "Rischio": "Rischio",
+      "Effetti": "Effetti"
     },
     "Sacchetto": {
       "Titolo": "Sacchetto libero",
@@ -706,6 +718,12 @@
         "Titolo": "Sostituire la sfida?",
         "Testo": "«{nome}» ha già dei contenuti: la copia li sostituisce."
       }
+    },
+    "Gettone": {
+      "Bianco": "gettone bianco",
+      "Nero": "gettone nero",
+      "Bianchi": "gettoni bianchi",
+      "Neri": "gettoni neri"
     }
   }
 }

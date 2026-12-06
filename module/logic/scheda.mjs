@@ -23,7 +23,8 @@ export function esagoni(alveare, o) {
     const e = alv[i];
     const tipo = A.tipoDi(i);
     const pieno = !!e.testo;
-    const aperto = !!o.modifica && o.aperto === i;
+    // Si scrive nel tratto in Modifica (clic) e anche in Gioco, dal menu del tasto destro.
+    const aperto = o.aperto === i;
     let valido = false;
     let bloccato = false;
     if (o.modifica && o.guida && !pieno) {
@@ -58,17 +59,12 @@ export function esagoni(alveare, o) {
       label: pieno ? [`${tag}: ${e.testo}`, e.rafforzato ? o.t("NTE.Rafforzo.Rafforzato") : "", avviso].filter(Boolean).join(" · ") : `${tag}, ${stato}`,
       etichettaTipo: o.t(`NTE.Tipo.${tipo}`),
       rafforzato: e.rafforzato,
-      // Il bollino «+1» si vede solo sui tratti rafforzati; si mette e si toglie dalla barra del tratto aperto.
+      // Il bollino «+1» si vede solo sui tratti rafforzati; si mette e si toglie dal menu del tasto destro.
       mostraRafforzo: pieno && e.rafforzato,
-      // La barra sotto il tratto aperto (sopra per l'esagono più in basso), allineata al lato dell'esagono verso
-      // il bordo dell'alveare, così non esce dalla finestra.
-      barraLato: [p[0] <= 88 ? "sinistra" : p[0] >= 256 ? "destra" : "", p[1] > 350 ? "sopra" : ""].filter(Boolean).join(" "),
-      etichettaRafforzo: o.t(e.rafforzato ? "NTE.Rafforzo.Togli" : "NTE.Rafforzo.Metti"),
       avviso,
       simbolo: sim ? S.iconaSvg(sim) : "",
       simboloNome: nomeSim,
       coloreSimbolo: sim ? e.coloreSimbolo : "",
-      etichettaSimbolo: pieno ? (sim ? o.t("NTE.Simbolo.Cambia", { nome: nomeSim }) : o.t("NTE.Simbolo.Aggiungi")) : "",
       idInput: `${o.idBase}-esagono-${i}`,
       classi: [
         tipo,

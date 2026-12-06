@@ -36,3 +36,14 @@ export const t = (chiave, dati) => (dati ? game.i18n.format(chiave, dati) : game
 export function escapeHtml(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
 }
+
+/**
+ * Un testo con i segni ○ e ● diventa HTML con i gettoni disegnati (bianchi e neri, con l'esagono inciso):
+ * i segni restano nei testi, così valgono anche dove non c'è HTML (titoli, lettori di schermo).
+ */
+export function gettoniHtml(testo, etichette = { bianco: "○", nero: "●" }) {
+  return escapeHtml(testo)
+    .replace(/○/g, `<span class="nte-gettone bianco mini" role="img" aria-label="${escapeHtml(etichette.bianco)}"></span>`)
+    .replace(/●/g, `<span class="nte-gettone nero mini" role="img" aria-label="${escapeHtml(etichette.nero)}"></span>`);
+}
+
