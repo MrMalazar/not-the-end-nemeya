@@ -82,15 +82,43 @@ export function opzione(s, chiave) {
   return { ...s, [chiave]: !s[chiave], quanti: chiave === "cruciale" ? s.quanti : null };
 }
 
-/** Dopo l'estrazione: come si spende il gettone k (○ in più o ● uscito). Se si è rischiato, i ● li spende il narratore. */
-export function uso(s, colore, k, valore) {
-  const n = Number(k);
-  if (s.fase !== "mano" || !Number.isInteger(n) || n < 0 || n > 20) return s;
-  const campo = colore === "nero" ? "usiNeri" : "usiBianchi";
-  if (campo === "usiNeri" && s.rischiato) return s;
-  const usi = [...s[campo]];
-  usi[n] = String(valore ?? "");
-  return { ...s, [campo]: usi };
+/**
+ * Dopo l'estrazione i ○ in più vanno di serie a migliorare l'esito: un clic su un tratto ne prende uno per rafforzarlo,
+ * un altro clic lo restituisce. Un tratto si rafforza una volta sola.
+ */
+export function rafforzaTratto(s, i) {
+  const n = Number(i);
+  if (s.fase !== "mano" || !s.trattiUsati.includes(n)) return s;
+  const { usiBianchi } = usiPuliti(s, esito(s));
+  const k = `rafforza:${n}`;
+  const j = usiBianchi.indexOf(k);
+  if (j >= 0) usiBianchi[j] = "migliora";
+  else {
+    const libero = usiBianchi.indexOf("migliora");
+    if (libero < 0) return s;
+    usiBianchi[libero] = k;
+  }
+  return { ...s, usiBianchi };
+}
+
+/**
+ * I ● vanno di serie a complicare la scena: + ne sposta uno su sventura, adrenalina o confusione, − lo riporta indietro.
+ * Adrenalina e confusione una volta sola; se si è rischiato i ● li spende il narratore.
+ */
+export function spostaNero(s, uso, delta) {
+  if (s.fase !== "mano" || s.rischiato || !["sventura", "adrenalina", "confusione"].includes(uso)) return s;
+  const { usiNeri } = usiPuliti(s, esito(s));
+  if (Number(delta) > 0) {
+    if (uso !== "sventura" && usiNeri.includes(uso)) return s;
+    const j = usiNeri.indexOf("complica");
+    if (j < 0) return s;
+    usiNeri[j] = uso;
+  } else {
+    const j = usiNeri.lastIndexOf(uso);
+    if (j < 0) return s;
+    usiNeri[j] = "complica";
+  }
+  return { ...s, usiNeri };
 }
 
 /** Quanti gettoni estrarre: un secondo clic sullo stesso numero lo toglie. */
@@ -299,19 +327,36 @@ function contestoMano(s, alv, t) {
   const e = esito(s, t);
   const { usiBianchi, usiNeri } = usiPuliti(s, e);
   const usati = s.trattiUsati.filter(i => alv[i]?.testo);
-  const opzioniBianco = k => [{ valore: "migliora", etichetta: t("NTE.Prova.Uso.Migliora"), scelto: usiBianchi[k] === "migliora" }]
-    .concat(usati.filter(i => usiBianchi[k] === `rafforza:${i}` || !usiBianchi.includes(`rafforza:${i}`))
-      .map(i => ({ valore: `rafforza:${i}`, etichetta: t("NTE.Prova.Uso.Rafforza", { tratto: alv[i].testo }), scelto: usiBianchi[k] === `rafforza:${i}` })));
-  const opzioniNero = k => ["complica", "sventura", "adrenalina", "confusione"]
-    .filter(v => !["adrenalina", "confusione"].includes(v) || usiNeri[k] === v || !usiNeri.includes(v))
-    .map(v => ({ valore: v, etichetta: t(`NTE.Prova.Uso.${v}`), scelto: usiNeri[k] === v }));
   const k = S.quantiRischio(s.primi);
   const passoRischio = !s.rischiato && k > 0;
+  const pieni = n => Array.from({ length: n }, () => ({}));
+  // Ogni scelta compare una volta: i ○ in più restano su «Migliora l'esito» finché non si sceglie un tratto da rafforzare.
+  const migliora = usiBianchi.filter(u => u === "migliora").length;
+  const spesaBianchi = {
+    totale: usiBianchi.length,
+    migliora: pieni(migliora),
+    tratti: usati.map(i => {
+      const scelto = usiBianchi.includes(`rafforza:${i}`);
+      return { i, testo: alv[i].testo, scelto, disabilitato: !scelto && migliora === 0 };
+    })
+  };
+  // I ● restano su «Complica la scena»; con − e + si spostano su sventura, adrenalina e confusione.
+  const conta = u => usiNeri.filter(x => x === u).length;
+  const complica = conta("complica");
+  const spesaNeri = {
+    totale: usiNeri.length,
+    complica: pieni(complica),
+    voci: ["sventura", "adrenalina", "confusione"].map(u => {
+      const n = conta(u);
+      const massimo = u === "sventura" ? usiNeri.length : 1;
+      return { uso: u, etichetta: t(`NTE.Prova.Uso.${u}`), gettoni: pieni(n), puoPiu: complica > 0 && n < massimo, puoMeno: n > 0 };
+    })
+  };
   return {
     gettoni: [...s.primi, ...s.extra].map((g, j) => ({ bianco: g === S.BIANCO, rischio: j >= s.primi.length, primoRischio: j === s.primi.length && s.extra.length > 0 })),
     esito: e,
-    usiBianchi: usiBianchi.map((u, j) => ({ k: j, n: j + 1, opzioni: opzioniBianco(j) })),
-    usiNeri: usiNeri.map((u, j) => ({ k: j, n: j + 1, opzioni: opzioniNero(j) })),
+    spesaBianchi,
+    spesaNeri,
     puoRischiare: S.puoRischiare(s.primi, s.resto, s.rischiato),
     quantiRischio: k,
     rischioBloccato: !s.rischiato && s.resto.length < k,

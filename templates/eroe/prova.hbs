@@ -156,27 +156,39 @@
       <span class="nte-passo-n" aria-hidden="true">{{prova.numeroSpendi}}</span>
       <div class="nte-passo-corpo">
         <h3>{{#if prova.daSpendere}}{{localize "NTE.Prova.Passo.Spendi"}}{{else}}{{localize "NTE.Prova.Chiudi"}}{{/if}}</h3>
-        {{!-- Ogni gettone da spendere ha la sua riga di scelte; la prima è già scelta. --}}
-        {{#if prova.usiBianchi.length}}
-        <div class="nte-usi">
-          <span class="nte-etichetta">{{nteGettoni (localize "NTE.Prova.SpendiBianchi")}}</span>
-          {{#each prova.usiBianchi}}
-          <div class="nte-uso" role="radiogroup" aria-label="{{localize 'NTE.Gettone.Bianco'}} {{n}}">
-            <span class="nte-gettone bianco piccolo" aria-hidden="true"></span>
-            <div class="nte-chips">{{#each opzioni}}<button type="button" class="nte-chip{{#if scelto}} attiva{{/if}}" role="radio" aria-checked="{{#if scelto}}true{{else}}false{{/if}}" data-action="provaUso" data-colore="bianco" data-k="{{../k}}" data-valore="{{valore}}">{{etichetta}}</button>{{/each}}</div>
+        {{!-- Ogni scelta compare una volta: i gettoni stanno su «Migliora l'esito» e «Complica la scena» finché non si spostano. --}}
+        {{#if prova.spesaBianchi.totale}}
+        <div class="nte-spesa">
+          <span class="nte-etichetta">{{nteGettoni (localize "NTE.Prova.SpendiBianchi")}} <span class="nte-spesa-conta">{{prova.spesaBianchi.totale}}</span></span>
+          <div class="nte-spesa-voce">
+            <span class="nte-spesa-nome">{{localize "NTE.Prova.Uso.Migliora"}}</span>
+            <span class="nte-spesa-gettoni">{{#each prova.spesaBianchi.migliora}}<span class="nte-gettone bianco piccolo" aria-hidden="true"></span>{{else}}<span class="nte-spesa-zero">0</span>{{/each}}</span>
           </div>
-          {{/each}}
+          {{#if prova.spesaBianchi.tratti.length}}
+          <div class="nte-spesa-voce a-capo">
+            <span class="nte-spesa-nome">{{localize "NTE.Prova.Uso.RafforzaTitolo"}}</span>
+            <div class="nte-chips">{{#each prova.spesaBianchi.tratti}}<button type="button" class="nte-chip{{#if scelto}} attiva{{/if}}" aria-pressed="{{#if scelto}}true{{else}}false{{/if}}" data-action="provaRafforza" data-indice="{{i}}" {{#if disabilitato}}disabled{{/if}}>{{testo}}{{#if scelto}} <span class="nte-gettone bianco mini" aria-hidden="true"></span>{{/if}}</button>{{/each}}</div>
+          </div>
+          {{/if}}
         </div>
         {{/if}}
         {{#if prova.s.rischiato}}
         {{#if prova.esito.neriEff}}<p class="nte-narratore">{{nteGettoni (localize "NTE.Prova.LiSpendeNarratore" n=prova.esito.neriEff)}}</p>{{/if}}
-        {{else if prova.usiNeri.length}}
-        <div class="nte-usi">
-          <span class="nte-etichetta">{{nteGettoni (localize "NTE.Prova.SpendiNeri")}}</span>
-          {{#each prova.usiNeri}}
-          <div class="nte-uso" role="radiogroup" aria-label="{{localize 'NTE.Gettone.Nero'}} {{n}}">
-            <span class="nte-gettone nero piccolo" aria-hidden="true"></span>
-            <div class="nte-chips">{{#each opzioni}}<button type="button" class="nte-chip{{#if scelto}} attiva{{/if}}" role="radio" aria-checked="{{#if scelto}}true{{else}}false{{/if}}" data-action="provaUso" data-colore="nero" data-k="{{../k}}" data-valore="{{valore}}">{{etichetta}}</button>{{/each}}</div>
+        {{else if prova.spesaNeri.totale}}
+        <div class="nte-spesa">
+          <span class="nte-etichetta">{{nteGettoni (localize "NTE.Prova.SpendiNeri")}} <span class="nte-spesa-conta">{{prova.spesaNeri.totale}}</span></span>
+          <div class="nte-spesa-voce">
+            <span class="nte-spesa-nome">{{localize "NTE.Prova.Uso.complica"}}</span>
+            <span class="nte-spesa-gettoni">{{#each prova.spesaNeri.complica}}<span class="nte-gettone nero piccolo" aria-hidden="true"></span>{{else}}<span class="nte-spesa-zero">0</span>{{/each}}</span>
+          </div>
+          {{#each prova.spesaNeri.voci}}
+          <div class="nte-spesa-voce">
+            <span class="nte-spesa-nome">{{etichetta}}</span>
+            <span class="nte-spesa-comandi">
+              <button type="button" class="nte-icona" data-action="provaNero" data-uso="{{uso}}" data-delta="-1" aria-label="{{localize 'NTE.Meno'}} · {{etichetta}}" {{#unless puoMeno}}disabled{{/unless}}><i class="fa-solid fa-minus" inert></i></button>
+              <span class="nte-spesa-gettoni">{{#each gettoni}}<span class="nte-gettone nero piccolo" aria-hidden="true"></span>{{else}}<span class="nte-spesa-zero">0</span>{{/each}}</span>
+              <button type="button" class="nte-icona" data-action="provaNero" data-uso="{{uso}}" data-delta="1" aria-label="{{localize 'NTE.Piu'}} · {{etichetta}}" {{#unless puoPiu}}disabled{{/unless}}><i class="fa-solid fa-plus" inert></i></button>
+            </span>
           </div>
           {{/each}}
         </div>

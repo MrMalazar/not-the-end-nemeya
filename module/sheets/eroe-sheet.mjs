@@ -122,7 +122,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       provaVoce: EroeSheet.#onProvaVoce,
       provaContatore: EroeSheet.#onProvaContatore,
       provaOpzione: EroeSheet.#onProvaOpzione,
-      provaUso: EroeSheet.#onProvaUso,
+      provaRafforza: EroeSheet.#onProvaRafforza,
+      provaNero: EroeSheet.#onProvaNero,
       provaDifficolta: EroeSheet.#onProvaDifficolta,
       provaPericolo: EroeSheet.#onProvaPericolo,
       provaQuanti: EroeSheet.#onProvaQuanti,
@@ -779,9 +780,14 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.#cambiaProva(s => P.opzione(s, target.dataset.chiave));
   }
 
-  /** Come si spende un gettone dopo l'estrazione: una scelta fra bottoni. */
-  static #onProvaUso(event, target) {
-    this.#cambiaProva(s => P.uso(s, target.dataset.colore, target.dataset.k, target.dataset.valore));
+  /** Spesa dei ○ in più: un tratto da rafforzare prende un ○ da «Migliora l'esito», un altro clic lo restituisce. */
+  static #onProvaRafforza(event, target) {
+    this.#cambiaProva(s => P.rafforzaTratto(s, target.dataset.indice));
+  }
+
+  /** Spesa dei ●: + e − spostano un ● fra «Complica la scena» e sventura, adrenalina, confusione. */
+  static #onProvaNero(event, target) {
+    this.#cambiaProva(s => P.spostaNero(s, target.dataset.uso, target.dataset.delta));
   }
 
   static #onProvaDifficolta(event, target) {

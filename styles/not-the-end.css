@@ -642,11 +642,11 @@
 .nte-eroe .nte-esagono.in-gioco.abilita .esterno,
 .nte-eroe .nte-esagono.in-gioco.qualita .esterno { fill: var(--nte-accento-tenue); }
 
-/* Un tratto nella prova porta il suo ○ in cima all'esagono: lo stesso gettone che finisce nel sacchetto. */
+/* Un tratto nella prova porta il suo ○ sull'angolo in alto a destra, lontano dalla parola: lo stesso gettone che finisce nel sacchetto. */
 .nte-eroe .nte-esagono-gettone {
   position: absolute;
-  top: 17%;
-  left: 86%;
+  top: 8%;
+  left: 83%;
   z-index: 2;
   width: 3.6cqw;
   height: 3.6cqw;
@@ -666,15 +666,20 @@
   stroke-dasharray: none;
 }
 
-/* Simbolo del tratto: piccolo, sotto la parola, nel colore dell'eroe smorzato (o in quello scelto). */
-.nte-eroe .nte-esagono.con-simbolo .nte-esagono-testo { bottom: 31%; }
+/* Simbolo del tratto: sotto la parola e staccato da lei, nel colore dell'eroe smorzato (o in quello scelto).
+   La parola sta nella metà alta, il simbolo in quella bassa; il tipo del tratto compare solo col mouse sopra.
+   Lo spazio della parola vale anche per il tipo, che ne prende il posto. */
+.nte-eroe .nte-esagono { --nte-testo-su: 17%; --nte-testo-giu: 17%; }
+.nte-eroe .nte-esagono.pieno { --nte-testo-su: 14%; --nte-testo-giu: 14%; }
+.nte-eroe .nte-esagono.pieno.con-simbolo { --nte-testo-giu: 53%; }
+.nte-eroe .nte-esagono.pieno.rafforzato:not(.con-simbolo) { --nte-testo-giu: 40%; }
 
 .nte-eroe .nte-esagono-simbolo {
   position: absolute;
   left: 50%;
-  top: 67%;
+  top: 72%;
   z-index: 1;
-  width: 12.5%;
+  width: 25%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%);
   display: grid;
@@ -692,9 +697,9 @@
 .nte-eroe .nte-esagono-simbolo svg { display: block; width: 100%; height: 100%; }
 .nte-eroe .nte-esagono.qualita .nte-esagono-simbolo { color: var(--nte-simbolo, color-mix(in srgb, var(--nte-accento) 55%, var(--nte-inchiostro))); }
 .nte-eroe .nte-esagono.archetipo .nte-esagono-simbolo { color: var(--nte-simbolo, var(--nte-su-accento)); opacity: .8; }
-/* Con il +1 sotto, simbolo e parola salgono un poco: ognuno ha il suo spazio. */
-.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-esagono-testo { bottom: 37%; }
-.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-esagono-simbolo { top: 61%; }
+/* Con il +1, simbolo e bollino stanno affiancati sotto la parola. */
+.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-esagono-simbolo { left: 35%; }
+.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-rafforzo { left: 64%; }
 
 .nte-eroe .nte-esagono-btn {
   position: absolute;
@@ -738,12 +743,35 @@
 .theme-dark .nte-eroe .nte-esagono.vuoto .nte-esagono-tag,
 .nte-eroe.theme-dark .nte-esagono.vuoto .nte-esagono-tag { color: var(--nte-tenue); }
 
+/* Su un tratto scritto, a riposo si vedono parola e simbolo; col mouse sopra il tipo (archetipo, qualità, abilità)
+   prende il posto della parola. Sugli esagoni vuoti il tipo resta sempre in vista. */
+.nte-eroe .nte-esagono.pieno:not(.aperto) .nte-esagono-tag {
+  top: var(--nte-testo-su);
+  bottom: var(--nte-testo-giu);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12%;
+  font-size: clamp(8px, 2.05cqw, 13.5px);
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--nte-accento-testo);
+  opacity: 0;
+  transition: opacity .12s;
+}
+.nte-eroe .nte-esagono.pieno.archetipo:not(.aperto) .nte-esagono-tag { color: var(--nte-su-accento); }
+.nte-eroe .nte-esagono.pieno:not(.aperto) .nte-esagono-testo { transition: opacity .12s; }
+.nte-eroe .nte-esagono.pieno:not(.aperto):has(.nte-esagono-btn:hover) .nte-esagono-tag,
+.nte-eroe .nte-esagono.pieno:not(.aperto):has(.nte-esagono-btn:focus-visible) .nte-esagono-tag { opacity: 1; }
+.nte-eroe .nte-esagono.pieno:not(.aperto):has(.nte-esagono-btn:hover) .nte-esagono-testo,
+.nte-eroe .nte-esagono.pieno:not(.aperto):has(.nte-esagono-btn:focus-visible) .nte-esagono-testo { opacity: 0; }
+
 .nte-eroe .nte-esagono-testo {
   position: absolute;
   left: 0;
   right: 0;
-  top: 17%;
-  bottom: 17%;
+  top: var(--nte-testo-su);
+  bottom: var(--nte-testo-giu);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -799,7 +827,7 @@
 .nte-eroe .nte-rafforzo {
   position: absolute;
   left: 50%;
-  top: 83%;
+  top: 72%;
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
@@ -1102,13 +1130,32 @@
 
 /* Dopo l'estrazione: cosa è uscito, il rischio, i gettoni da spendere. */
 .nte-eroe .nte-tiro-riassunto { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
-.nte-eroe .nte-tiro-riassunto span { padding: 2px 8px; border: 1px solid var(--nte-linea); border-radius: 999px; font-size: 12px; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro-riassunto > span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--nte-linea); border-radius: 999px; font-size: 12px; color: var(--nte-tenue); }
 .nte-eroe .nte-tiro .nte-mano-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
-.nte-eroe .nte-tiro .nte-usi { display: flex; flex-direction: column; gap: 8px; }
-.nte-eroe .nte-tiro .nte-usi > .nte-etichetta { display: inline-flex; align-items: center; gap: 5px; }
-.nte-eroe .nte-tiro .nte-uso { display: flex; align-items: flex-start; gap: 8px; }
-.nte-eroe .nte-tiro .nte-uso > .nte-gettone { margin-top: 6px; }
-.nte-eroe .nte-tiro .nte-uso .nte-chips { flex: 1; min-width: 0; }
+/* La spesa: ogni scelta una volta, con i gettoni che porta. */
+.nte-eroe .nte-tiro .nte-spesa { display: flex; flex-direction: column; gap: 6px; }
+.nte-eroe .nte-tiro .nte-spesa > .nte-etichetta { display: inline-flex; align-items: center; gap: 5px; }
+.nte-eroe .nte-tiro .nte-spesa-conta { padding: 0 6px; border-radius: 999px; background: var(--nte-linea); color: var(--nte-inchiostro); font-family: var(--nte-font); font-size: 11px; letter-spacing: 0; }
+.nte-eroe .nte-tiro .nte-spesa-voce {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-height: 40px;
+  padding: 4px 4px 4px 10px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 10px;
+  background: var(--nte-superficie);
+}
+.nte-eroe .nte-tiro .nte-spesa-voce.a-capo { flex-direction: column; align-items: stretch; padding: 8px 10px 10px; }
+.nte-eroe .nte-tiro .nte-spesa-nome { font-size: 13px; font-weight: 600; line-height: 1.2; }
+.nte-eroe .nte-tiro .nte-spesa-gettoni { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 3px; min-width: 22px; padding-right: 6px; }
+.nte-eroe .nte-tiro .nte-spesa-comandi .nte-spesa-gettoni { padding-right: 0; }
+.nte-eroe .nte-tiro .nte-spesa-zero { font-family: var(--nte-font-titoli); font-size: 16px; font-weight: 700; color: var(--nte-tenue); }
+.nte-eroe .nte-tiro .nte-spesa-comandi { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.nte-eroe .nte-tiro .nte-spesa-comandi .nte-icona:disabled { opacity: .4; }
+.nte-eroe .nte-tiro .nte-spesa .nte-chip:disabled { opacity: .45; cursor: default; }
 .nte-eroe .nte-tiro .nte-etichetta-nota { font-family: var(--nte-font); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--nte-tenue); }
 .nte-eroe .nte-tiro .nte-nota-esito { margin: 0; padding-left: 10px; border-left: 3px solid var(--nte-accento); font-size: 13px; }
 .nte-eroe .nte-tiro-fine { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--nte-linea); border-radius: 12px; background: var(--nte-superficie); }
@@ -1977,7 +2024,7 @@
 .nte .nte-esito strong { font-family: var(--nte-font-titoli); font-size: 22px; text-transform: uppercase; letter-spacing: .04em; }
 .nte .nte-esito.successo strong { color: var(--nte-accento-testo); }
 .nte .nte-esito.fallimento strong { color: var(--nte-rosso); }
-.nte .nte-esito span { display: inline-flex; align-items: center; gap: 4px; }
+.nte .nte-esito > span { display: inline-flex; align-items: center; gap: 4px; }
 .nte .nte-avviso-forte { margin: 0; padding: 8px 12px; border-radius: 8px; background: var(--nte-rosso); color: #FFFFFF; font-weight: 600; font-size: 13.5px; }
 .nte .nte-narratore { margin: 0; font-size: 13.5px; font-weight: 600; }
 .nte .nte-comandi-mano { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }

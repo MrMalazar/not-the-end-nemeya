@@ -813,7 +813,7 @@ test("prova: si estrae solo con la difficoltà; poi rischio e chiusura", () => {
   assert.deepEqual(m.trattiUsati, [0, 1]);
   const ctx = PR.contesto(m, sys, { t: tr });
   assert.ok(ctx.esito.riuscita && ctx.passoRischio && ctx.puoRischiare);
-  assert.equal(ctx.usiBianchi.length, 1, "il primo ○ fa riuscire la prova, il secondo si spende");
+  assert.equal(ctx.spesaBianchi.totale, 1, "il primo ○ fa riuscire la prova, il secondo si spende");
   assert.equal(ctx.numeroSpendi, 6);
   const rischio = PR.rischia(m, sequenza([0.99]));
   assert.equal(rischio.primi.length + rischio.extra.length, 5);
@@ -858,7 +858,7 @@ test("esagoni: dentro l'esagono un clic fa una cosa sola; il +1 si vede solo sui
   assert.equal(gioco[1].aperto, false);
 });
 
-test("prova: cruciale, gruppo e aiuti confusi sono interruttori; la spesa si sceglie gettone per gettone", () => {
+test("prova: cruciale, gruppo e aiuti confusi sono interruttori; pericolo a parole", () => {
   let s = { ...PR.nuova(), quanti: 2 };
   s = PR.opzione(s, "cruciale");
   assert.deepEqual([s.cruciale, s.quanti], [true, 2], "la prova cruciale non cambia il sacchetto");
@@ -867,20 +867,46 @@ test("prova: cruciale, gruppo e aiuti confusi sono interruttori; la spesa si sce
   assert.equal(PR.opzione(s, "gruppo").gruppo, false);
   assert.equal(PR.opzione(s, "inventata"), s);
   const sys = sysProva();
-  const m = PR.estrai({ ...PR.difficolta(PR.alternaTratto(PR.nuova(), 0), 2), quanti: 3 }, sys, 3, sequenza([0.99, 0.99, 0]));
-  assert.equal(PR.opzione(m, "cruciale"), m, "dopo l'estrazione non si cambia");
-  const neri = m.primi.filter(g => g === "nero").length;
-  assert.ok(neri >= 1);
-  const u = PR.uso(m, "nero", 0, "sventura");
-  assert.equal(u.usiNeri[0], "sventura");
-  assert.equal(PR.contesto(u, sys, { t: tr }).usiNeri[0].opzioni.find(o => o.scelto).valore, "sventura");
-  assert.equal(PR.uso(m, "nero", -1, "sventura"), m);
-  assert.equal(PR.uso({ ...m, rischiato: true }, "nero", 0, "sventura").usiNeri.length, 0, "se si rischia i ● li spende il narratore");
   const ctx = PR.contesto({ ...PR.nuova(), pericolo: 3 }, sys, { t: tr });
   assert.deepEqual(ctx.pericoli.map(p => p.classe), ["niente", "poco", "abbastanza", "molto", "estremo"]);
   assert.equal(ctx.pericoli.find(p => p.scelta).sotto, 'NTE.Sfida.EsciBreve:{"n":3}', "ogni pericolo dice con quanti ● si esce di scena");
   assert.equal(ctx.descrizionePericolo, 'NTE.Prova.EsciCon:{"n":3}');
   assert.deepEqual(ctx.contatori.map(c => c.colore), ["bianco", "nero"], "aiuti ○, ostacoli ●");
+});
+
+test("prova: la spesa mostra ogni scelta una volta; i gettoni si spostano dalla scelta di serie", () => {
+  const sys = sysProva();
+  // Sacchetto: 2 ○ (tratti 0 e 1) e 3 ● (difficoltà 3). Si estraggono tutti e 5, così ci sono ○ in più e ● da spendere.
+  const pronta = { ...PR.nuova(), tratti: [0, 1], difficolta: 3, quanti: 4 };
+  let m = PR.estrai(pronta, sys, 4, sequenza([0]));
+  m = { ...m, primi: ["bianco", "bianco", "nero", "nero"], extra: [], resto: ["nero"] };
+  let c = PR.contesto(m, sys, { t: tr });
+  assert.equal(c.spesaBianchi.totale, 1);
+  assert.equal(c.spesaBianchi.migliora.length, 1, "di serie il ○ in più migliora l'esito");
+  assert.deepEqual(c.spesaBianchi.tratti.map(x => x.testo), ["Cuoco", "Svelta"], "ogni tratto della prova compare una volta");
+  assert.equal(c.spesaNeri.totale, 2);
+  assert.equal(c.spesaNeri.complica.length, 2, "di serie i ● complicano la scena");
+  assert.deepEqual(c.spesaNeri.voci.map(v => v.uso), ["sventura", "adrenalina", "confusione"]);
+
+  m = PR.rafforzaTratto(m, 0);
+  c = PR.contesto(m, sys, { t: tr });
+  assert.deepEqual([c.spesaBianchi.migliora.length, c.spesaBianchi.tratti[0].scelto, c.spesaBianchi.tratti[1].disabilitato], [0, true, true], "il ○ va al tratto; gli altri tratti aspettano");
+  assert.equal(PR.rafforzaTratto(m, 1), m, "senza ○ liberi non si rafforza un altro tratto");
+  assert.equal(PR.rafforzaTratto(m, 0).usiBianchi[0], "migliora", "un altro clic restituisce il ○");
+  assert.equal(PR.rafforzaTratto(m, 7), m, "solo i tratti della prova");
+
+  m = PR.spostaNero(m, "adrenalina", 1);
+  m = PR.spostaNero(m, "adrenalina", 1);
+  m = PR.spostaNero(m, "sventura", 1);
+  c = PR.contesto(m, sys, { t: tr });
+  assert.deepEqual([c.spesaNeri.complica.length, ...c.spesaNeri.voci.map(v => v.gettoni.length)], [0, 1, 1, 0], "adrenalina una volta sola, poi la sventura prende l'ultimo ●");
+  assert.deepEqual(c.spesaNeri.voci.map(v => v.puoPiu), [false, false, false], "finiti i ● su «Complica la scena» non si sposta altro");
+  m = PR.spostaNero(m, "sventura", -1);
+  assert.equal(PR.contesto(m, sys, { t: tr }).spesaNeri.complica.length, 1, "− riporta il ● a complicare la scena");
+  assert.equal(PR.spostaNero({ ...m, rischiato: true }, "sventura", 1).usiNeri, m.usiNeri, "se si rischia i ● li spende il narratore");
+  const fine = PR.chiudi(m, sys, "Bruno", tr);
+  assert.deepEqual([fine.dati.adrenalina, fine.dati.sventure, fine.dati.complica], [true, 0, 1]);
+  assert.deepEqual(fine.dati.rafforzati, ["Cuoco"]);
 });
 
 test("gettoni nei testi: i segni ○ e ● diventano gettoni disegnati, il resto resta testo", () => {
