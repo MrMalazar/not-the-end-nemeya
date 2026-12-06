@@ -665,9 +665,7 @@ test("simboli: l'esagono mostra quello trovato, quello scelto o nessuno, piccolo
   assert.doesNotMatch(es[7].classi, /con-simbolo/);
   assert.equal(es[8].simbolo, "", "parola senza simbolo");
   assert.equal(es[2].simbolo, "", "esagono vuoto");
-  assert.ok(es.every(e => !e.sceltaSimbolo), "in gioco il simbolo non si cambia");
   const mod = V.esagoni(alv, { ...o, modifica: true });
-  assert.ok(mod[7].sceltaSimbolo && mod[0].sceltaSimbolo && !mod[2].sceltaSimbolo);
   assert.equal(mod[7].etichettaSimbolo, "NTE.Simbolo.Aggiungi");
   assert.ok(mod[0].etichettaSimbolo.startsWith("NTE.Simbolo.Cambia"));
   assert.equal(V.esagoni(alv, { ...o, simboli: false })[0].simbolo, "");
@@ -844,5 +842,19 @@ test("prova: si estrae solo con la difficoltà; poi rischio e chiusura", () => {
   assert.equal(spesa.dati.sventure, 1);
   assert.equal(spesa.alNarratore, 1, "la seconda adrenalina diventa una complicazione al narratore");
   assert.deepEqual(spesa.update["system.sventure"].at(-1), { nome: "", gettoni: 1 });
+});
+
+test("esagoni: dentro l'esagono un clic fa una cosa sola; il +1 si vede solo sui tratti rafforzati", () => {
+  const alv = alveareDi([[0, "Cuoco"], [1, "Svelta"], [18, "Correre"]]);
+  alv[1].rafforzato = true;
+  const o = { t: tr, idBase: "e", modifica: true, aperto: 18 };
+  const es = V.esagoni(alv, o);
+  assert.deepEqual([es[0].mostraRafforzo, es[1].mostraRafforzo], [false, true], "anche in Modifica il +1 compare solo se c'è");
+  assert.match(es[1].classi, /rafforzato/);
+  assert.match(es[1].label, /NTE\.Rafforzo\.Rafforzato/, "chi usa un lettore di schermo sente che è rafforzato");
+  assert.equal(es[18].aperto, true);
+  assert.equal(es[18].barraLato, "sopra", "per l'esagono più in basso la barra sta sopra");
+  assert.deepEqual([es[10].barraLato, es[8].barraLato, es[1].barraLato, es[9].barraLato, es[11].barraLato], ["sinistra", "sinistra", "", "destra", "destra"], "verso il bordo dell'alveare la barra si allinea al lato dell'esagono");
+  assert.equal("puoRafforzare" in es[0] || "sceltaSimbolo" in es[0], false);
 });
 

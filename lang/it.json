@@ -42,17 +42,20 @@
       "Libero": "posto libero",
       "Chiuso": "posto chiuso",
       "Vuoto": "vuoto",
-      "Scrivi": "Scrivi"
+      "Scrivi": "Scrivi",
+      "Azioni": "Azioni del tratto"
     },
     "Rafforzo": {
       "Metti": "Rafforza il tratto",
       "Togli": "Togli il rafforzamento",
-      "Titolo": "Rafforzato: aggiunge 1 ○"
+      "Titolo": "Rafforzato: aggiunge 1 ○",
+      "Rafforza": "Rafforza",
+      "Rafforzato": "Rafforzato"
     },
     "Simbolo": {
       "Titolo": "Simbolo del tratto",
-      "Cambia": "Simbolo: {nome}. Clic per cambiarlo o per cambiarne il colore",
-      "Aggiungi": "Aggiungi un simbolo",
+      "Cambia": "Simbolo: {nome}. Cambialo o cambiane il colore",
+      "Aggiungi": "Scegli un simbolo",
       "Simbolo": "Simbolo",
       "Automatico": "Dalle parole",
       "Nessuno": "Nessuno",
@@ -245,7 +248,7 @@
         "Perche": "I tratti sono quello che l'eroe mette in gioco nelle prove. Le parole qui sotto ti aiutano a sceglierli.",
         "Vuoto": "Clicca un esagono della scheda, o una riga qui sopra, per leggere i consigli su quel tratto.",
         "Varianti": "Regole alternative del manuale: più o meno tratti, oppure una lezione o una cicatrice al posto di un tratto. Usale se il tavolo è d'accordo.",
-        "Simboli": "Sotto ogni tratto compare un piccolo simbolo, trovato dalle parole: cliccalo per sceglierne un altro o per cambiarne il colore."
+        "Simboli": "Sotto ogni tratto compare un piccolo simbolo, trovato dalle parole. Aprendo il tratto, «Simbolo» lo cambia e «Rafforza» mette il +1."
       },
       "Dettagli": {
         "Breve": "Dettagli",

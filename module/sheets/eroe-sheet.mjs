@@ -385,6 +385,11 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   }
 
   #ascoltaScheda(html) {
+    if (Number.isInteger(this._fuocoSu)) {
+      const j = this._fuocoSu;
+      this._fuocoSu = null;
+      requestAnimationFrame(() => html.querySelector(`[data-action="esagono"][data-indice="${j}"]`)?.focus({ preventScroll: true }));
+    }
     const inp = html.querySelector("[data-esagono-input]");
     if (inp) {
       const i = Number(inp.dataset.esagonoInput);
@@ -400,7 +405,21 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
         }
       });
       inp.addEventListener("change", ev => ev.stopPropagation());
-      inp.addEventListener("blur", () => this.#chiudiEsagono(i, inp.value, false));
+      // Il tratto resta aperto finché il fuoco non esce dall'esagono: la sua barra ne fa parte.
+      const box = inp.closest(".nte-esagono");
+      box?.addEventListener("focusout", ev => {
+        if (!box.isConnected || (ev.relatedTarget && box.contains(ev.relatedTarget))) return;
+        this.#chiudiEsagono(i, inp.value, false);
+      });
+      const barra = box?.querySelector(".nte-esagono-barra");
+      if (barra) {
+        const bottoni = [...barra.querySelectorAll("button")];
+        // Un clic sulla barra (bottoni o bordo) non toglie il fuoco al testo: è il bottone a salvarlo e a chiudere il tratto.
+        barra.addEventListener("mousedown", ev => ev.preventDefault());
+        const aggiorna = () => { for (const b of bottoni) b.disabled = !inp.value.trim(); };
+        inp.addEventListener("input", aggiorna);
+        aggiorna();
+      }
       requestAnimationFrame(() => {
         if (!inp.isConnected) return;
         inp.focus();
@@ -668,11 +687,29 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.#ridisegna();
   }
 
+  /**
+   * Un bottone della barra chiude il tratto aperto: il testo scritto fin lì vale come se si fosse premuto Invio.
+   * Restituisce l'alveare con quel testo e se è cambiato; se il tratto non era aperto, l'alveare com'è.
+   */
+  #chiudiPerAzione(i, event) {
+    const alv = A.normalizza(this.actor.system.alveare);
+    if (this._aperto !== i) return { alv, cambiato: false };
+    const inp = this.element?.querySelector(`[data-esagono-input="${i}"]`);
+    const testo = String(inp?.value ?? alv[i].testo).trim();
+    this._aperto = null;
+    // Da tastiera il fuoco torna sull'esagono quando la scheda si ridisegna.
+    if (event?.detail === 0) this._fuocoSu = i;
+    if (!testo || testo === alv[i].testo) return { alv, cambiato: false };
+    alv[i] = V.cambiaTesto(alv[i], testo, A.tipoDi(i));
+    return { alv, cambiato: true };
+  }
+
+  /** Dalla barra del tratto aperto: il +1 si mette o si toglie, il testo scritto si salva e il tratto si chiude. */
   static async #onRafforzo(event, target) {
     if (!(this.isEditable && this._modo === "modifica")) return;
     const i = Number(target.dataset.indice);
-    const alv = A.normalizza(this.actor.system.alveare);
-    if (!alv[i]?.testo) return;
+    const { alv } = this.#chiudiPerAzione(i, event);
+    if (!alv[i]?.testo) return this.#ridisegna();
     alv[i].rafforzato = !alv[i].rafforzato;
     await this.actor.update({ "system.alveare": alv });
   }
@@ -1100,13 +1137,18 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
 
   /**
    * Il simbolo di un esagono: una finestra per sceglierlo (o lasciarlo alle parole del tratto, o toglierlo)
-   * e per il suo colore; il colore può valere per tutti i simboli dell'eroe.
+   * e per il suo colore; il colore può valere per tutti i simboli dell'eroe. Si apre dalla barra del tratto aperto:
+   * prima il testo scritto si salva e il tratto si chiude.
    */
   static async #onSimbolo(event, target) {
     if (!this.isEditable) return;
     const i = Number(target.dataset.indice);
     const sys = this.actor.system;
-    const alv = A.normalizza(sys.alveare);
+    let { alv, cambiato } = this.#chiudiPerAzione(i, event);
+    if (cambiato) {
+      await this.actor.update({ "system.alveare": alv });
+      alv = A.normalizza(this.actor.system.alveare);
+    } else this.#ridisegna();
     if (!alv[i]?.testo) return;
     const risposta = await this.#chiediSimbolo(alv[i], A.tipoDi(i), sys);
     if (!risposta || typeof risposta !== "object") return;

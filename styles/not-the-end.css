@@ -654,14 +654,9 @@
 .nte-eroe .nte-esagono-simbolo svg { display: block; width: 100%; height: 100%; }
 .nte-eroe .nte-esagono.qualita .nte-esagono-simbolo { color: var(--nte-simbolo, color-mix(in srgb, var(--nte-accento) 55%, var(--nte-inchiostro))); }
 .nte-eroe .nte-esagono.archetipo .nte-esagono-simbolo { color: var(--nte-simbolo, var(--nte-su-accento)); opacity: .8; }
-.nte-eroe button.nte-esagono-simbolo { pointer-events: auto; cursor: pointer; }
-/* Il simbolo è piccolo: la zona che si può cliccare è più larga dell'icona. */
-.nte-eroe button.nte-esagono-simbolo::after { content: ""; position: absolute; inset: -6px; }
-.nte-eroe button.nte-esagono-simbolo:hover,
-.nte-eroe button.nte-esagono-simbolo:focus-visible { opacity: 1; outline: 1px dashed currentColor; outline-offset: 2px; box-shadow: none; }
-.nte-eroe button.nte-esagono-simbolo.senza { opacity: 0; color: var(--nte-tenue); font-size: clamp(7px, 1.7cqw, 11px); }
-.nte-eroe .nte-esagono:hover button.nte-esagono-simbolo.senza,
-.nte-eroe button.nte-esagono-simbolo.senza:focus-visible { opacity: .7; }
+/* Con il +1 sotto, simbolo e parola salgono un poco: ognuno ha il suo spazio. */
+.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-esagono-testo { bottom: 37%; }
+.nte-eroe .nte-esagono.rafforzato.con-simbolo .nte-esagono-simbolo { top: 61%; }
 
 .nte-eroe .nte-esagono-btn {
   position: absolute;
@@ -762,7 +757,7 @@
   text-transform: uppercase;
 }
 
-/* Rafforzamento: un bollino «○ +1» in basso nell'esagono. In Modifica, sui tratti non rafforzati compare al passaggio. */
+/* Rafforzamento: un bollino «○ +1» in basso nell'esagono, solo sui tratti rafforzati. Si mette dalla barra del tratto. */
 .nte-eroe .nte-rafforzo {
   position: absolute;
   left: 50%;
@@ -771,26 +766,18 @@
   display: inline-flex;
   align-items: center;
   gap: .22em;
-  height: auto;
-  width: auto;
   padding: .12em .45em .12em .2em;
+  border: 1.5px solid var(--nte-anello-bianco);
   border-radius: 999px;
-  border: 1px dashed var(--nte-linea-forte);
-  background: var(--nte-superficie);
-  color: var(--nte-tenue);
+  background: var(--nte-inchiostro);
+  color: var(--nte-carta);
   font-family: var(--nte-font-titoli);
   font-weight: 700;
   font-size: clamp(7.5px, 1.9cqw, 12px);
   line-height: 1.1;
   white-space: nowrap;
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity .12s;
+  pointer-events: none;
 }
-.nte-eroe .nte-esagono:hover .nte-rafforzo,
-.nte-eroe .nte-esagono:focus-within .nte-rafforzo,
-.nte-eroe .nte-rafforzo:focus-visible,
-.nte-eroe .nte-rafforzo.attivo { opacity: 1; }
 .nte-eroe .nte-rafforzo-gettone {
   width: .95em;
   height: .95em;
@@ -798,21 +785,58 @@
   border: 1.5px solid currentColor;
   box-sizing: border-box;
 }
-.nte-eroe .nte-rafforzo.attivo {
-  border: 1.5px solid var(--nte-anello-bianco);
-  background: var(--nte-inchiostro);
-  color: var(--nte-carta);
+.nte-eroe .nte-rafforzo .nte-rafforzo-gettone { background: #FFFFFF; border-color: currentColor; box-shadow: 0 0 0 1px #FFFFFF; }
+.nte-eroe .nte-esagono.pieno.archetipo .nte-rafforzo { border-color: var(--nte-su-accento); }
+
+/* La barra del tratto aperto: fuori dall'esagono, bottoni grandi per il +1 e per il simbolo. */
+.nte-eroe .nte-esagono-barra {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - 4px);
+  z-index: 6;
+  display: flex;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--nte-linea-forte);
+  border-radius: 10px;
+  background: var(--nte-carta-chiara);
+  box-shadow: 0 6px 18px rgb(0 0 0 / .28);
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
-.nte-eroe .nte-rafforzo.attivo .nte-rafforzo-gettone { background: #FFFFFF; border-color: currentColor; box-shadow: 0 0 0 1px #FFFFFF; }
-.nte-eroe .nte-esagono.pieno.archetipo .nte-rafforzo.attivo { border-color: var(--nte-su-accento); }
-.nte-eroe .window-content .nte-rafforzo:disabled { cursor: default; opacity: 0; }
-.nte-eroe .window-content .nte-rafforzo.attivo:disabled { opacity: 1; }
+.nte-eroe .nte-esagono-barra.sopra { top: auto; bottom: calc(100% - 4px); }
+.nte-eroe .nte-esagono-barra.sinistra { left: 0; transform: none; }
+.nte-eroe .nte-esagono-barra.destra { left: auto; right: 0; transform: none; }
+.nte-eroe .nte-barra-voce {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 32px;
+  margin: 0;
+  padding: 4px 11px 4px 8px;
+  border: 1.5px solid var(--nte-linea-forte);
+  border-radius: 8px;
+  background: var(--nte-superficie);
+  color: var(--nte-inchiostro);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nte-eroe .nte-barra-voce:hover:not(:disabled) { border-color: var(--nte-accento); }
+.nte-eroe .nte-barra-voce:disabled { opacity: .45; cursor: default; }
+.nte-eroe .nte-barra-voce.attiva { border-color: var(--nte-accento); background: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-barra-voce .nte-rafforzo-gettone { width: 14px; height: 14px; }
+.nte-eroe .nte-barra-voce.attiva .nte-rafforzo-gettone { background: #FFFFFF; border-color: #FFFFFF; }
+.nte-eroe .nte-barra-simbolo { display: grid; place-items: center; width: 18px; height: 18px; color: var(--nte-simbolo, var(--nte-accento-testo)); }
+.nte-eroe .nte-barra-simbolo svg { display: block; width: 100%; height: 100%; }
+.nte-eroe .nte-barra-voce i { font-size: 14px; color: var(--nte-tenue); }
 
 .nte-eroe .nte-esagono-avviso {
   position: absolute;
-  right: 19.2%;
-  top: 6.7%;
-  width: 17.3%;
+  right: 22%;
+  top: 9%;
+  width: 16%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--nte-rosso);
@@ -2634,7 +2658,6 @@
 .nte-eroe .nte-concludi,
 .nte-eroe .nte-quanti-voce,
 .nte-eroe .nte-passo-altri,
-.nte-eroe button.nte-esagono-simbolo,
 .nte-sfida .nte-esempio-voce,
 .nte-sfida .nte-passo-bottone,
 .nte-sfida .nte-sfida-tipo,

@@ -55,17 +55,19 @@ export function esagoni(alveare, o) {
       inGioco,
       piu: valido,
       disabilitato: !o.modifica && !(pieno && o.puoProvare),
-      label: pieno ? `${tag}: ${e.testo}` : `${tag}, ${stato}`,
+      label: pieno ? [`${tag}: ${e.testo}`, e.rafforzato ? o.t("NTE.Rafforzo.Rafforzato") : "", avviso].filter(Boolean).join(" · ") : `${tag}, ${stato}`,
       etichettaTipo: o.t(`NTE.Tipo.${tipo}`),
       rafforzato: e.rafforzato,
-      mostraRafforzo: pieno && (!!o.modifica || e.rafforzato),
-      puoRafforzare: !!o.modifica,
+      // Il bollino «+1» si vede solo sui tratti rafforzati; si mette e si toglie dalla barra del tratto aperto.
+      mostraRafforzo: pieno && e.rafforzato,
+      // La barra sotto il tratto aperto (sopra per l'esagono più in basso), allineata al lato dell'esagono verso
+      // il bordo dell'alveare, così non esce dalla finestra.
+      barraLato: [p[0] <= 88 ? "sinistra" : p[0] >= 256 ? "destra" : "", p[1] > 350 ? "sopra" : ""].filter(Boolean).join(" "),
       etichettaRafforzo: o.t(e.rafforzato ? "NTE.Rafforzo.Togli" : "NTE.Rafforzo.Metti"),
       avviso,
       simbolo: sim ? S.iconaSvg(sim) : "",
       simboloNome: nomeSim,
       coloreSimbolo: sim ? e.coloreSimbolo : "",
-      sceltaSimbolo: pieno && !!o.modifica,
       etichettaSimbolo: pieno ? (sim ? o.t("NTE.Simbolo.Cambia", { nome: nomeSim }) : o.t("NTE.Simbolo.Aggiungi")) : "",
       idInput: `${o.idBase}-esagono-${i}`,
       classi: [
@@ -77,6 +79,7 @@ export function esagoni(alveare, o) {
         inGioco ? "in-gioco" : "",
         o.campo === `esagono:${i}` && !aperto ? "scelto" : "",
         sim ? "con-simbolo" : "",
+        pieno && e.rafforzato ? "rafforzato" : "",
         classeLunghezza(e.testo)
       ].filter(Boolean).join(" ")
     };

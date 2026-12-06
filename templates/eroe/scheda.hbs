@@ -73,24 +73,23 @@
         {{#if aperto}}
         <span class="nte-esagono-tag">{{tag}}</span>
         <input type="text" class="nte-esagono-input" id="{{idInput}}" data-esagono-input="{{i}}" value="{{testo}}" aria-label="{{etichettaTipo}}" placeholder="{{localize 'NTE.Esagono.Scrivi'}}">
+        {{!-- Le azioni di un tratto già scritto stanno fuori dall'esagono, sotto il tratto aperto: dentro l'esagono un clic fa una cosa sola. --}}
+        {{#if testo}}
+        <div class="nte-esagono-barra {{barraLato}}" role="toolbar" aria-label="{{localize 'NTE.Esagono.Azioni'}}">
+          <button type="button" class="nte-barra-voce{{#if rafforzato}} attiva{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{#if rafforzato}}true{{else}}false{{/if}}" title="{{etichettaRafforzo}}"><span class="nte-rafforzo-gettone" aria-hidden="true"></span>{{#if rafforzato}}{{localize "NTE.Rafforzo.Rafforzato"}}{{else}}{{localize "NTE.Rafforzo.Rafforza"}}{{/if}}</button>
+          <button type="button" class="nte-barra-voce" data-action="simbolo" data-indice="{{i}}" title="{{etichettaSimbolo}}">{{#if simbolo}}<span class="nte-barra-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-hidden="true">{{{simbolo}}}</span>{{else}}<i class="fa-solid fa-shapes" inert></i>{{/if}}{{localize "NTE.Simbolo.Simbolo"}}</button>
+        </div>
+        {{/if}}
         {{else}}
         <button type="button" class="nte-esagono-btn" data-action="esagono" data-indice="{{i}}" aria-label="{{label}}" {{#if disabilitato}}disabled{{/if}}>
           <span class="nte-esagono-tag">{{tag}}</span>
           <span class="nte-esagono-testo">{{testo}}</span>
           {{#if piu}}<i class="fa-solid fa-plus nte-esagono-piu" inert></i>{{/if}}
+          {{#if simbolo}}<span class="nte-esagono-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-hidden="true">{{{simbolo}}}</span>{{/if}}
+          {{#if mostraRafforzo}}<span class="nte-rafforzo" aria-hidden="true"><span class="nte-rafforzo-gettone"></span>+1</span>{{/if}}
+          {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}">!</span>{{/if}}
         </button>
         {{/if}}
-        {{#unless aperto}}
-        {{#if sceltaSimbolo}}
-        <button type="button" class="nte-esagono-simbolo{{#unless simbolo}} senza{{/unless}}" data-action="simbolo" data-indice="{{i}}"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-label="{{etichettaSimbolo}}" title="{{etichettaSimbolo}}">{{#if simbolo}}{{{simbolo}}}{{else}}<i class="fa-solid fa-plus" inert></i>{{/if}}</button>
-        {{else if simbolo}}
-        <span class="nte-esagono-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}}"{{/if}} aria-hidden="true">{{{simbolo}}}</span>
-        {{/if}}
-        {{/unless}}
-        {{#if mostraRafforzo}}
-        <button type="button" class="nte-rafforzo{{#if rafforzato}} attivo{{/if}}" data-action="rafforzo" data-indice="{{i}}" aria-pressed="{{rafforzato}}" aria-label="{{etichettaRafforzo}}" title="{{etichettaRafforzo}}" {{#unless puoRafforzare}}disabled{{/unless}}><span class="nte-rafforzo-gettone" aria-hidden="true"></span><span aria-hidden="true">+1</span></button>
-        {{/if}}
-        {{#if avviso}}<span class="nte-esagono-avviso" title="{{avviso}}" aria-label="{{avviso}}">!</span>{{/if}}
         {{#if inGioco}}<span class="nte-esagono-gettone" aria-hidden="true"></span>{{/if}}
       </div>
       {{/each}}
