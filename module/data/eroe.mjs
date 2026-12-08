@@ -15,7 +15,8 @@ export class EroeData extends foundry.abstract.TypeDataModel {
         alt: testo(),
         rafforzato: flag(),
         simbolo: testo(),
-        coloreSimbolo: testo()
+        coloreSimbolo: testo(),
+        colore: testo()
       }), { initial: () => Array.from({ length: NUMERO }, vuoto) }),
       risorse: new f.ArrayField(new f.SchemaField({
         nome: testo(),

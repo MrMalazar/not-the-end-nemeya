@@ -392,6 +392,23 @@ export function estrai(s, sys, scelti, rng = Math.random) {
   };
 }
 
+/**
+ * L'estrazione si vede: i gettoni appena usciti (dal posto «da» in poi) escono dal sacchetto uno dopo l'altro,
+ * poi compare l'esito. Segna i nuovi (nuovo, ordine) e restituisce { passo, fine } in millisecondi,
+ * oppure null se non è uscito niente di nuovo. Con tanti gettoni il passo si accorcia: in tutto resta sotto i due secondi e mezzo.
+ */
+export function animaEstrazione(gettoni, da) {
+  const lista = Array.isArray(gettoni) ? gettoni : [];
+  const inizio = Number(da);
+  const n = lista.length - inizio;
+  if (!Number.isInteger(inizio) || inizio < 0 || n <= 0) return null;
+  const passo = Math.round(Math.min(260, 1300 / n));
+  lista.forEach((g, j) => {
+    if (j >= inizio) Object.assign(g, { nuovo: true, ordine: j - inizio });
+  });
+  return { passo, fine: 150 + (n - 1) * passo + 720 };
+}
+
 /** Rischiare: si estrae fino ad arrivare a 5; i ● li spende il narratore. */
 export function rischia(s, rng = Math.random) {
   if (s.fase !== "mano" || !S.puoRischiare(s.primi, s.resto, s.rischiato)) return s;

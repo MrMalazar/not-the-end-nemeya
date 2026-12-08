@@ -35,7 +35,7 @@ export function adiacenti(i, j) {
 }
 
 export function vuoto() {
-  return { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "" };
+  return { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "", colore: "" };
 }
 
 /** Un colore #rrggbb, oppure vuoto: nient'altro arriva negli stili della scheda. */
@@ -56,7 +56,9 @@ export function normalizza(alveare) {
       rafforzato: testo ? !!e.rafforzato : false,
       // Simbolo scelto a mano («» = dalle parole del tratto, «-» = nessuno) e suo colore («» = dal colore dell'eroe).
       simbolo: testo ? String(e.simbolo ?? "").slice(0, 40) : "",
-      coloreSimbolo: testo ? coloreValido(e.coloreSimbolo) : ""
+      coloreSimbolo: testo ? coloreValido(e.coloreSimbolo) : "",
+      // Colore della sola cella («» = quello dell'eroe, come le altre).
+      colore: testo ? coloreValido(e.colore) : ""
     });
   }
   return out;

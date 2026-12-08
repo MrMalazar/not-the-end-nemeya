@@ -1,4 +1,4 @@
-import { SISTEMA, NTE, percorso, t, escapeHtml, renderizza } from "../config.mjs";
+import { SISTEMA, NTE, percorso, t, escapeHtml, renderizza, contenutoFinestra } from "../config.mjs";
 import * as A from "../logic/alveare.mjs";
 import * as V from "../logic/scheda.mjs";
 import * as P from "../logic/prova.mjs";
@@ -35,32 +35,60 @@ const LARGHEZZA_GUIDA = 480;
 const STATI = ["adrenalina", "confusione"];
 const LISTE = ["risorse", "sventure", "cicatrici"];
 
+/** Toccare il colore libero lo sceglie, poi si aggiorna l'anteprima. */
+function seguiColoreLibero(root, aggiorna) {
+  const libero = root.querySelector("input[name='coloreLibero']");
+  const radioLibero = root.querySelector("input[name='colore'][value='libero']");
+  if (!libero || !radioLibero) return;
+  const scegli = () => {
+    radioLibero.checked = true;
+    aggiorna();
+  };
+  libero.addEventListener("click", scegli);
+  libero.addEventListener("input", scegli);
+}
+
+/** Il colore scelto nella finestra: #rrggbb, oppure «» per quello dell'eroe. */
+function coloreScelto(root) {
+  const c = root.querySelector("input[name='colore']:checked")?.value ?? "";
+  return A.coloreValido(c === "libero" ? root.querySelector("input[name='coloreLibero']")?.value : c);
+}
+
+/** Nella finestra del colore di una cella l'esagono in cima prende il colore scelto. */
+function seguiSceltaColore(root) {
+  const esagono = root.querySelector(".nte-scelta-anteprima .nte-esagono");
+  if (!esagono) return;
+  const aggiorna = () => {
+    const colore = coloreScelto(root);
+    esagono.classList.toggle("colorata", !!colore);
+    if (colore) {
+      esagono.style.setProperty("--nte-accento", colore);
+      esagono.style.setProperty("--nte-su-accento", V.testoSopra(colore));
+    } else {
+      esagono.style.removeProperty("--nte-accento");
+      esagono.style.removeProperty("--nte-su-accento");
+    }
+  };
+  seguiColoreLibero(root, aggiorna);
+  root.addEventListener("change", aggiorna);
+}
+
 /** Nella finestra del simbolo l'esagono in cima segue la scelta; toccare il colore libero lo sceglie. */
 function seguiSceltaSimbolo(root) {
   const anteprima = root.querySelector(".nte-scelta-anteprima");
   const esagono = anteprima?.querySelector(".nte-esagono");
   const posto = anteprima?.querySelector(".nte-esagono-simbolo");
   if (!esagono || !posto) return;
-  const libero = root.querySelector("input[name='coloreLibero']");
-  const radioLibero = root.querySelector("input[name='colore'][value='libero']");
   const aggiorna = () => {
     const scelto = root.querySelector("input[name='simbolo']:checked");
     const svg = scelto && scelto.value !== "-" ? scelto.closest("label")?.querySelector(".nte-scelta-icona svg") : null;
     posto.innerHTML = svg ? svg.outerHTML : "";
     esagono.classList.toggle("con-simbolo", !!svg);
-    const c = root.querySelector("input[name='colore']:checked")?.value ?? "";
-    const colore = A.coloreValido(c === "libero" ? libero?.value : c);
+    const colore = coloreScelto(root);
     if (colore) anteprima.style.setProperty("--nte-simbolo", colore);
     else anteprima.style.removeProperty("--nte-simbolo");
   };
-  if (libero && radioLibero) {
-    const scegli = () => {
-      radioLibero.checked = true;
-      aggiorna();
-    };
-    libero.addEventListener("click", scegli);
-    libero.addEventListener("input", scegli);
-  }
+  seguiColoreLibero(root, aggiorna);
   root.addEventListener("change", aggiorna);
 }
 
@@ -92,6 +120,10 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _ambiente = AMBIENTAZIONI[0]?.id ?? "";
   _altAperto = "modo";
   _cerca = "";
+  // La ricerca in cima alla guida e le spiegazioni delle fasi aperte (restano aperte fra un disegno e l'altro).
+  _cercaGuida = "";
+  _indiceGuida = [];
+  _spiegazioni = new Set();
   _confronto = [];
   _precedente = null;
   _annulla = "";
@@ -154,7 +186,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       annullaCopia: EroeSheet.#onAnnullaCopia,
       chiudiAnnulla: EroeSheet.#onChiudiAnnulla,
       ricomincia: EroeSheet.#onRicomincia,
-      concludi: EroeSheet.#onConcludi
+      concludi: EroeSheet.#onConcludi,
+      vediEroe: EroeSheet.#onVediEroe
     }
   };
 
@@ -268,6 +301,10 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       prova: tiro ? P.contesto(tiro, sys, { t, probabilita: !!game.settings.get(SISTEMA, "probabilita") }) : null,
       annulla: this.isEditable ? this._annulla : ""
     });
+    // Subito dopo «Estrai» o «Rischia» i gettoni nuovi escono dal sacchetto; nei disegni seguenti restano fermi.
+    const anima = this._anima;
+    this._anima = null;
+    if (ctx.prova?.mano && anima !== null && anima !== undefined) ctx.prova.anima = P.animaEstrazione(ctx.prova.gettoni, anima);
     if (guida) {
       // I ruoli del genere (quasi mille, divisi per ruolo base) arrivano da un file a parte, caricato la prima volta.
       const generi = V.conRuoli(GENERI, this._genere, await ruoliGenere(this._genere));
@@ -307,15 +344,20 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     // Il testo su cui cerca la ricerca resta qui e non nella pagina: mille ruoli per genere la appesantirebbero.
     this._filtri = new Map(compendio.ruoli.map(x => [x.id, x.filtro]));
     const parole = V.sezioniParole(opzioni);
+    const fasi = V.fasiGuida({ todo, compendio, campo: this._campo, fase: this._fase, alveare: alv, varianti: this._varianti, t });
+    for (const x of fasi.fasi) x.spiegaAperta = this._spiegazioni.has(x.n);
+    // Quello che la ricerca della guida trova: resta qui, i risultati si disegnano mentre si scrive.
+    this._indiceGuida = V.indiceGuida({ GENERI: generi, SCHEDE, genere: this._genere, come: compendio.come, risultati: compendio.risultati, ruoli: compendio.ruoli, t });
     return {
       g: testo,
+      cercaGuida: this._cercaGuida,
       todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
       varianti,
       variantiAperte: this._variantiAperte || variantiAttive,
       todoConta: mancanti ? t("NTE.Guida.Mancano", { n: mancanti }) : t("NTE.Guida.NienteManca"),
       cerca: this._cerca,
       ...compendio,
-      ...V.fasiGuida({ todo, compendio, campo: this._campo, fase: this._fase, alveare: alv, varianti: this._varianti, t }),
+      ...fasi,
       parole,
       paroleConta: parole.sezioni.reduce((n, x) => n + (x.chips || []).length, 0),
       paroleAperte: this._paroleAperte,
@@ -349,6 +391,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const riserva = this.element.querySelector(".nte-guida-riserva");
     if (riserva) riserva.hidden = !!this._bottoneGuida;
     this.#filtra();
+    this.#filtraGuida();
+    this.#partenzaGettoni();
     // Dopo la scelta di un ruolo la sua scheda (sotto le sfumature del suo ruolo base) entra nella vista.
     // Dopo un'azione che porta a una fase (un esagono cliccato sulla scheda, «Usa come base») quella fase entra nella vista.
     const fase = this._scorriFase;
@@ -356,7 +400,26 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (this._mostraRuolo) {
       this._mostraRuolo = false;
       this.element.querySelector(".nte-guida .nte-ruolo-scheda")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    } else if (this._mostraConfronto) {
+      this._mostraConfronto = false;
+      this.element.querySelector(".nte-guida .nte-confronto")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
     } else if (fase) this.#mostraFase(fase, true);
+  }
+
+  /**
+   * I gettoni appena estratti partono dalla bocca del sacchetto: qui si misura quanto distano, senza contare
+   * l'animazione già in corso (offsetLeft e offsetTop non vedono le trasformazioni).
+   */
+  #partenzaGettoni() {
+    const zona = this.element?.querySelector?.(".nte-passi.anima .nte-estrazione");
+    const sacchetto = zona?.querySelector(".nte-sacchetto-icona");
+    if (!sacchetto) return;
+    const bx = sacchetto.offsetLeft + sacchetto.offsetWidth / 2;
+    const by = sacchetto.offsetTop + sacchetto.offsetHeight * 0.3;
+    for (const g of zona.querySelectorAll(".nte-gettone.nuovo")) {
+      g.style.setProperty("--dx", `${Math.round(bx - (g.offsetLeft + g.offsetWidth / 2))}px`);
+      g.style.setProperty("--dy", `${Math.round(by - (g.offsetTop + g.offsetHeight / 2))}px`);
+    }
   }
 
   /**
@@ -456,6 +519,33 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   }
 
   #ascoltaGuida(html) {
+    const cercaGuida = html.querySelector("[data-cerca-guida]");
+    if (cercaGuida) {
+      cercaGuida.addEventListener("input", () => {
+        this._cercaGuida = cercaGuida.value;
+        this.#filtraGuida();
+      });
+      cercaGuida.addEventListener("keydown", ev => {
+        if (ev.key !== "Escape" || !cercaGuida.value) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        this.#chiudiRicercaGuida();
+      });
+      cercaGuida.addEventListener("change", ev => ev.stopPropagation());
+    }
+    // Un risultato che porta altrove (una fase, un campo, un ruolo, un eroe) chiude la ricerca prima di agire:
+    // così la fase è già visibile quando l'azione la porta in vista. Parole e «Come» lasciano la ricerca aperta.
+    html.querySelector("[data-trovati-guida]")?.addEventListener("click", ev => {
+      const b = ev.target?.closest?.(".nte-trovato");
+      if (b && "chiudi" in b.dataset) this.#chiudiRicercaGuida();
+    });
+    for (const d of html.querySelectorAll("details[data-spiega]")) {
+      d.addEventListener("toggle", () => {
+        const n = Number(d.dataset.spiega);
+        if (d.open) this._spiegazioni.add(n);
+        else this._spiegazioni.delete(n);
+      });
+    }
     const cerca = html.querySelector("[data-cerca]");
     if (cerca) {
       cerca.addEventListener("input", () => {
@@ -479,6 +569,61 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
         const k = aperti[d.dataset.extra];
         if (k) this[k] = d.open;
       });
+    }
+  }
+
+  /** Svuota la ricerca della guida e rimette le fasi al loro posto, senza ridisegnare. */
+  #chiudiRicercaGuida() {
+    this._cercaGuida = "";
+    const campo = this.element?.querySelector?.("[data-cerca-guida]");
+    if (campo) campo.value = "";
+    const root = this.element?.querySelector?.(".nte-guida");
+    root?.classList.remove("in-ricerca");
+    const box = root?.querySelector("[data-trovati-guida]");
+    if (box) box.hidden = true;
+  }
+
+  /**
+   * I risultati della ricerca della guida, disegnati mentre si scrive (il campo non perde il fuoco).
+   * Con almeno due lettere le fasi lasciano il posto ai risultati, divisi per gruppo; ogni risultato è un bottone
+   * con la sua azione (scrivere una parola, aprire un ruolo, portare a una fase con la spiegazione aperta).
+   */
+  #filtraGuida() {
+    const root = this.element?.querySelector?.(".nte-guida");
+    const box = root?.querySelector("[data-trovati-guida]");
+    if (!box || typeof document === "undefined") return;
+    const q = this._cercaGuida.trim();
+    const attiva = q.replace(/\s/g, "").length >= 2;
+    root.classList.toggle("in-ricerca", attiva);
+    box.hidden = !attiva;
+    box.replaceChildren();
+    if (!attiva) return;
+    const el = (tag, classe, testo) => {
+      const x = document.createElement(tag);
+      if (classe) x.className = classe;
+      if (testo !== undefined) x.textContent = testo;
+      return x;
+    };
+    const gruppi = V.cercaGuida(this._indiceGuida, q);
+    if (!gruppi.length) {
+      box.append(el("p", "nte-trovati-nessuno", t("NTE.Cerca.Nessuno", { q })));
+      return;
+    }
+    for (const gr of gruppi) {
+      const sez = el("section", "nte-trovati-gruppo");
+      const h = el("h4", "", t(`NTE.Cerca.Gruppo.${gr.gruppo}`));
+      h.append(el("span", "", String(gr.voci.length + gr.oltre)));
+      sez.append(h);
+      for (const v of gr.voci) {
+        const b = el("button", "nte-trovato");
+        b.type = "button";
+        for (const [k, val] of Object.entries(v.dati)) b.dataset[k] = val;
+        b.append(el("strong", "", v.titolo));
+        if (v.testo) b.append(el("span", "", v.testo));
+        sez.append(b);
+      }
+      if (gr.oltre) sez.append(el("p", "nte-trovati-oltre", t("NTE.Cerca.Altri", { n: gr.oltre })));
+      box.append(sez);
     }
   }
 
@@ -723,6 +868,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       voce("NTE.Esagono.Menu.Rafforza", "fa-circle-plus", (el, e) => !!e.testo && !e.rafforzato, EroeSheet.#onRafforzo),
       voce("NTE.Esagono.Menu.TogliRafforzo", "fa-circle-minus", (el, e) => !!e.testo && !!e.rafforzato, EroeSheet.#onRafforzo),
       voce("NTE.Esagono.Menu.Simbolo", "fa-shapes", (el, e) => !!e.testo, EroeSheet.#onSimbolo),
+      voce("NTE.Esagono.Menu.Colore", "fa-palette", (el, e) => !!e.testo, EroeSheet.#onColoreCella),
       voce("NTE.Esagono.Menu.Svuota", "fa-eraser", (el, e) => !!e.testo, EroeSheet.#onSvuota)
     ];
   }
@@ -808,11 +954,18 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const sys = this.actor.system;
     const ctx = P.contesto(s, sys, { t });
     if (!ctx.puoEstrarre) return;
-    this.#cambiaProva(x => P.estrai(x, sys, ctx.quanti, caso));
+    this.#cambiaProva(x => {
+      this._anima = 0;
+      return P.estrai(x, sys, ctx.quanti, caso);
+    });
   }
 
   static #onProvaRischia() {
-    this.#cambiaProva(s => P.rischia(s, caso));
+    this.#cambiaProva(s => {
+      const dopo = P.rischia(s, caso);
+      if (dopo !== s) this._anima = s.primi.length;
+      return dopo;
+    });
   }
 
   /** Chiudere la prova: gli effetti sulla scheda, il riepilogo in chat, i ● al narratore se ne ha. */
@@ -968,8 +1121,36 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   /** La mappa delle fasi e i bottoni «Avanti» portano a una fase senza ridisegnare. */
   static #onFase(event, target) {
     const n = Number(target.dataset.fase);
+    if (this._cercaGuida.trim()) this.#chiudiRicercaGuida();
     if (n >= 1 && n <= V.FASI.length) this.#segnaFase(n);
+    // Dalla ricerca: la fase arriva con la sua spiegazione aperta, o con la tendina delle varianti aperta.
+    const root = this.element?.querySelector(".nte-guida");
+    if ("spiega" in target.dataset) {
+      this._spiegazioni.add(n);
+      const d = root?.querySelector(`details[data-spiega="${n}"]`);
+      if (d) d.open = true;
+    }
+    if (target.dataset.apri === "varianti") {
+      this._variantiAperte = true;
+      const d = root?.querySelector("[data-varianti]");
+      if (d) d.open = true;
+    }
     this.#mostraFase(n);
+  }
+
+  /** Dalla ricerca, un eroe del manuale: si apre la tendina degli eroi con lui a confronto. */
+  static #onVediEroe(event, target) {
+    const id = target.dataset.id;
+    if (!id) return;
+    const c = this._confronto;
+    if (!c.includes(id)) {
+      if (c.length < 2) c.push(id);
+      else c[1] = id;
+    }
+    this._eroiAperti = true;
+    this._fase = 4;
+    this._mostraConfronto = true;
+    this.render({ parts: ["guida"] });
   }
 
   /** Un ruolo a caso: fra i ruoli base che si vedono nella categoria o, con la ricerca, fra quelli trovati. */
@@ -1138,8 +1319,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       const chiave = `NTE.Reset.Parte.${k}${k === "segni" && !narratore ? "Giocatore" : ""}`;
       return `<label class="nte-spunta"><input type="checkbox" name="${k}"${V.RESET_DI_SERIE[k] ? " checked" : ""}><span>${escapeHtml(t(chiave))}</span></label>`;
     };
-    const content = `<div class="nte-reset"><p class="nte-nota">${escapeHtml(t("NTE.Reset.Spiega"))}</p>`
-      + `<div class="nte-reset-parti">${V.PARTI_RESET.map(voce).join("")}</div></div>`;
+    const content = contenutoFinestra(`<div class="nte-reset"><p class="nte-nota">${escapeHtml(t("NTE.Reset.Spiega"))}</p>`
+      + `<div class="nte-reset-parti">${V.PARTI_RESET.map(voce).join("")}</div></div>`);
     return DialogV2.wait({
       window: { title: t("NTE.Reset.Titolo"), icon: "fa-solid fa-arrows-rotate" },
       classes: ["nte", "nte-finestra-reset"],
@@ -1179,7 +1360,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (!DialogV2) return null;
     const colori = NTE.colori.concat(NTE.coloriSimboli).map(c => ({ valore: c.valore, etichetta: t(`NTE.Colore.${c.nome}`) }));
     const dati = V.sceltaSimbolo(e, tipo, { accento: sys.colore || NTE.coloreDiSerie, colori, t });
-    const content = await renderizza(percorso("templates/eroe/simbolo.hbs"), dati);
+    const content = contenutoFinestra(await renderizza(percorso("templates/eroe/simbolo.hbs"), dati));
     const leggi = form => {
       const el = form?.elements ?? {};
       return { simbolo: el.simbolo?.value ?? "", colore: el.colore?.value ?? "", coloreLibero: el.coloreLibero?.value ?? "", perTutti: !!el.perTutti?.checked };
@@ -1197,6 +1378,45 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       buttons: [
         { action: "applica", label: t("NTE.Simbolo.Applica"), icon: "fa-solid fa-check", default: true, callback: (event, button) => leggi(button.form) },
         { action: "annulla", label: t("NTE.Simbolo.Annulla"), icon: "fa-solid fa-xmark" }
+      ]
+    });
+  }
+
+  /** Il colore di una sola cella: dal menu del tasto destro, una finestra con l'anteprima e i campioni. */
+  static async #onColoreCella(event, target) {
+    if (!this.isEditable) return;
+    const i = Number(target.dataset.indice);
+    const sys = this.actor.system;
+    const alv = A.normalizza(sys.alveare);
+    if (!alv[i]?.testo) return;
+    const risposta = await this.#chiediColore(alv[i], A.tipoDi(i), sys);
+    if (!risposta || typeof risposta !== "object") return;
+    await this.actor.update({ "system.alveare": V.conColore(alv, i, V.letturaColore(risposta)) });
+  }
+
+  async #chiediColore(e, tipo, sys) {
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    if (!DialogV2) return null;
+    const colori = NTE.coloriCelle.map(c => ({ valore: c.valore, etichetta: t(`NTE.Colore.${c.nome}`) }));
+    const dati = V.sceltaColore(e, tipo, { accento: sys.colore || NTE.coloreDiSerie, colori, t });
+    const content = contenutoFinestra(await renderizza(percorso("templates/eroe/colore.hbs"), dati));
+    const leggi = form => {
+      const el = form?.elements ?? {};
+      return { colore: el.colore?.value ?? "", coloreLibero: el.coloreLibero?.value ?? "" };
+    };
+    return DialogV2.wait({
+      window: { title: t("NTE.ColoreCella.Titolo"), icon: "fa-solid fa-palette" },
+      classes: ["nte", "nte-finestra-simbolo", "nte-finestra-colore"],
+      position: { width: 520 },
+      content,
+      rejectClose: false,
+      render: (ev, dialog) => {
+        const root = dialog?.querySelector ? dialog : (dialog?.element ?? ev?.target?.element);
+        if (root?.querySelector) seguiSceltaColore(root);
+      },
+      buttons: [
+        { action: "applica", label: t("NTE.ColoreCella.Applica"), icon: "fa-solid fa-check", default: true, callback: (event, button) => leggi(button.form) },
+        { action: "annulla", label: t("NTE.ColoreCella.Annulla"), icon: "fa-solid fa-xmark" }
       ]
     });
   }

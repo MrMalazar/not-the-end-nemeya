@@ -43,6 +43,7 @@ export function esagoni(alveare, o) {
     const scelto = S.simbolo(e.simbolo);
     const sim = pieno && o.simboli !== false ? (scelto ? scelto.id : (e.simbolo === "-" ? null : S.concettoDi(e.testo, tipo))) : null;
     const nomeSim = sim ? S.simbolo(sim).nome : "";
+    const coloreCella = pieno ? A.coloreValido(e.colore) : "";
     return {
       i,
       x: p[0],
@@ -65,6 +66,9 @@ export function esagoni(alveare, o) {
       simbolo: sim ? S.iconaSvg(sim) : "",
       simboloNome: nomeSim,
       coloreSimbolo: sim ? e.coloreSimbolo : "",
+      // Il colore della sola cella prende il posto di quello dell'eroe dentro l'esagono.
+      coloreCella,
+      suColoreCella: coloreCella ? testoSopra(coloreCella) : "",
       idInput: `${o.idBase}-esagono-${i}`,
       classi: [
         tipo,
@@ -76,6 +80,7 @@ export function esagoni(alveare, o) {
         o.campo === `esagono:${i}` && !aperto ? "scelto" : "",
         sim ? "con-simbolo" : "",
         pieno && e.rafforzato ? "rafforzato" : "",
+        coloreCella ? "colorata" : "",
         classeLunghezza(e.testo)
       ].filter(Boolean).join(" ")
     };
@@ -177,6 +182,10 @@ export function testoGuida(campo, alveare, varianti, mancanti, t) {
     const k = A.motivoBlocco(Number(campo.slice(8)), alveare, varianti);
     if (k) g.motivo = t(k);
   }
+  // A vista la prima riga; il resto (altre righe, domande, nota, «se sei indeciso») si apre a richiesta.
+  g.primaRiga = g.righe[0] || "";
+  g.altreRighe = g.righe.slice(1);
+  g.altro = g.altreRighe.length > 0 || g.domande.length > 0 || !!g.nota || g.indeciso;
   return g;
 }
 
@@ -243,6 +252,52 @@ export function letturaSimbolo(valori) {
   const simbolo = v.simbolo === "-" ? "-" : (S.simbolo(v.simbolo)?.id || "");
   const colore = A.coloreValido(v.colore === "libero" ? v.coloreLibero : v.colore);
   return { simbolo, colore, perTutti: !!v.perTutti };
+}
+
+/**
+ * La finestra del colore di una cella: l'esagono com'è adesso (parola, tipo, simbolo), i campioni,
+ * «Colore dell'eroe» per tornare come le altre e un colore libero.
+ */
+export function sceltaColore(e, tipo, o = {}) {
+  const t = o.t || (k => k);
+  const accento = A.coloreValido(o.accento) || "#9A521F";
+  const colore = A.coloreValido(e.colore);
+  const colori = (o.colori || []).map(c => ({ valore: c.valore, etichetta: c.etichetta, scelto: !!colore && colore.toLowerCase() === c.valore.toLowerCase() }));
+  const libero = !!colore && !colori.some(c => c.scelto);
+  const scelto = S.simbolo(e.simbolo);
+  const sim = e.testo ? (scelto ? scelto.id : (e.simbolo === "-" ? null : S.concettoDi(e.testo, tipo))) : null;
+  return {
+    testo: e.testo,
+    tipo: t(`NTE.Tipo.${tipo}`),
+    tipoChiave: tipo,
+    lunghezza: classeLunghezza(e.testo),
+    accento,
+    suAccento: testoSopra(accento),
+    colore,
+    suColore: colore ? testoSopra(colore) : "",
+    puntiEsterni: A.PUNTI_ESTERNI,
+    puntiInterni: A.PUNTI_INTERNI,
+    svg: sim ? S.iconaSvg(sim) : "",
+    coloreSimbolo: sim ? A.coloreValido(e.coloreSimbolo) : "",
+    coloreEroe: !colore,
+    colori,
+    libero,
+    valoreLibero: libero ? colore : accento
+  };
+}
+
+/** Quello che la finestra del colore restituisce, ripulito: #rrggbb o «» (colore dell'eroe). */
+export function letturaColore(valori) {
+  const v = valori || {};
+  return A.coloreValido(v.colore === "libero" ? v.coloreLibero : v.colore);
+}
+
+/** Il colore alla sola cella i; le altre non cambiano. Una cella vuota non prende colore. */
+export function conColore(alveare, i, colore) {
+  const alv = A.normalizza(alveare);
+  if (!alv[i]?.testo) return alv;
+  alv[i] = Object.assign({}, alv[i], { colore: A.coloreValido(colore) });
+  return alv;
 }
 
 /** Applica la scelta all'alveare: il simbolo all'esagono i; il colore a lui o, se vale per tutti, a ogni tratto. */
@@ -321,6 +376,7 @@ export function fasiGuida(o) {
       breve: t(`NTE.Fase.${k}.Breve`),
       titolo: t(`NTE.Fase.${k}.Titolo`),
       cosa: t(`NTE.Fase.${k}.Cosa`),
+      cosaPiu: t(`NTE.Fase.${k}.CosaPiu`),
       perche: t(`NTE.Fase.${k}.Perche`),
       valore: "",
       stato: "",
@@ -814,3 +870,113 @@ export function colonneConfronto(SCHEDE, confronto, t) {
     };
   });
 }
+
+/* La ricerca della guida: la guida mostra poco e il resto si cerca. */
+
+/** Minuscole e senza accenti: «qualità» si trova anche scrivendo «qualita». */
+export function normalizzaRicerca(testo) {
+  return String(testo ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+}
+
+/** L'ordine dei gruppi nei risultati. */
+export const GRUPPI_RICERCA = ["guida", "consigli", "come", "parole", "ruoli", "eroi"];
+
+// I campi della scheda con i testi del loro aiuto (gli stessi di testoGuida).
+const CONSIGLI = [
+  ["archetipo", "Archetipo", ["Raccoglitori"]],
+  ["qualita", "Qualita", []],
+  ["abilita", "Abilita", []],
+  ["frase", "Frase", ["Domanda", "Nota"]],
+  ["rischio", "Rischio", []],
+  ["risorse", "Risorse", ["Nota"]],
+  ["nome", "Nome", []]
+];
+
+/**
+ * Tutto quello che la ricerca trova, in voci { gruppo, titolo, testo, cerca, dati }.
+ * dati sono gli attributi data-* del bottone del risultato (action compresa); chiudi = la ricerca si chiude al clic.
+ * o: { GENERI, SCHEDE, genere, come (dal compendio), risultati (dal compendio), ruoli (filtri dei ruoli), t }
+ */
+export function indiceGuida(o) {
+  const t = o.t || (k => k);
+  const out = [];
+  const voce = (gruppo, titolo, testo, dati, extra = []) => {
+    if (!String(titolo ?? "").trim()) return;
+    out.push({ gruppo, titolo: String(titolo), testo: String(testo ?? ""), cerca: normalizzaRicerca([titolo, testo].concat(extra).join(" ")), dati });
+  };
+  // Le fasi: il loro titolo, cosa si fa, il perché e le note.
+  FASI.forEach((k, i) => voce("guida", t(`NTE.Fase.${k}.Titolo`), t(`NTE.Fase.${k}.Cosa`),
+    { action: "fase", fase: String(i + 1), spiega: "1", chiudi: "1" },
+    [t(`NTE.Fase.${k}.CosaPiu`), t(`NTE.Fase.${k}.Perche`), t(`NTE.Fase.${k}.Breve`)]));
+  voce("guida", t("NTE.Cerca.Simboli"), t("NTE.Fase.Alveare.Simboli"), { action: "fase", fase: "5", spiega: "1", chiudi: "1" }, [t("NTE.Simbolo.Titolo")]);
+  voce("guida", t("NTE.Variante.Titolo"), t("NTE.Fase.Alveare.Varianti"), { action: "fase", fase: "5", apri: "varianti", chiudi: "1" },
+    [t("NTE.Variante.Meno"), t("NTE.Variante.Piu"), t("NTE.Variante.Lezione"), t("NTE.Variante.Cicatrice")]);
+  // I consigli sui campi della scheda: si apre il campo e la guida mostra il suo aiuto.
+  for (const [campo, k, altri] of CONSIGLI) {
+    const extra = [t(`NTE.Guida.${k}.Kicker`)].concat(altri.map(x => t(`NTE.Guida.${k}.${x}`)));
+    if (campo === "qualita" || campo === "abilita") extra.push(t("NTE.Guida.Indeciso.D1"), t("NTE.Guida.Indeciso.D2"), t("NTE.Guida.Indeciso.D3"));
+    voce("consigli", t(`NTE.Guida.${k}.Titolo`), t(`NTE.Guida.${k}.Riga`), { action: "campo", campo, chiudi: "1" }, extra);
+  }
+  // Le parole di «Come te la cavi?».
+  for (const c of o.come || []) voce("come", c.etichetta, c.spiega, { action: "come", parola: c.parola });
+  // Le parole del manuale, di tutte le categorie del genere: un clic le scrive nel posto giusto.
+  const { g } = scegliRuolo(o.GENERI, o.genere, null, null);
+  const viste = new Map();
+  for (const f of (g && g.famiglie) || []) {
+    const p = paroleFamiglia(g, f);
+    const gruppi = [["archetipi", "archetipo", ""], ["qualita", "qualita", ""], ["abilita", "abilita", ""], ["alt", "", "altro"]];
+    for (const [k, tipo, alt] of gruppi) {
+      for (const w of p[k]) {
+        const chiave = `${tipo}|${alt}|${normalizzaRicerca(w)}`;
+        if (viste.has(chiave)) { viste.get(chiave).push(f.nome); continue; }
+        const dove = [f.nome];
+        viste.set(chiave, dove);
+        const etichetta = alt ? t("NTE.Compendio.Alternativi") : t(`NTE.Tipo.${tipo}`);
+        out.push({ gruppo: "parole", titolo: String(w), testo: `${etichetta} · ${f.nome}`, dove, cercaBase: normalizzaRicerca(`${w} ${etichetta}`), dati: { action: "esempio", testo: String(w), tipo, alt, cat: "tratto" } });
+      }
+    }
+  }
+  for (const v of out) {
+    if (v.gruppo !== "parole" || !v.dove) continue;
+    v.cerca = normalizzaRicerca(`${v.cercaBase} ${v.dove.join(" ")}`);
+    if (v.dove.length > 1) v.testo = `${v.testo.split(" · ")[0]} · ${v.dove.slice(0, 3).join(", ")}${v.dove.length > 3 ? "…" : ""}`;
+    delete v.cercaBase;
+    delete v.dove;
+  }
+  // I ruoli del genere: si trovano anche dalle parole dei loro tratti.
+  const filtri = new Map((o.ruoli || []).map(x => [x.id, x.filtro]));
+  for (const b of o.risultati || []) {
+    for (const r of b.ruoli || []) {
+      voce("ruoli", r.nome, `${b.nome} · ${b.famigliaNome}`, { action: "ruolo", ruolo: r.id, famiglia: r.famiglia, base: r.base, daFuori: "", chiudi: "1" }, [filtri.get(r.id) || ""]);
+    }
+  }
+  // Gli eroi del manuale: si aprono accanto, a confronto.
+  for (const gr of schedeDelGenere(o.SCHEDE, g)) {
+    for (const x of gr.schede || []) {
+      voce("eroi", x.nome, `${x.arch} · ${gr.gruppo}`, { action: "vediEroe", id: x.id, chiudi: "1" }, (x.tratti || []).map(tr => tr[1]));
+    }
+  }
+  return out;
+}
+
+/**
+ * Le voci che contengono tutte le parole cercate (almeno due lettere in tutto), divise per gruppo.
+ * Prima quelle il cui titolo comincia con la parola, poi quelle che la hanno nel titolo, poi le altre.
+ */
+export function cercaGuida(indice, q, max = 6) {
+  const parole = normalizzaRicerca(q).split(" ").filter(Boolean);
+  if (parole.join("").length < 2) return [];
+  const gruppi = new Map();
+  for (const v of indice || []) {
+    if (!parole.every(p => v.cerca.includes(p))) continue;
+    const titolo = normalizzaRicerca(v.titolo);
+    const punti = titolo.startsWith(parole[0]) ? 0 : (titolo.includes(parole[0]) ? 1 : 2);
+    if (!gruppi.has(v.gruppo)) gruppi.set(v.gruppo, []);
+    gruppi.get(v.gruppo).push({ v, punti });
+  }
+  return GRUPPI_RICERCA.filter(k => gruppi.has(k)).map(k => {
+    const voci = gruppi.get(k).sort((a, b) => a.punti - b.punti || a.v.titolo.localeCompare(b.v.titolo, "it")).map(x => x.v);
+    return { gruppo: k, voci: voci.slice(0, max), oltre: Math.max(0, voci.length - max) };
+  });
+}
+

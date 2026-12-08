@@ -56,6 +56,7 @@ Hooks.once("init", () => {
     percorso("templates/eroe/scheda.hbs"),
     percorso("templates/eroe/guida.hbs"),
     percorso("templates/eroe/simbolo.hbs"),
+    percorso("templates/eroe/colore.hbs"),
     percorso("templates/eroe/prova.hbs"),
     percorso("templates/sfida/scheda.hbs"),
     percorso("templates/chat/richiesta.hbs"),

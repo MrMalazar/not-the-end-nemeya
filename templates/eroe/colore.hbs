@@ -1,0 +1,36 @@
+<div class="nte-scelta-simbolo nte-scelta-cella tipo-{{tipoChiave}}" style="--nte-accento: {{accento}}; --nte-su-accento: {{suAccento}};">
+  <div class="nte-scelta-testa">
+    <div class="nte-eroe nte-scelta-anteprima" aria-hidden="true">
+      <div class="nte-esagono pieno {{tipoChiave}} {{lunghezza}}{{#if svg}} con-simbolo{{/if}}{{#if colore}} colorata{{/if}}"{{#if colore}} style="--nte-accento: {{colore}}; --nte-su-accento: {{suColore}};"{{/if}}>
+        <svg class="nte-esagono-forma" viewBox="0 0 104 90">
+          <polygon class="esterno" points="{{puntiEsterni}}"></polygon>
+          <polygon class="interno" points="{{puntiInterni}}"></polygon>
+        </svg>
+        <span class="nte-esagono-tag">{{tipo}}</span>
+        <span class="nte-esagono-testo">{{testo}}</span>
+        {{#if svg}}<span class="nte-esagono-simbolo"{{#if coloreSimbolo}} style="--nte-simbolo: {{coloreSimbolo}};"{{/if}}>{{{svg}}}</span>{{/if}}
+      </div>
+    </div>
+
+    <fieldset class="nte-scelta-blocco">
+      <legend>{{localize "NTE.ColoreCella.Colore"}}</legend>
+      <div class="nte-scelta-campioni">
+        <label class="nte-scelta-colore eroe" title="{{localize 'NTE.ColoreCella.Eroe'}}">
+          <input type="radio" name="colore" value=""{{#if coloreEroe}} checked{{/if}} aria-label="{{localize 'NTE.ColoreCella.Eroe'}}">
+          <span class="nte-campione"></span>
+        </label>
+        {{#each colori}}
+        <label class="nte-scelta-colore" title="{{etichetta}}">
+          <input type="radio" name="colore" value="{{valore}}"{{#if scelto}} checked{{/if}} aria-label="{{etichetta}}">
+          <span class="nte-campione" style="--c: {{valore}};"></span>
+        </label>
+        {{/each}}
+        <label class="nte-scelta-colore libero" title="{{localize 'NTE.ColoreCella.Libero'}}">
+          <input type="radio" name="colore" value="libero"{{#if libero}} checked{{/if}} aria-label="{{localize 'NTE.ColoreCella.Libero'}}">
+          <span class="nte-campione"><input type="color" name="coloreLibero" value="{{valoreLibero}}" aria-label="{{localize 'NTE.ColoreCella.Libero'}}"></span>
+        </label>
+      </div>
+      <p class="nte-scelta-spiega">{{localize "NTE.ColoreCella.Spiega"}}</p>
+    </fieldset>
+  </div>
+</div>

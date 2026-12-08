@@ -65,7 +65,7 @@
     <div class="nte-alveare-box">
     <div class="nte-alveare" role="group" aria-label="{{localize 'NTE.Alveare'}}">
       {{#each esagoni}}
-      <div class="nte-esagono {{classi}}" style="left: {{sx}}%; top: {{sy}}%;">
+      <div class="nte-esagono {{classi}}" style="left: {{sx}}%; top: {{sy}}%;{{#if coloreCella}} --nte-accento: {{coloreCella}}; --nte-su-accento: {{suColoreCella}};{{/if}}">
         <svg class="nte-esagono-forma" viewBox="0 0 104 90" aria-hidden="true">
           <polygon class="esterno" points="{{@root.puntiEsterni}}"></polygon>
           <polygon class="interno" points="{{@root.puntiInterni}}"></polygon>

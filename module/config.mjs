@@ -17,6 +17,17 @@ export const NTE = {
   coloriSimboli: [
     { valore: "#E9E4DA", nome: "avorio" },
     { valore: "#3A3530", nome: "inchiostro" }
+  ],
+  // Per la singola cella dell'alveare: i colori della scheda, due in più e uno scuro.
+  coloriCelle: [
+    { valore: "#9A521F", nome: "rame" },
+    { valore: "#1F6E68", nome: "petrolio" },
+    { valore: "#2E5E98", nome: "blu" },
+    { valore: "#664A90", nome: "viola" },
+    { valore: "#5E6826", nome: "oliva" },
+    { valore: "#9B2F2A", nome: "rosso" },
+    { valore: "#A87A16", nome: "ocra" },
+    { valore: "#3A3530", nome: "inchiostro" }
   ]
 };
 
@@ -45,5 +56,16 @@ export function gettoniHtml(testo, etichette = { bianco: "○", nero: "●" }) {
   return escapeHtml(testo)
     .replace(/○/g, `<span class="nte-gettone bianco mini" role="img" aria-label="${escapeHtml(etichette.bianco)}"></span>`)
     .replace(/●/g, `<span class="nte-gettone nero mini" role="img" aria-label="${escapeHtml(etichette.nero)}"></span>`);
+}
+
+/**
+ * Contenuto per DialogV2. Da Foundry 14 un contenuto in testo passa da cleanHTML, che toglie gli <svg>
+ * (i simboli dei tratti): un elemento invece entra com'è. Foundry 13 vuole il testo.
+ */
+export function contenutoFinestra(html) {
+  if ((globalThis.game?.release?.generation ?? 13) < 14 || typeof document === "undefined") return html;
+  const div = document.createElement("div");
+  div.innerHTML = html;
+  return div;
 }
 

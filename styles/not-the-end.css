@@ -627,6 +627,13 @@
 .nte-eroe .nte-esagono.pieno.qualita .interno { stroke: color-mix(in srgb, var(--nte-accento) 70%, var(--nte-superficie)); stroke-width: 1.3; }
 .nte-eroe .nte-esagono.pieno.abilita .esterno { fill: color-mix(in srgb, var(--nte-superficie) 55%, transparent); stroke: color-mix(in srgb, var(--nte-accento) 50%, var(--nte-linea-forte)); stroke-width: 1.2; }
 .nte-eroe .nte-esagono.pieno.archetipo .esterno { fill: var(--nte-accento); stroke: var(--nte-accento); stroke-width: 1.4; }
+/* Una cella col suo colore: dentro l'esagono il suo accento prende il posto di quello dell'eroe.
+   Le variabili che nascono dall'accento si rifanno qui; l'abilità, che di serie non ha fondo colorato, ne prende uno tenue. */
+.nte-eroe .nte-esagono.colorata {
+  --nte-accento-tenue: color-mix(in srgb, var(--nte-accento) 14%, var(--nte-superficie));
+  --nte-accento-testo: color-mix(in srgb, var(--nte-accento) 88%, #000000);
+}
+.nte-eroe .nte-esagono.colorata.abilita .esterno { fill: color-mix(in srgb, var(--nte-accento) 24%, var(--nte-superficie)); stroke: var(--nte-accento); stroke-width: 1.5; }
 
 .nte-eroe .nte-esagono.valido .esterno {
   fill: var(--nte-valido);
@@ -1131,7 +1138,8 @@
 /* Dopo l'estrazione: cosa è uscito, il rischio, i gettoni da spendere. */
 .nte-eroe .nte-tiro-riassunto { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; }
 .nte-eroe .nte-tiro-riassunto > span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--nte-linea); border-radius: 999px; font-size: 12px; color: var(--nte-tenue); }
-.nte-eroe .nte-tiro .nte-mano-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+/* Sopra i gettoni usciti (col sacchetto), sotto l'esito: sempre su due righe, qualunque sia il numero di gettoni. */
+.nte-eroe .nte-tiro .nte-mano-testa { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 /* La spesa: ogni scelta una volta, con i gettoni che porta. */
 .nte-eroe .nte-tiro .nte-spesa { display: flex; flex-direction: column; gap: 6px; }
 .nte-eroe .nte-tiro .nte-spesa > .nte-etichetta { display: inline-flex; align-items: center; gap: 5px; }
@@ -1447,24 +1455,40 @@
 
 .nte-eroe .nte-fase-stato.ok { border-color: color-mix(in srgb, var(--nte-accento) 50%, var(--nte-linea)); background: var(--nte-accento-tenue); color: var(--nte-accento-testo); }
 
-/* «Cosa fai» e «Perché» in testa a ogni fase */
-.nte-eroe .nte-fase-guida {
+/* In testa a ogni fase una riga: cosa fare. Il punto di domanda apre il come e il perché. */
+.nte-eroe .nte-fase-spiega { margin: -6px 0 0; }
+.nte-eroe .nte-fase-spiega > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--nte-inchiostro);
+  cursor: pointer;
+}
+.nte-eroe .nte-fase-spiega > summary::-webkit-details-marker { display: none; }
+.nte-eroe .nte-fase-spiega > summary i { flex: none; font-size: 13px; color: var(--nte-tenue); transition: color .12s; }
+.nte-eroe .nte-fase-spiega > summary:hover i,
+.nte-eroe .nte-fase-spiega[open] > summary i { color: var(--nte-accento-testo); }
+.nte-eroe .nte-fase-spiega > summary:focus-visible { outline: 2px solid var(--nte-accento); outline-offset: 3px; border-radius: 4px; }
+.nte-eroe .nte-fase-spiega-corpo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: 10px;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--nte-accento);
+  border-radius: 0 8px 8px 0;
   background: var(--nte-carta-chiara);
 }
-
-.nte-eroe .nte-fase-guida > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); align-items: baseline; gap: 10px; }
-.nte-eroe .nte-fase-guida dt { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--nte-tenue); }
-.nte-eroe .nte-fase-guida dd { margin: 0; font-size: 14px; line-height: 1.5; color: var(--nte-inchiostro); }
+.nte-eroe .nte-fase-spiega-corpo p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--nte-inchiostro); }
+.nte-eroe .nte-fase-spiega-corpo .nte-fase-nota { display: flex; align-items: baseline; gap: 8px; color: var(--nte-tenue); }
+.nte-eroe .nte-fase-spiega-corpo .nte-fase-nota i { color: var(--nte-accento-testo); }
 
 .nte-eroe .nte-fase-nota { margin: 0; font-size: 13px; line-height: 1.5; color: var(--nte-tenue); }
-.nte-eroe .nte-fase-nota-testa { display: flex; align-items: baseline; gap: 8px; }
-.nte-eroe .nte-fase-nota-testa i { color: var(--nte-accento-testo); }
 .nte-eroe .nte-fase-corpo { display: flex; flex-direction: column; gap: 20px; }
 
 .nte-eroe .nte-fase-piede { display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px dashed var(--nte-linea); }
@@ -1499,29 +1523,9 @@
 .nte-eroe .nte-fase-strumenti input { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 12px; }
 .nte-eroe .nte-fase-strumenti .nte-caso { height: 36px; }
 
-/* Fase 3: le parole del come, ognuna con il suo significato */
-.nte-eroe .nte-come-griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
-
-.nte-eroe .nte-come-voce {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid var(--nte-linea-forte);
-  border-radius: 10px;
-  background: var(--nte-superficie);
-  color: var(--nte-inchiostro);
-  text-align: left;
-  cursor: pointer;
-}
-
-.nte-eroe .nte-come-voce strong { font-size: 14px; }
-.nte-eroe .nte-come-voce span { font-size: 12px; line-height: 1.35; color: var(--nte-tenue); }
-.nte-eroe .nte-come-voce:hover { border-color: var(--nte-accento); }
-.nte-eroe .nte-come-voce.attiva { border-color: var(--nte-accento); box-shadow: inset 0 0 0 1px var(--nte-accento); background: var(--nte-accento-tenue); }
-.nte-eroe .nte-come-voce.attiva span { color: var(--nte-inchiostro); }
+/* Fase 3: le parole del come; il significato sta nel titolo del bottone e, per quelle scelte, sotto. */
+.nte-eroe .nte-come-scelte { display: flex; flex-direction: column; gap: 4px; margin: -8px 0 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; color: var(--nte-tenue); }
+.nte-eroe .nte-come-scelte strong { color: var(--nte-inchiostro); font-weight: 600; }
 
 .nte-eroe .nte-collegamento {
   display: inline-flex;
@@ -2803,4 +2807,126 @@
 .nte-libreria .nte-libreria-carta,
 .nte-libreria .nte-libreria-tipo,
 .nte.nte-chat-richiesta .nte-affronta { height: auto; }
+
+/* Finestra del colore di una cella: stessa testa della finestra del simbolo; il primo campione è il colore dell'eroe. */
+.nte-finestra-colore .nte-scelta-cella .nte-scelta-colore.eroe .nte-campione { background: var(--nte-accento); }
+.nte-finestra-colore .nte-scelta-campioni { gap: 9px; }
+
+/* L'estrazione: il sacchetto accanto ai gettoni usciti. Subito dopo «Estrai» o «Rischia» i gettoni nuovi
+   partono dalla bocca del sacchetto, fanno un arco, si girano e mostrano il colore; poi compaiono esito e passi dopo.
+   La distanza dal sacchetto (--dx, --dy) la misura la scheda; senza, partono comunque da sinistra. */
+.nte-eroe .nte-tiro .nte-estrazione { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; }
+.nte-eroe .nte-tiro .nte-sacchetto-icona { flex: none; display: block; width: 42px; height: 46px; }
+.nte-eroe .nte-tiro .nte-sacchetto-icona svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.nte-eroe .nte-sacchetto-icona .corpo { fill: color-mix(in srgb, var(--nte-accento) 32%, var(--nte-superficie)); stroke: var(--nte-inchiostro); stroke-width: 1.6; stroke-linejoin: round; }
+.nte-eroe .nte-sacchetto-icona .collo { fill: color-mix(in srgb, var(--nte-accento) 22%, var(--nte-superficie)); stroke: var(--nte-inchiostro); stroke-width: 1.6; stroke-linejoin: round; }
+.nte-eroe .nte-sacchetto-icona .bocca { fill: color-mix(in srgb, var(--nte-inchiostro) 78%, var(--nte-accento)); stroke: var(--nte-inchiostro); stroke-width: 1.4; }
+.nte-eroe .nte-sacchetto-icona .laccio { fill: none; stroke: var(--nte-accento-testo); stroke-width: 2; stroke-linecap: round; }
+.nte .nte-gettone-retro { display: none; }
+
+.nte-eroe .nte-passi.anima .nte-sacchetto-icona svg { transform-origin: 50% 90%; animation: nte-sacchetto-scuoti .5s ease-in-out both; }
+.nte-eroe .nte-passi.anima .nte-gettone.nuovo,
+.nte-eroe .nte-passi.anima .nte-gettone.nuovo .nte-gettone-retro {
+  --nte-ritardo: calc(150ms + var(--n, 0) * var(--passo, 260ms));
+}
+.nte-eroe .nte-passi.anima .nte-gettone.nuovo {
+  z-index: 1;
+  animation: nte-gettone-esce .72s cubic-bezier(.25, .8, .35, 1) var(--nte-ritardo) both, nte-gettone-gira .72s linear var(--nte-ritardo) both;
+}
+.nte-eroe .nte-passi.anima .nte-gettone.nuovo .nte-gettone-retro {
+  display: block;
+  position: absolute;
+  inset: -2px;
+  z-index: 2;
+  box-sizing: border-box;
+  border: 2px solid var(--nte-anello-nero);
+  border-radius: 50%;
+  background: #8C8679;
+  animation: nte-gettone-svela .72s linear var(--nte-ritardo) both;
+}
+.nte-eroe .nte-passi.anima .nte-gettone-retro::before {
+  content: "";
+  position: absolute;
+  inset: 17%;
+  clip-path: polygon(25% 6.7%, 75% 6.7%, 100% 50%, 75% 93.3%, 25% 93.3%, 0 50%);
+  background: #B5AE9F;
+}
+.nte-eroe .nte-passi.anima .nte-separatore-rischio.nuovo { animation: nte-appare .3s ease 60ms both; }
+/* Esito, uscita di scena e passi dopo: arrivano quando l'ultimo gettone si è girato. Fino ad allora non si cliccano. */
+.nte-eroe .nte-passi.anima .nte-esito,
+.nte-eroe .nte-passi.anima .nte-avviso-forte,
+.nte-eroe .nte-passi.anima > .nte-passo:not(:first-child) { animation: nte-appare .35s ease var(--fine, 1s) both; }
+
+/* Il gettone si vede appena sopra la bocca del sacchetto, poi fa l'arco fino al suo posto. */
+@keyframes nte-gettone-esce {
+  0% { translate: var(--dx, -48px) var(--dy, 6px); scale: .3; opacity: 0; visibility: hidden; }
+  7% { translate: var(--dx, -48px) calc(var(--dy, 6px) - 8px); scale: .5; opacity: 1; visibility: visible; }
+  34% { translate: calc(var(--dx, -48px) * .5) calc(var(--dy, 6px) * .5 - 28px); scale: .85; }
+  58% { translate: 0 -12px; scale: 1.12; }
+  80% { translate: 0 0; scale: 1; }
+  100% { translate: 0 0; scale: 1; opacity: 1; visibility: visible; }
+}
+@keyframes nte-gettone-gira {
+  0%, 52% { rotate: y 0deg; }
+  64% { rotate: y 90deg; }
+  80%, 100% { rotate: y 0deg; }
+}
+@keyframes nte-gettone-svela {
+  0%, 63% { opacity: 1; }
+  64%, 100% { opacity: 0; }
+}
+@keyframes nte-sacchetto-scuoti {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -7deg; }
+  60% { rotate: 5deg; }
+}
+@keyframes nte-appare {
+  from { opacity: 0; translate: 0 4px; visibility: hidden; }
+  to { opacity: 1; translate: 0 0; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nte-eroe .nte-passi.anima .nte-sacchetto-icona svg,
+  .nte-eroe .nte-passi.anima .nte-gettone.nuovo,
+  .nte-eroe .nte-passi.anima .nte-separatore-rischio.nuovo,
+  .nte-eroe .nte-passi.anima .nte-esito,
+  .nte-eroe .nte-passi.anima .nte-avviso-forte,
+  .nte-eroe .nte-passi.anima > .nte-passo:not(:first-child) { animation: none; }
+  .nte-eroe .nte-passi.anima .nte-gettone.nuovo .nte-gettone-retro { display: none; }
+}
+
+/* La ricerca della guida: sotto il titolo; mentre si cerca, i risultati prendono il posto delle fasi. */
+.nte-eroe .nte-cerca-guida { position: relative; margin: 0 18px 10px; }
+.nte-eroe .nte-cerca-guida > i { position: absolute; left: 12px; top: 50%; translate: 0 -50%; font-size: 13px; color: var(--nte-tenue); pointer-events: none; }
+.nte-eroe .nte-cerca-guida input { width: 100%; height: 36px; padding: 0 12px 0 34px; border: 1px solid var(--nte-linea-forte); border-radius: 999px; background: var(--nte-superficie); color: var(--nte-inchiostro); font-size: 13.5px; }
+.nte-eroe .nte-cerca-guida input:focus { outline: none; border-color: var(--nte-accento); box-shadow: 0 0 0 3px var(--nte-accento-tenue); }
+.nte-eroe .nte-trovati { display: flex; flex-direction: column; gap: 14px; padding: 6px 18px 18px; }
+.nte-eroe .nte-trovati[hidden] { display: none; }
+.nte-eroe .nte-trovati-gruppo { display: flex; flex-direction: column; gap: 4px; }
+.nte-eroe .nte-trovati-gruppo > h4 { display: flex; align-items: baseline; gap: 6px; margin: 0 0 2px; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--nte-tenue); border: 0; }
+.nte-eroe .nte-trovati-gruppo > h4 span { padding: 0 6px; border-radius: 999px; background: var(--nte-linea); color: var(--nte-inchiostro); font-size: 10.5px; letter-spacing: 0; }
+.nte-eroe .nte-trovato {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  height: auto;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--nte-inchiostro);
+  text-align: left;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.nte-eroe .nte-trovato:hover,
+.nte-eroe .nte-trovato:focus-visible { border-color: var(--nte-linea); background: var(--nte-superficie); outline: none; }
+.nte-eroe .nte-trovato strong { font-size: 13.5px; font-weight: 600; }
+.nte-eroe .nte-trovato span { font-size: 12.5px; color: var(--nte-tenue); }
+.nte-eroe .nte-trovati-oltre,
+.nte-eroe .nte-trovati-nessuno { margin: 0; padding: 0 10px; font-size: 12.5px; color: var(--nte-tenue); }
+.nte-eroe .nte-guida.in-ricerca .nte-mappa,
+.nte-eroe .nte-guida.in-ricerca .nte-fasi,
+.nte-eroe .nte-guida.in-ricerca .nte-fonte { display: none; }
 

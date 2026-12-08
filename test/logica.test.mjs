@@ -27,14 +27,15 @@ test("ogni qualità ha sei vicini e il centro tocca solo le qualità", () => {
 
 test("normalizza riempie fino a 19 e pulisce i vuoti", () => {
   const alv = A.normalizza([
-    { testo: " Astuto ", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68" },
-    { testo: "", alt: "x", rafforzato: true, simbolo: "lotta", coloreSimbolo: "#123456" },
-    { testo: "Forte", coloreSimbolo: "red; background: url(x)" }
+    { testo: " Astuto ", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68", colore: "#9B2F2A" },
+    { testo: "", alt: "x", rafforzato: true, simbolo: "lotta", coloreSimbolo: "#123456", colore: "#123456" },
+    { testo: "Forte", coloreSimbolo: "red; background: url(x)", colore: "blue" }
   ]);
   assert.equal(alv.length, 19);
-  assert.deepEqual(alv[0], { testo: "Astuto", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68" });
-  assert.deepEqual(alv[1], { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "" });
+  assert.deepEqual(alv[0], { testo: "Astuto", alt: "modo", rafforzato: true, simbolo: "astuzia", coloreSimbolo: "#1F6E68", colore: "#9B2F2A" });
+  assert.deepEqual(alv[1], { testo: "", alt: "", rafforzato: false, simbolo: "", coloreSimbolo: "", colore: "" });
   assert.equal(alv[2].coloreSimbolo, "", "nella scheda arriva solo un colore #rrggbb");
+  assert.equal(alv[2].colore, "", "anche per la cella");
 });
 
 test("guida: abilità solo accanto a una qualità", () => {
@@ -289,6 +290,62 @@ const conRuoliDi = id => VS.conRuoli(GENERI, id, PIENI[id]);
 const { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH } = await import("../module/data/esempi.mjs");
 const VS = await import("../module/logic/scheda.mjs");
 const tr = (k, d) => (d ? `${k}:${JSON.stringify(d)}` : k);
+const { readFileSync } = await import("node:fs");
+const LINGUA = JSON.parse(readFileSync(new URL("../lang/it.json", import.meta.url), "utf8"));
+const it = (k, d) => {
+  let v = k.split(".").reduce((o, x) => o?.[x], LINGUA);
+  if (typeof v !== "string") throw new Error("chiave mancante " + k);
+  for (const [a, b] of Object.entries(d || {})) v = v.replaceAll(`{${a}}`, String(b));
+  return v;
+};
+
+test("guida: la ricerca trova fasi, consigli, parole, ruoli ed eroi, anche senza accenti", () => {
+  const generi = conRuoliDi("fantasy");
+  const c = VS.contestoCompendio({ GENERI: generi, genere: "fantasy", t: it });
+  const indice = VS.indiceGuida({ GENERI: generi, SCHEDE: SCH, genere: "fantasy", come: c.come, risultati: c.risultati, ruoli: c.ruoli, t: it });
+  assert.deepEqual([...new Set(indice.map(v => v.gruppo))].sort(), ["come", "consigli", "eroi", "guida", "parole", "ruoli"]);
+  assert.equal(indice.filter(v => v.gruppo === "ruoli").length, c.ruoli.length, "tutti i ruoli del genere");
+  assert.deepEqual(VS.cercaGuida(indice, "a"), [], "con una lettera non cerca");
+
+  const qualita = VS.cercaGuida(indice, "qualita").find(g => g.gruppo === "consigli");
+  assert.ok(qualita.voci.some(v => v.dati.action === "campo" && v.dati.campo === "qualita"), "«qualita» trova «Qualità»");
+  const corona = VS.cercaGuida(indice, "corona esterna").find(g => g.gruppo === "guida").voci[0];
+  assert.deepEqual([corona.dati.action, corona.dati.fase, corona.dati.spiega], ["fase", "5", "1"], "dal testo della spiegazione si arriva alla fase, con la spiegazione aperta");
+  assert.ok(VS.cercaGuida(indice, "cicatrice").find(g => g.gruppo === "guida").voci.some(v => v.dati.apri === "varianti"));
+
+  const r0 = c.ruoli[0];
+  const tratto = r0.filtro.split(" · ")[2];
+  const ruoli = VS.cercaGuida(indice, tratto, 2000).find(g => g.gruppo === "ruoli");
+  assert.ok(ruoli.voci.some(v => v.dati.ruolo === r0.id), "un ruolo si trova anche da un suo tratto");
+  assert.ok("daFuori" in ruoli.voci[0].dati && ruoli.voci[0].dati.chiudi === "1");
+
+  const g = generi.find(x => x.id === "fantasy");
+  const p = VS.paroleFamiglia(g, g.famiglie[0]);
+  const parola = VS.cercaGuida(indice, p.qualita[0], 2000).find(x => x.gruppo === "parole").voci.find(v => v.titolo === p.qualita[0]);
+  assert.deepEqual([parola.dati.action, parola.dati.tipo, parola.dati.cat], ["esempio", "qualita", "tratto"]);
+  assert.ok(!("chiudi" in parola.dati), "scrivere una parola lascia la ricerca aperta");
+
+  const eroe = VS.schedeDelGenere(SCH, g)[0].schede[0];
+  const trovato = VS.cercaGuida(indice, eroe.nome).find(x => x.gruppo === "eroi").voci.find(v => v.dati.id === eroe.id);
+  assert.equal(trovato.dati.action, "vediEroe");
+
+  const molti = VS.cercaGuida(indice, "ma");
+  assert.ok(molti.every(x => x.voci.length <= 6) && molti.some(x => x.oltre > 0), "sei per gruppo, poi «e altri»");
+  assert.deepEqual(molti.map(x => x.gruppo), VS.GRUPPI_RICERCA.filter(k => molti.some(x => x.gruppo === k)), "i gruppi nel loro ordine");
+  const primi = VS.cercaGuida(indice, "mag").find(x => x.gruppo === "ruoli").voci;
+  assert.ok(VS.normalizzaRicerca(primi[0].titolo).startsWith("mag"), "prima i titoli che cominciano con la parola");
+});
+
+test("guida: a vista la prima riga dell'aiuto, il resto a richiesta", () => {
+  const alv = alveareDi([[0, "Mago"]]);
+  const q = VS.testoGuida("esagono:1", alv, { conta: "otto" }, 1, it);
+  assert.equal(q.primaRiga, it("NTE.Guida.Qualita.Riga"));
+  assert.ok(q.altro && q.indeciso, "«se sei indeciso» va in «Altri spunti»");
+  const f = VS.testoGuida("frase", alv, { conta: "otto" }, 1, it);
+  assert.ok(f.altro && f.domande.length === 1 && f.nota);
+  const n = VS.testoGuida("nome", alv, { conta: "otto" }, 1, it);
+  assert.equal(n.altro, false, "il nome ha una riga sola: niente tendina");
+});
 
 test("raccoglitori: id unici, almeno un archetipo, niente parole ripetute", () => {
   const generi = new Set();
@@ -713,11 +770,62 @@ test("simboli: la finestra di scelta, poi la scelta ripulita e applicata", () =>
   assert.equal(V.conSimbolo(alv, 3, { simbolo: "lotta", colore: "", perTutti: false })[3].simbolo, "", "niente simbolo senza tratto");
 });
 
+test("colore della cella: una sola cella cambia, le altre restano col colore dell'eroe", () => {
+  const alv = alveareDi([[0, "Risvegliato"], [1, "Creativo"], [7, "Entropia"], [8, "Materia"]]);
+  const uno = V.conColore(alv, 7, "#664A90");
+  assert.equal(uno[7].colore, "#664A90");
+  assert.deepEqual([0, 1, 8].map(i => uno[i].colore), ["", "", ""]);
+  assert.equal(V.conColore(uno, 7, "")[7].colore, "", "«Colore dell'eroe» la riporta come le altre");
+  assert.equal(V.conColore(alv, 3, "#664A90")[3].colore, "", "una cella vuota non prende colore");
+  assert.equal(V.conColore(alv, 7, "url(x)")[7].colore, "");
+  assert.equal(V.cambiaTesto(uno[7], "Entropia pura", "abilita").colore, "#664A90", "riscrivere il tratto tiene il colore");
+
+  const o = { t: tr, idBase: "e", modifica: false };
+  const es = V.esagoni(uno, o);
+  assert.equal(es[7].coloreCella, "#664A90");
+  assert.equal(es[7].suColoreCella, "#FFFFFF");
+  assert.match(es[7].classi, /\bcolorata\b/);
+  assert.equal(es[8].coloreCella, "");
+  assert.doesNotMatch(es[8].classi, /colorata/);
+  assert.equal(V.esagoni(V.conColore(alv, 0, "#E9E4DA"), o)[0].suColoreCella, "#15161B", "su un colore chiaro il testo è scuro");
+
+  const colori = [{ valore: "#9A521F", etichetta: "Rame" }, { valore: "#664A90", etichetta: "Viola" }];
+  const d = V.sceltaColore(alv[7], "abilita", { accento: "#1F6E68", colori, t: tr });
+  assert.ok(d.coloreEroe && !d.libero && d.colore === "");
+  assert.equal(d.valoreLibero, "#1F6E68");
+  assert.equal(d.svg, "", "«Entropia» non ha un simbolo dalle parole");
+  assert.equal(V.sceltaColore({ ...alv[7], testo: "Cucinare" }, "abilita", { colori, t: tr }).svg, SI.iconaSvg("cucina"), "l'anteprima porta il simbolo del tratto");
+  const viola = V.sceltaColore(uno[7], "abilita", { accento: "#1F6E68", colori, t: tr });
+  assert.ok(viola.colori[1].scelto && !viola.coloreEroe && !viola.libero);
+  const libero = V.sceltaColore(V.conColore(alv, 7, "#ABCDEF")[7], "abilita", { colori, t: tr });
+  assert.ok(libero.libero && libero.valoreLibero === "#ABCDEF");
+  assert.equal(V.letturaColore({ colore: "#664A90" }), "#664A90");
+  assert.equal(V.letturaColore({ colore: "libero", coloreLibero: "#ABCDEF" }), "#ABCDEF");
+  assert.equal(V.letturaColore({ colore: "" }), "");
+  assert.equal(V.letturaColore({ colore: "red" }), "");
+});
+
 /* La prova dentro la scheda */
 
 const PR = await import("../module/logic/prova.mjs");
 const C = await import("../module/config.mjs");
 const sequenza = valori => { let k = 0; return () => valori[k++ % valori.length]; };
+
+test("prova: l'estrazione si vede una volta e muove solo i gettoni nuovi", () => {
+  const quattro = [{}, {}, {}, {}];
+  assert.deepEqual(PR.animaEstrazione(quattro, 0), { passo: 260, fine: 150 + 3 * 260 + 720 });
+  assert.deepEqual(quattro.map(g => g.ordine), [0, 1, 2, 3]);
+  const rischio = [{}, {}, {}, {}, {}];
+  PR.animaEstrazione(rischio, 2);
+  assert.deepEqual(rischio.map(g => !!g.nuovo), [false, false, true, true, true], "dopo «Rischia» i primi restano fermi");
+  assert.equal(rischio[2].ordine, 0);
+  assert.equal(PR.animaEstrazione(rischio, 5), null, "niente di nuovo, niente animazione");
+  assert.equal(PR.animaEstrazione(rischio, -1), null);
+  assert.equal(PR.animaEstrazione(null, 0), null);
+  const tanti = PR.animaEstrazione(Array.from({ length: 10 }, () => ({})), 0);
+  assert.equal(tanti.passo, 130, "con tanti gettoni il passo si accorcia");
+  assert.ok(tanti.fine < 2500);
+});
 const sysProva = (extra = {}) => ({
   alveare: alveareDi([[0, "Cuoco"], [1, "Svelta"], [7, "Cucinare"], [8, "Fiutare"]]),
   sventure: [{ nome: "Ferita", gettoni: 2 }, { nome: "", gettoni: 1 }],

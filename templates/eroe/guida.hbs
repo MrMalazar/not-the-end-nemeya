@@ -36,11 +36,15 @@
         </div>
         {{#if stato}}<span class="nte-fase-stato{{#if ok}} ok{{/if}}">{{stato}}</span>{{/if}}
       </header>
-      <dl class="nte-fase-guida">
-        <div><dt>{{localize "NTE.Fase.Cosa"}}</dt><dd>{{cosa}}</dd></div>
-        <div><dt>{{localize "NTE.Fase.Perche"}}</dt><dd>{{perche}}</dd></div>
-      </dl>
-      {{#if nota}}<p class="nte-fase-nota nte-fase-nota-testa"><i class="fa-solid fa-circle-info" inert></i>{{nota}}</p>{{/if}}
+      {{!-- Si vede una riga: cosa fare. Cliccandola si apre il resto (come e perché, le note). --}}
+      <details class="nte-fase-spiega" data-spiega="{{n}}"{{#if spiegaAperta}} open{{/if}}>
+        <summary title="{{localize 'NTE.Fase.Apri'}}"><span>{{cosa}}</span><i class="fa-regular fa-circle-question" inert></i></summary>
+        <div class="nte-fase-spiega-corpo">
+          {{#if cosaPiu}}<p>{{cosaPiu}}</p>{{/if}}
+          <p>{{perche}}</p>
+          {{#if nota}}<p class="nte-fase-nota"><i class="fa-solid fa-circle-info" inert></i>{{nota}}</p>{{/if}}
+        </div>
+      </details>
 {{/inline}}
 {{#*inline "avanti"}}
       <footer class="nte-fase-piede">
@@ -71,31 +75,35 @@
           {{#if @root.parole.nota}}<p class="nte-fase-nota">{{@root.parole.nota}}</p>{{/if}}
           {{> sezioni @root.parole.sezioni}}
 {{/inline}}
-{{#*inline "parole"}}
+{{#*inline "paroleBox"}}
         {{#if @root.parole.sezioni.length}}
-        <div class="nte-parole">
-          <span class="nte-blocco-titolo">{{@root.parole.titolo}}</span>
+        <details class="nte-extra nte-parole-box" data-extra="parole"{{#if @root.paroleAperte}} open{{/if}}>
+          <summary><span class="nte-extra-titolo">{{@root.parole.titolo}}</span><span class="nte-extra-conta">{{@root.paroleConta}}</span></summary>
           {{> paroleCorpo}}
-        </div>
+        </details>
         {{/if}}
 {{/inline}}
 {{#*inline "aiuto"}}
         <div class="nte-aiuto" aria-live="polite">
           <span class="nte-kicker">{{localize "NTE.Fase.StaiScrivendo" campo=@root.g.kicker}}</span>
           <h4>{{@root.g.titolo}}</h4>
-          {{#each @root.g.righe}}<p>{{this}}</p>{{/each}}
-          {{#if @root.g.domande.length}}<ul class="nte-domande">{{#each @root.g.domande}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
-          {{#if @root.g.nota}}<p class="nte-nota">{{@root.g.nota}}</p>{{/if}}
+          {{#if @root.g.primaRiga}}<p>{{@root.g.primaRiga}}</p>{{/if}}
           {{#if @root.g.motivo}}<p class="nte-blocco-motivo"><i class="fa-solid fa-lock" inert></i>{{@root.g.motivo}}</p>{{/if}}
-          {{#if @root.g.indeciso}}
+          {{#if @root.g.altro}}
           <details class="nte-indeciso">
-            <summary>{{localize "NTE.Guida.Indeciso.Titolo"}}</summary>
+            <summary>{{localize "NTE.Guida.AltriSpunti"}}</summary>
+            {{#each @root.g.altreRighe}}<p>{{this}}</p>{{/each}}
+            {{#if @root.g.domande.length}}<ul class="nte-domande">{{#each @root.g.domande}}<li>{{this}}</li>{{/each}}</ul>{{/if}}
+            {{#if @root.g.nota}}<p class="nte-nota">{{@root.g.nota}}</p>{{/if}}
+            {{#if @root.g.indeciso}}
+            <span class="nte-etichetta">{{localize "NTE.Guida.Indeciso.Titolo"}}</span>
             <ul>
               <li>{{localize "NTE.Guida.Indeciso.D1"}}</li>
               <li>{{localize "NTE.Guida.Indeciso.D2"}}</li>
               <li>{{localize "NTE.Guida.Indeciso.D3"}}</li>
             </ul>
             <p class="nte-nota">{{localize "NTE.Guida.Indeciso.Nota"}}</p>
+            {{/if}}
           </details>
           {{/if}}
         </div>
@@ -131,8 +139,14 @@
       <h2>{{localize "NTE.Fase.Titolo"}}</h2>
     </div>
     <button type="button" class="nte-secondario" data-action="ricomincia" title="{{localize 'NTE.Reset.Titolo'}}"><i class="fa-solid fa-arrows-rotate" inert></i>{{localize "NTE.Reset.Bottone"}}</button>
-    <p>{{localize "NTE.Fase.Spiega"}}</p>
   </header>
+
+  {{!-- La guida mostra poco: il resto si cerca qui (fasi e regole, consigli, parole, ruoli, eroi del manuale). --}}
+  <div class="nte-cerca-guida" role="search">
+    <i class="fa-solid fa-magnifying-glass" inert></i>
+    <input type="search" data-cerca-guida value="{{cercaGuida}}" placeholder="{{localize 'NTE.Fase.Cerca'}}" aria-label="{{localize 'NTE.Fase.Cerca'}}" autocomplete="off">
+  </div>
+  <div class="nte-trovati" data-trovati-guida aria-live="polite" hidden></div>
 
   <nav class="nte-mappa" aria-label="{{localize 'NTE.Fase.Mappa'}}">
     <ol>
@@ -167,10 +181,13 @@
     <section class="nte-fase{{#if fase.Come.attiva}} attiva{{/if}}" data-fase="3" aria-label="{{fase.Come.titolo}}">
       {{#with fase.Come}}{{> testaFase}}{{/with}}
       <div class="nte-fase-corpo">
-        <div class="nte-come-griglia" role="group" aria-label="{{fase.Come.titolo}}">
-          {{#each come}}<button type="button" class="nte-come-voce{{#if attiva}} attiva{{/if}}" data-action="come" data-parola="{{parola}}" aria-pressed="{{attiva}}"><strong>{{etichetta}}</strong><span>{{spiega}}</span></button>{{/each}}
+        <div class="nte-chips nte-come-chips" role="group" aria-label="{{fase.Come.titolo}}">
+          {{#each come}}<button type="button" class="nte-chip{{#if attiva}} attiva{{/if}}" data-action="come" data-parola="{{parola}}" aria-pressed="{{attiva}}" title="{{spiega}}">{{etichetta}}</button>{{/each}}
         </div>
-        {{#unless comeTutti}}<button type="button" class="nte-collegamento" data-action="come" data-parola=""><i class="fa-solid fa-xmark" inert></i>{{localize "NTE.Fase.Come.Azzera"}}</button>{{/unless}}
+        {{#unless comeTutti}}
+        <ul class="nte-come-scelte">{{#each come}}{{#if attiva}}<li><strong>{{etichetta}}</strong> {{spiega}}</li>{{/if}}{{/each}}</ul>
+        <button type="button" class="nte-collegamento" data-action="come" data-parola=""><i class="fa-solid fa-xmark" inert></i>{{localize "NTE.Fase.Come.Azzera"}}</button>
+        {{/unless}}
       </div>
       {{#with fase.Come}}{{> avanti}}{{/with}}
     </section>
@@ -199,9 +216,7 @@
                 {{#each base.sfumature}}<button type="button" class="nte-ruolo{{#if attivo}} attivo{{/if}}" data-action="ruolo" data-ruolo="{{id}}" data-famiglia="{{famiglia}}" data-base="{{base}}" aria-pressed="{{attivo}}">{{nome}}</button>{{/each}}
               </div>
             </section>
-            {{#if ruolo}}{{> schedaRuolo}}{{else}}<p class="nte-fase-nota nte-ruolo-vuoto">{{localize "NTE.Compendio.ScegliSfumatura"}}</p>{{/if}}
-            {{else}}
-            <p class="nte-fase-nota nte-ruolo-vuoto">{{localize "NTE.Compendio.ScegliBase"}}</p>
+            {{#if ruolo}}{{> schedaRuolo}}{{/if}}
             {{/if}}
           </div>
           <div class="nte-ruoli nte-risultati" data-risultati hidden>
@@ -268,11 +283,10 @@
       {{#with fase.Alveare}}{{> testaFase}}{{/with}}
       <div class="nte-fase-corpo">
         {{> stato statoAlveare}}
-        {{#if aiutoAlveare}}{{> aiuto}}{{else}}<p class="nte-fase-nota nte-ruolo-vuoto">{{localize "NTE.Fase.Alveare.Vuoto"}}</p>{{/if}}
+        {{#if aiutoAlveare}}{{> aiuto}}{{/if}}
         {{#if somiglia.length}}
         <section class="nte-somiglia" aria-label="{{localize 'NTE.Compendio.Somiglia'}}">
-          <span class="nte-somiglia-titolo"><i class="fa-solid fa-wand-magic-sparkles" inert></i>{{localize "NTE.Compendio.Somiglia"}}</span>
-          <p class="nte-fase-nota">{{localize "NTE.Compendio.SomigliaSpiega"}}</p>
+          <span class="nte-somiglia-titolo" title="{{localize 'NTE.Compendio.SomigliaSpiega'}}"><i class="fa-solid fa-wand-magic-sparkles" inert></i>{{localize "NTE.Compendio.Somiglia"}}</span>
           {{#each somiglia}}
           <div class="nte-somiglia-voce">
             <button type="button" class="nte-somiglia-ruolo" data-action="ruolo" data-ruolo="{{id}}" data-famiglia="{{famiglia}}" data-base="{{baseId}}" data-da-fuori>{{nome}}<span class="nte-ruolo-famiglia">{{famigliaNome}} · {{base}}</span></button>
@@ -286,16 +300,7 @@
           {{/each}}
         </section>
         {{/if}}
-        {{#if aiutoAlveare}}
-        {{> parole}}
-        {{else if paroleAlveare}}
-        {{#if parole.sezioni.length}}
-        <details class="nte-extra nte-parole-box" data-extra="parole"{{#if paroleAperte}} open{{/if}}>
-          <summary><span class="nte-extra-titolo">{{parole.titolo}}</span><span class="nte-extra-conta">{{paroleConta}}</span></summary>
-          {{> paroleCorpo}}
-        </details>
-        {{/if}}
-        {{/if}}
+        {{#if paroleAlveare}}{{> paroleBox}}{{/if}}
         {{#if ambAlveare}}{{> ambientazioni}}{{/if}}
         <details class="nte-extra nte-varianti-box" data-varianti{{#if variantiAperte}} open{{/if}}>
           <summary><span class="nte-extra-titolo">{{localize "NTE.Variante.Titolo"}}</span></summary>
@@ -315,8 +320,8 @@
       {{#with fase.Dettagli}}{{> testaFase}}{{/with}}
       <div class="nte-fase-corpo">
         {{> stato statoDettagli}}
-        {{#if aiutoDettagli}}{{> aiuto}}{{else}}<p class="nte-fase-nota nte-ruolo-vuoto">{{localize "NTE.Fase.Dettagli.Vuoto"}}</p>{{/if}}
-        {{#if paroleDettagli}}{{> parole}}{{/if}}
+        {{#if aiutoDettagli}}{{> aiuto}}{{/if}}
+        {{#if paroleDettagli}}{{> paroleBox}}{{/if}}
         {{#if ambDettagli}}{{> ambientazioni}}{{/if}}
       </div>
       {{#with fase.Dettagli}}{{> avanti}}{{/with}}

@@ -124,17 +124,29 @@
 
   {{#if prova.mano}}
   <p class="nte-tiro-riassunto">{{#each prova.riassunto.tratti}}<span>{{this}}</span>{{/each}}<span>{{nteGettoni prova.riassunto.sacchetto}}</span>{{#if prova.riassunto.difficolta}}<span>{{prova.riassunto.difficolta}}</span>{{/if}}</p>
-  <ol class="nte-passi">
+  {{!-- Subito dopo «Estrai» o «Rischia» i gettoni nuovi escono dal sacchetto uno alla volta e si girano; poi compaiono l'esito e i passi dopo. --}}
+  <ol class="nte-passi{{#if prova.anima}} anima{{/if}}"{{#if prova.anima}} style="--passo: {{prova.anima.passo}}ms; --fine: {{prova.anima.fine}}ms;"{{/if}}>
     <li class="nte-passo fatto">
       <span class="nte-passo-n" aria-hidden="true">4</span>
       <div class="nte-passo-corpo">
         <h3>{{localize "NTE.Prova.Passo.Esito"}}</h3>
         <div class="nte-mano-testa">
-          <div class="nte-gettoni-estratti" role="list">
-            {{#each prova.gettoni}}
-            {{#if primoRischio}}<span class="nte-separatore-rischio">{{localize "NTE.Prova.Rischio"}}</span>{{/if}}
-            <span role="listitem" class="nte-gettone {{#if bianco}}bianco{{else}}nero{{/if}}{{#if rischio}} da-rischio{{/if}}" aria-label="{{#if bianco}}{{localize 'NTE.Gettone.Bianco'}}{{else}}{{localize 'NTE.Gettone.Nero'}}{{/if}}"></span>
-            {{/each}}
+          <div class="nte-estrazione">
+            <span class="nte-sacchetto-icona" aria-hidden="true">
+              <svg viewBox="0 0 48 52">
+                <path class="corpo" d="M16.5 19.5 C8.5 24 4.5 32 6 39.5 C7.5 47 15 50 24 50 C33 50 40.5 47 42 39.5 C43.5 32 39.5 24 31.5 19.5 Z"></path>
+                <path class="collo" d="M16.5 19.5 C15.5 16.5 13.5 13.5 12 11 C16 12.8 20 13.6 24 13.6 C28 13.6 32 12.8 36 11 C34.5 13.5 32.5 16.5 31.5 19.5 Z"></path>
+                <ellipse class="bocca" cx="24" cy="11.4" rx="12" ry="2.6"></ellipse>
+                <path class="laccio" d="M15.8 19.6 C21 22.2 27 22.2 32.2 19.6"></path>
+                <path class="laccio" d="M24 21.4 C22.6 25 20.4 27.2 17.6 28.4 M24 21.4 C25.6 24.6 27.8 26.4 30.6 27.2"></path>
+              </svg>
+            </span>
+            <div class="nte-gettoni-estratti" role="list">
+              {{#each prova.gettoni}}
+              {{#if primoRischio}}<span class="nte-separatore-rischio{{#if nuovo}} nuovo{{/if}}">{{localize "NTE.Prova.Rischio"}}</span>{{/if}}
+              <span role="listitem" class="nte-gettone {{#if bianco}}bianco{{else}}nero{{/if}}{{#if rischio}} da-rischio{{/if}}{{#if nuovo}} nuovo{{/if}}"{{#if nuovo}} style="--n: {{ordine}};"{{/if}} aria-label="{{#if bianco}}{{localize 'NTE.Gettone.Bianco'}}{{else}}{{localize 'NTE.Gettone.Nero'}}{{/if}}">{{#if nuovo}}<span class="nte-gettone-retro" aria-hidden="true"></span>{{/if}}</span>
+              {{/each}}
+            </div>
           </div>
           <p class="nte-esito {{#if prova.esito.riuscita}}successo{{else}}fallimento{{/if}}"><strong>{{#if prova.esito.riuscita}}{{localize "NTE.Prova.Riuscita"}}{{else}}{{localize "NTE.Prova.Fallita"}}{{/if}}</strong>{{#if prova.esito.ignorati}}<span>{{nteGettoni (localize "NTE.Prova.Ignorati" n=prova.esito.ignorati)}}</span>{{/if}}</p>
         </div>
