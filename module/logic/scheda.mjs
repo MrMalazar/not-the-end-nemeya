@@ -817,35 +817,50 @@ export function sezioniAmbiente(o, amb) {
   return piene(out);
 }
 
-/** Eroi d'esempio e ambientazioni del manuale per il genere scelto. */
+/** Le ambientazioni del manuale per il genere scelto (gli eroi d'esempio hanno la loro sezione: contestoEroi). */
 export function contestoEsempi(o) {
-  const { SCHEDE, AMBIENTAZIONI, GENERI } = o;
+  const { AMBIENTAZIONI, GENERI } = o;
   const { g } = scegliRuolo(GENERI, o.genere, null, null);
-  const gruppi = schedeDelGenere(SCHEDE, g);
   const amb = ambientazioniDelGenere(AMBIENTAZIONI, g);
   const attiva = amb.find(a => a.id === o.ambiente) || amb[0] || null;
   return {
-    eroi: gruppiSchede(gruppi, o.confronto || []),
-    nEroi: gruppi.reduce((n, gr) => n + gr.schede.length, 0),
-    eroiTutti: !((g && g.schede) || []).length,
     ambienti: amb.map(a => ({ id: a.id, nome: a.nome, attivo: !!attiva && a.id === attiva.id })),
     ambientiTutti: !((g && g.ambientazioni) || []).length,
     sezioniAmbiente: sezioniAmbiente(o, attiva)
   };
 }
 
-export function gruppiSchede(SCHEDE, confronto) {
-  return SCHEDE.map(g => ({
-    nome: g.gruppo,
-    schede: g.schede.map(s => ({
+/**
+ * La sezione degli eroi d'esempio: tutti gli eroi, prima i gruppi del genere scelto. Sotto, quello scelto
+ * (o il primo) come sulla scheda: alveare con le parole e i simboli, frase, risorse.
+ * o: { SCHEDE, GENERI, genere, scelto, idBase, t }
+ */
+export function contestoEroi(o) {
+  const t = o.t || (k => k);
+  const { g } = scegliRuolo(o.GENERI, o.genere, null, null);
+  const delGenere = new Set((g && g.schede) || []);
+  const gruppi = (o.SCHEDE || []).slice().sort((a, b) => Number(delGenere.has(b.gruppo)) - Number(delGenere.has(a.gruppo)));
+  const tutti = gruppi.flatMap(gr => gr.schede);
+  const s = tutti.find(x => x.id === o.scelto) || tutti[0] || null;
+  let eroe = null;
+  if (s) {
+    const per = tipo => s.tratti.filter(x => x[2] === tipo).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    eroe = {
       id: s.id,
       nome: s.nome,
       arch: s.arch,
-      filtro: `${s.nome} ${s.arch}`.toLowerCase(),
-      miniatura: A.miniatura(s.tratti),
-      inConfronto: confronto.includes(s.id)
-    }))
-  }));
+      gruppo: (gruppi.find(gr => gr.schede.includes(s)) || {}).gruppo || "",
+      frase: s.frase || "",
+      risorse: (s.risorse || []).slice(),
+      esagoni: esagoni(A.daTratti(s.tratti), { t, idBase: `${o.idBase || "nte"}-esempio`, modifica: false }),
+      // Per chi legge con lo screen reader: l'alveare disegnato è nascosto, qui i tratti per tipo.
+      tratti: ["archetipo", "qualita", "abilita"].map(k => ({ tipo: t(`NTE.Tipo.${k === "archetipo" ? k : `${k}Plurale`}`), parole: per(k).join(", ") })).filter(x => x.parole)
+    };
+  }
+  return {
+    gruppi: gruppi.map(gr => ({ nome: gr.gruppo, voci: gr.schede.map(x => ({ id: x.id, nome: x.nome, arch: x.arch, attivo: !!s && x.id === s.id })) })),
+    eroe
+  };
 }
 
 export function trovaScheda(SCHEDE, id) {
@@ -856,21 +871,6 @@ export function trovaScheda(SCHEDE, id) {
   return null;
 }
 
-export function colonneConfronto(SCHEDE, confronto, t) {
-  return confronto.map(id => trovaScheda(SCHEDE, id)).filter(Boolean).map(s => {
-    const per = tipo => s.tratti.filter(x => x[2] === tipo).sort((a, b) => a[0] - b[0]).map(x => x[3] ? `${x[1]} (${t(`NTE.Alt.${x[3]}`)})` : x[1]);
-    return {
-      id: s.id,
-      nome: s.nome,
-      sotto: `${s.arch} · ${s.gruppo}`,
-      miniatura: A.miniatura(s.tratti),
-      archetipo: per("archetipo")[0] || "",
-      qualita: per("qualita"),
-      abilita: per("abilita")
-    };
-  });
-}
-
 /* La ricerca della guida: la guida mostra poco e il resto si cerca. */
 
 /** Minuscole e senza accenti: «qualità» si trova anche scrivendo «qualita». */
@@ -879,7 +879,7 @@ export function normalizzaRicerca(testo) {
 }
 
 /** L'ordine dei gruppi nei risultati. */
-export const GRUPPI_RICERCA = ["guida", "consigli", "come", "parole", "ruoli", "eroi"];
+export const GRUPPI_RICERCA = ["guida", "glossario", "consigli", "come", "parole", "ruoli", "eroi"];
 
 // I campi della scheda con i testi del loro aiuto (gli stessi di testoGuida).
 const CONSIGLI = [
@@ -895,7 +895,7 @@ const CONSIGLI = [
 /**
  * Tutto quello che la ricerca trova, in voci { gruppo, titolo, testo, cerca, dati }.
  * dati sono gli attributi data-* del bottone del risultato (action compresa); chiudi = la ricerca si chiude al clic.
- * o: { GENERI, SCHEDE, genere, come (dal compendio), risultati (dal compendio), ruoli (filtri dei ruoli), t }
+ * o: { GENERI, SCHEDE, GLOSSARIO, genere, come (dal compendio), risultati (dal compendio), ruoli (filtri dei ruoli), t }
  */
 export function indiceGuida(o) {
   const t = o.t || (k => k);
@@ -911,6 +911,12 @@ export function indiceGuida(o) {
   voce("guida", t("NTE.Cerca.Simboli"), t("NTE.Fase.Alveare.Simboli"), { action: "fase", fase: "5", spiega: "1", chiudi: "1" }, [t("NTE.Simbolo.Titolo")]);
   voce("guida", t("NTE.Variante.Titolo"), t("NTE.Fase.Alveare.Varianti"), { action: "fase", fase: "5", apri: "varianti", chiudi: "1" },
     [t("NTE.Variante.Meno"), t("NTE.Variante.Piu"), t("NTE.Variante.Lezione"), t("NTE.Variante.Cicatrice")]);
+  // Il glossario: nei risultati la prima frase della definizione; un clic porta alla voce.
+  for (const gr of o.GLOSSARIO || []) {
+    for (const [id, termine, definizione] of gr.voci) {
+      voce("glossario", termine, String(definizione).split(/(?<=\.)\s/)[0], { action: "voceGlossario", voce: id, chiudi: "1" }, [definizione, gr.gruppo]);
+    }
+  }
   // I consigli sui campi della scheda: si apre il campo e la guida mostra il suo aiuto.
   for (const [campo, k, altri] of CONSIGLI) {
     const extra = [t(`NTE.Guida.${k}.Kicker`)].concat(altri.map(x => t(`NTE.Guida.${k}.${x}`)));
@@ -950,7 +956,7 @@ export function indiceGuida(o) {
       voce("ruoli", r.nome, `${b.nome} · ${b.famigliaNome}`, { action: "ruolo", ruolo: r.id, famiglia: r.famiglia, base: r.base, daFuori: "", chiudi: "1" }, [filtri.get(r.id) || ""]);
     }
   }
-  // Gli eroi del manuale: si aprono accanto, a confronto.
+  // Gli eroi d'esempio: si aprono nella loro sezione.
   for (const gr of schedeDelGenere(o.SCHEDE, g)) {
     for (const x of gr.schede || []) {
       voce("eroi", x.nome, `${x.arch} · ${gr.gruppo}`, { action: "vediEroe", id: x.id, chiudi: "1" }, (x.tratti || []).map(tr => tr[1]));

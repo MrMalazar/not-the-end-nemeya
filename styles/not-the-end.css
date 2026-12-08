@@ -1624,31 +1624,6 @@
 .nte-eroe .nte-fase .nte-todo li:last-child button { border-bottom: 0; }
 .nte-eroe .nte-concludi { flex: none; }
 
-.nte-eroe .nte-confronto {
-  display: flex;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--nte-linea);
-  border-radius: 10px;
-  background: var(--nte-carta-chiara);
-}
-
-.nte-eroe .nte-confronto-colonna {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.nte-eroe .nte-confronto-testa { display: flex; align-items: center; gap: 8px; }
-.nte-eroe .nte-confronto-testa > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.nte-eroe .nte-confronto-testa strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nte-eroe .nte-confronto-testa span { font-size: 12px; color: var(--nte-tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nte-eroe .nte-confronto dl { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-.nte-eroe .nte-confronto dt { font-family: var(--nte-font-titoli); font-weight: 600; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--nte-tenue); margin-top: 4px; }
-.nte-eroe .nte-confronto dd { margin: 0; display: flex; flex-direction: column; }
-
 .nte .mini { stroke-width: 8; }
 .nte .mini.vuoto { fill: none; stroke: var(--nte-esagono-vuoto); }
 .nte .mini.archetipo { fill: var(--nte-arch-fondo); stroke: var(--nte-arch-fondo); }
@@ -1943,38 +1918,6 @@
   cursor: pointer;
 }
 
-.nte-eroe .nte-schede { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
-
-.nte-eroe .nte-scheda-esempio {
-  display: flex;
-  gap: 10px;
-  padding: 10px;
-  border: 1px solid var(--nte-linea);
-  border-radius: 10px;
-  background: var(--nte-superficie);
-}
-
-.nte-eroe .nte-scheda-esempio.in-confronto { border-color: var(--nte-accento); box-shadow: inset 0 0 0 1px var(--nte-accento); }
-.nte-eroe .nte-scheda-esempio svg { flex: none; }
-.nte-eroe .nte-scheda-esempio-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.nte-eroe .nte-scheda-esempio-testo strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nte-eroe .nte-scheda-esempio-testo span { font-size: 12px; color: var(--nte-tenue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nte-eroe .nte-scheda-esempio-comandi { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-
-.nte-eroe .nte-scheda-esempio-comandi button {
-  width: auto;
-  height: 28px;
-  padding: 0 10px;
-  border: 1px solid var(--nte-linea-forte);
-  border-radius: 6px;
-  background: var(--nte-superficie);
-  color: var(--nte-inchiostro);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.nte-eroe .nte-scheda-esempio-comandi button[aria-pressed="true"] { background: var(--nte-accento); color: var(--nte-su-accento); border-color: var(--nte-accento); }
 .nte-eroe .nte-fonte { margin: 0; padding: 6px 18px 20px; font-size: 11px; color: var(--nte-tenue); }
 .nte-eroe [hidden] { display: none !important; }
 
@@ -2929,4 +2872,83 @@
 .nte-eroe .nte-guida.in-ricerca .nte-mappa,
 .nte-eroe .nte-guida.in-ricerca .nte-fasi,
 .nte-eroe .nte-guida.in-ricerca .nte-fonte { display: none; }
+
+
+/* Finestra ridotta (doppio clic sulla barra): nella barra restano titolo e comandi di Foundry. */
+.nte.minimized .window-header .nte-dimensioni,
+.nte.minimized .window-header .nte-bottone-guida,
+.nte.minimizing .window-header .nte-dimensioni,
+.nte.minimizing .window-header .nte-bottone-guida { display: none; }
+
+/* Le sezioni della guida: creazione, eroi d'esempio, glossario. */
+.nte-eroe .nte-sezioni { display: flex; gap: 4px; margin: 0 18px 10px; padding: 3px; border: 1px solid var(--nte-linea); border-radius: 999px; background: var(--nte-carta-chiara); }
+.nte-eroe .nte-sezione-voce {
+  flex: 1 1 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nte-tenue);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.nte-eroe .nte-sezione-voce:hover { color: var(--nte-inchiostro); }
+.nte-eroe .nte-sezione-voce.attiva { background: var(--nte-accento); color: var(--nte-su-accento); }
+.nte-eroe .nte-sezione-voce:focus-visible { outline: 2px solid var(--nte-accento); outline-offset: 2px; }
+.nte-eroe .nte-vai-eroi { align-self: flex-start; }
+
+/* Solo per chi legge con lo screen reader. */
+.nte .nte-solo-lettori { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Eroi d'esempio: l'elenco per ambientazione, poi l'eroe scelto come sulla scheda. */
+.nte-eroe .nte-eroi-esempio { display: flex; flex-direction: column; gap: 16px; padding: 4px 18px 8px; }
+.nte-eroe .nte-eroi-elenco { display: flex; flex-direction: column; gap: 8px; }
+.nte-eroe .nte-eroi-gruppo { display: flex; flex-direction: column; gap: 4px; }
+.nte-eroe .nte-eroe-vista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--nte-linea);
+  border-radius: 14px;
+  background: var(--nte-superficie);
+}
+.nte-eroe .nte-eroe-vista-testa { display: flex; flex-direction: column; gap: 2px; }
+.nte-eroe .nte-eroe-vista-testa h3 { margin: 0; font-family: var(--nte-font-titoli); font-size: 22px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--nte-inchiostro); border: 0; }
+.nte-eroe .nte-eroe-vista-testa p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--nte-inchiostro); }
+.nte-eroe .nte-alveare-vista { width: min(100%, 360px); margin: 0 auto; pointer-events: none; }
+.nte-eroe .nte-eroe-vista-risorse { display: flex; flex-direction: column; gap: 4px; }
+.nte-eroe .nte-eroe-vista-risorse ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.nte-eroe .nte-eroe-vista-risorse li { padding: 3px 10px; border: 1px solid var(--nte-linea); border-radius: 999px; font-size: 12.5px; color: var(--nte-inchiostro); }
+.nte-eroe .nte-eroe-vista-comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 10px; border-top: 1px dashed var(--nte-linea); }
+.nte-eroe .nte-eroe-vista-comandi .nte-primario { width: auto; padding: 0 14px; }
+
+/* Glossario: per gruppo, il termine in grassetto e una o due frasi. */
+.nte-eroe .nte-glossario { display: flex; flex-direction: column; gap: 8px; padding: 4px 18px 8px; }
+.nte-eroe .nte-glossario-gruppo { border: 1px solid var(--nte-linea); border-radius: 10px; background: var(--nte-superficie); }
+.nte-eroe .nte-glossario-gruppo > summary { display: flex; flex-direction: column; gap: 3px; padding: 10px 14px; list-style: none; cursor: pointer; }
+.nte-eroe .nte-glossario-gruppo > summary::-webkit-details-marker { display: none; }
+.nte-eroe .nte-glossario-gruppo > summary:focus-visible { outline: 2px solid var(--nte-accento); outline-offset: 2px; border-radius: 10px; }
+.nte-eroe .nte-glossario-titolo { display: flex; align-items: center; gap: 6px; font-family: var(--nte-font-titoli); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--nte-inchiostro); }
+.nte-eroe .nte-glossario-titolo::after { content: "\f078"; margin-left: auto; font-family: "Font Awesome 6 Pro", "Font Awesome 6 Free"; font-weight: 900; font-size: 11px; color: var(--nte-tenue); transition: rotate .15s; }
+.nte-eroe .nte-glossario-gruppo[open] .nte-glossario-titolo::after { rotate: 180deg; }
+.nte-eroe .nte-glossario-conta { padding: 0 6px; border-radius: 999px; background: var(--nte-linea); color: var(--nte-inchiostro); font-family: var(--nte-font); font-size: 10.5px; letter-spacing: 0; }
+.nte-eroe .nte-glossario-termini { font-size: 12.5px; line-height: 1.45; color: var(--nte-tenue); }
+.nte-eroe .nte-glossario-gruppo[open] .nte-glossario-termini { display: none; }
+.nte-eroe .nte-glossario-gruppo dl { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 2px 14px 14px; }
+.nte-eroe .nte-glossario-voce { padding: 4px 8px; margin: 0 -8px; border-radius: 8px; scroll-margin: 60px; }
+.nte-eroe .nte-glossario-voce dt { font-size: 13.5px; font-weight: 700; color: var(--nte-inchiostro); }
+.nte-eroe .nte-glossario-voce dd { margin: 1px 0 0; font-size: 13px; line-height: 1.5; color: var(--nte-inchiostro); }
+.nte-eroe .nte-glossario-voce.evidenziata { animation: nte-voce-accesa 2.4s ease-out; }
+.nte-eroe .nte-glossario .nte-fonte { padding: 6px 0 0; }
+@keyframes nte-voce-accesa {
+  0%, 30% { background: var(--nte-accento-tenue); box-shadow: inset 3px 0 0 var(--nte-accento); }
+  100% { background: transparent; box-shadow: inset 3px 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nte-eroe .nte-glossario-voce.evidenziata { animation: none; background: var(--nte-accento-tenue); }
+}
 

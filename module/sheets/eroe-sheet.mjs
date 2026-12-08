@@ -4,6 +4,7 @@ import * as V from "../logic/scheda.mjs";
 import * as P from "../logic/prova.mjs";
 import { ESEMPI, AMBIENTAZIONI, SCHEDE } from "../data/esempi.mjs";
 import { GENERI } from "../data/raccoglitori.mjs";
+import { GLOSSARIO } from "../data/glossario.mjs";
 import { ruoliGenere } from "../data/carica.mjs";
 import { ConDimensione, fattore, misura } from "../apps/dimensione.mjs";
 
@@ -33,6 +34,8 @@ export async function apriProva(actor, richiesta = null) {
 const LARGHEZZA = 840;
 const LARGHEZZA_GUIDA = 480;
 const STATI = ["adrenalina", "confusione"];
+// Le sezioni della guida: la creazione a fasi, gli eroi d'esempio, il glossario.
+const SEZIONI = ["crea", "eroi", "glossario"];
 const LISTE = ["risorse", "sventure", "cicatrici"];
 
 /** Toccare il colore libero lo sceglie, poi si aggiorna l'anteprima. */
@@ -109,7 +112,6 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _base = null;
   _come = [];
   _forma = "m";
-  _eroiAperti = false;
   _ambAperte = false;
   _paroleAperte = false;
   _variantiAperte = false;
@@ -124,7 +126,11 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   _cercaGuida = "";
   _indiceGuida = [];
   _spiegazioni = new Set();
-  _confronto = [];
+  _sezione = "crea";
+  _eroeVisto = null;
+  _scorriEroe = false;
+  _scorriVoce = null;
+  _glossarioAperti = new Set();
   _precedente = null;
   _annulla = "";
   _filtri = null;
@@ -182,12 +188,13 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       esempio: EroeSheet.#onEsempio,
       variante: EroeSheet.#onVariante,
       usaScheda: EroeSheet.#onUsaScheda,
-      confronta: EroeSheet.#onConfronta,
       annullaCopia: EroeSheet.#onAnnullaCopia,
       chiudiAnnulla: EroeSheet.#onChiudiAnnulla,
       ricomincia: EroeSheet.#onRicomincia,
       concludi: EroeSheet.#onConcludi,
-      vediEroe: EroeSheet.#onVediEroe
+      vediEroe: EroeSheet.#onVediEroe,
+      sezione: EroeSheet.#onSezione,
+      voceGlossario: EroeSheet.#onVoceGlossario
     }
   };
 
@@ -324,6 +331,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       if (fc && Date.now() - this._clicGuida > 1500) {
         this._fase = fc;
         this._scorriFase = fc;
+        this._sezione = "crea";
       }
     }
     const testo = V.testoGuida(this._campo, alv, this._varianti, mancanti, t);
@@ -338,7 +346,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const opzioni = {
       campo: this._campo, genere: this._genere, famiglia: this._famiglia, ruolo: this._ruolo, base: this._base, come: this._come,
       forma: this._forma, alveare: alv, ambiente: this._ambiente,
-      altAperto: this._altAperto, cerca: this._cerca, confronto: this._confronto, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI: generi, t
+      altAperto: this._altAperto, cerca: this._cerca, ESEMPI, AMBIENTAZIONI, SCHEDE, GENERI: generi, t
     };
     const compendio = V.contestoCompendio(opzioni);
     // Il testo su cui cerca la ricerca resta qui e non nella pagina: mille ruoli per genere la appesantirebbero.
@@ -347,10 +355,23 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     const fasi = V.fasiGuida({ todo, compendio, campo: this._campo, fase: this._fase, alveare: alv, varianti: this._varianti, t });
     for (const x of fasi.fasi) x.spiegaAperta = this._spiegazioni.has(x.n);
     // Quello che la ricerca della guida trova: resta qui, i risultati si disegnano mentre si scrive.
-    this._indiceGuida = V.indiceGuida({ GENERI: generi, SCHEDE, genere: this._genere, come: compendio.come, risultati: compendio.risultati, ruoli: compendio.ruoli, t });
+    this._indiceGuida = V.indiceGuida({ GENERI: generi, SCHEDE, GLOSSARIO, genere: this._genere, come: compendio.come, risultati: compendio.risultati, ruoli: compendio.ruoli, t });
+    const sezione = SEZIONI.includes(this._sezione) ? this._sezione : "crea";
     return {
       g: testo,
       cercaGuida: this._cercaGuida,
+      sezioni: SEZIONI.map(k => ({ chiave: k, etichetta: t(`NTE.Sezione.${k}`), attiva: k === sezione })),
+      sezioneCrea: sezione === "crea",
+      sezioneEroi: sezione === "eroi",
+      sezioneGlossario: sezione === "glossario",
+      eroiEsempio: sezione === "eroi" ? V.contestoEroi({ SCHEDE, GENERI: generi, genere: this._genere, scelto: this._eroeVisto, idBase: this.id, t }) : null,
+      glossario: sezione === "glossario" ? GLOSSARIO.map((gr, indice) => ({
+        indice,
+        titolo: gr.gruppo,
+        termini: gr.voci.map(v => v[1]).join(" · "),
+        aperto: this._glossarioAperti.has(indice),
+        voci: gr.voci.map(([id, termine, definizione]) => ({ id, termine, definizione }))
+      })) : null,
       todo: todo.map(x => Object.assign(x, { attivo: tipo === x.campo })),
       varianti,
       variantiAperte: this._variantiAperte || variantiAttive,
@@ -362,9 +383,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       paroleConta: parole.sezioni.reduce((n, x) => n + (x.chips || []).length, 0),
       paroleAperte: this._paroleAperte,
       ...V.contestoEsempi(opzioni),
-      eroiAperti: this._eroiAperti,
       ambAperte: this._ambAperte,
-      confronto: V.colonneConfronto(SCHEDE, this._confronto, t),
       puntiMiniatura: A.PUNTI_ESTERNI
     };
   }
@@ -400,9 +419,17 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     if (this._mostraRuolo) {
       this._mostraRuolo = false;
       this.element.querySelector(".nte-guida .nte-ruolo-scheda")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-    } else if (this._mostraConfronto) {
-      this._mostraConfronto = false;
-      this.element.querySelector(".nte-guida .nte-confronto")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    } else if (this._scorriEroe) {
+      this._scorriEroe = false;
+      this.element.querySelector(".nte-guida .nte-eroe-vista")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    } else if (this._scorriVoce) {
+      // Dalla ricerca: la voce del glossario entra nella vista e si accende per un attimo.
+      const voce = this.element.querySelector(`.nte-guida .nte-glossario-voce[data-voce="${this._scorriVoce}"]`);
+      this._scorriVoce = null;
+      if (voce) {
+        voce.scrollIntoView?.({ block: "center", behavior: "smooth" });
+        voce.classList.add("evidenziata");
+      }
     } else if (fase) this.#mostraFase(fase, true);
   }
 
@@ -539,6 +566,13 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       const b = ev.target?.closest?.(".nte-trovato");
       if (b && "chiudi" in b.dataset) this.#chiudiRicercaGuida();
     });
+    for (const d of html.querySelectorAll("details[data-glossario]")) {
+      d.addEventListener("toggle", () => {
+        const n = Number(d.dataset.glossario);
+        if (d.open) this._glossarioAperti.add(n);
+        else this._glossarioAperti.delete(n);
+      });
+    }
     for (const d of html.querySelectorAll("details[data-spiega]")) {
       d.addEventListener("toggle", () => {
         const n = Number(d.dataset.spiega);
@@ -563,7 +597,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
       const n = sez ? Number(sez.dataset.fase) : 0;
       if (n >= 1 && n <= V.FASI.length && n !== this._fase) this.#segnaFase(n);
     });
-    const aperti = { eroi: "_eroiAperti", ambientazioni: "_ambAperte", parole: "_paroleAperte" };
+    const aperti = { ambientazioni: "_ambAperte", parole: "_paroleAperte" };
     for (const d of html.querySelectorAll("[data-extra]")) {
       d.addEventListener("toggle", () => {
         const k = aperti[d.dataset.extra];
@@ -1036,6 +1070,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
 
   static #onCampo(event, target) {
     const campo = target.dataset.campo;
+    this._sezione = "crea";
     const alv = A.normalizza(this.actor.system.alveare);
     this._aperto = null;
     if (["archetipo", "qualita", "abilita"].includes(campo)) {
@@ -1092,6 +1127,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   /** «Come te la cavi?»: ogni parola si accende e si spegne; «Tutti» le spegne tutte. */
   static #onCome(event, target) {
     const w = target.dataset.parola;
+    this._sezione = "crea";
     if (!w) this._come = [];
     else this._come = this._come.includes(w) ? this._come.filter(x => x !== w) : this._come.concat(w);
     this.render({ parts: ["guida"] });
@@ -1110,6 +1146,7 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   static #onRuolo(event, target) {
     const id = target.dataset.ruolo;
     const daFuori = "daFuori" in target.dataset;
+    this._sezione = "crea";
     this._ruolo = !daFuori && this._ruolo === id ? null : id;
     if (target.dataset.famiglia) this._famiglia = target.dataset.famiglia;
     if (target.dataset.base) this._base = target.dataset.base;
@@ -1122,6 +1159,16 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
   static #onFase(event, target) {
     const n = Number(target.dataset.fase);
     if (this._cercaGuida.trim()) this.#chiudiRicercaGuida();
+    // Da un'altra sezione (dalla ricerca): si torna alla creazione e la fase entra nella vista dopo il disegno.
+    if (this._sezione !== "crea") {
+      this._sezione = "crea";
+      if (n >= 1 && n <= V.FASI.length) this._fase = n;
+      if ("spiega" in target.dataset) this._spiegazioni.add(n);
+      if (target.dataset.apri === "varianti") this._variantiAperte = true;
+      this._scorriFase = n;
+      this.render({ parts: ["guida"] });
+      return;
+    }
     if (n >= 1 && n <= V.FASI.length) this.#segnaFase(n);
     // Dalla ricerca: la fase arriva con la sua spiegazione aperta, o con la tendina delle varianti aperta.
     const root = this.element?.querySelector(".nte-guida");
@@ -1138,18 +1185,32 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this.#mostraFase(n);
   }
 
-  /** Dalla ricerca, un eroe del manuale: si apre la tendina degli eroi con lui a confronto. */
+  /** Un eroe d'esempio, dalla sua sezione o dalla ricerca: si vede sotto l'elenco, come sulla scheda. */
   static #onVediEroe(event, target) {
     const id = target.dataset.id;
     if (!id) return;
-    const c = this._confronto;
-    if (!c.includes(id)) {
-      if (c.length < 2) c.push(id);
-      else c[1] = id;
-    }
-    this._eroiAperti = true;
-    this._fase = 4;
-    this._mostraConfronto = true;
+    this._sezione = "eroi";
+    this._eroeVisto = id;
+    this._scorriEroe = true;
+    this.render({ parts: ["guida"] });
+  }
+
+  /** Le sezioni della guida: creazione, eroi d'esempio, glossario. */
+  static #onSezione(event, target) {
+    const k = target.dataset.sezione;
+    if (!SEZIONI.includes(k)) return;
+    if (this._cercaGuida.trim()) this.#chiudiRicercaGuida();
+    if (k === this._sezione) return;
+    this._sezione = k;
+    this.render({ parts: ["guida"] });
+  }
+
+  /** Dalla ricerca, una voce del glossario: la sua sezione, con la voce in vista. */
+  static #onVoceGlossario(event, target) {
+    this._sezione = "glossario";
+    this._scorriVoce = target.dataset.voce || null;
+    const gruppo = GLOSSARIO.findIndex(gr => gr.voci.some(v => v[0] === this._scorriVoce));
+    if (gruppo >= 0) this._glossarioAperti.add(gruppo);
     this.render({ parts: ["guida"] });
   }
 
@@ -1254,17 +1315,8 @@ export class EroeSheet extends ConDimensione(HandlebarsApplicationMixin(ActorShe
     this._campo = null;
     this._fase = 5;
     this._scorriFase = 5;
+    this._sezione = "crea";
     await this.actor.update({ name: s.nome, "system.frase": s.frase || "", "system.alveare": A.daTratti(s.tratti), "system.risorse": risorse });
-  }
-
-  static #onConfronta(event, target) {
-    const id = target.dataset.id;
-    const c = this._confronto;
-    const at = c.indexOf(id);
-    if (at >= 0) c.splice(at, 1);
-    else if (c.length < 2) c.push(id);
-    else c[1] = id;
-    this.render({ parts: ["guida"] });
   }
 
   static async #onAnnullaCopia() {

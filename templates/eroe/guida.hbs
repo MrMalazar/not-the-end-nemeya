@@ -141,13 +141,19 @@
     <button type="button" class="nte-secondario" data-action="ricomincia" title="{{localize 'NTE.Reset.Titolo'}}"><i class="fa-solid fa-arrows-rotate" inert></i>{{localize "NTE.Reset.Bottone"}}</button>
   </header>
 
-  {{!-- La guida mostra poco: il resto si cerca qui (fasi e regole, consigli, parole, ruoli, eroi del manuale). --}}
+  {{!-- Tre sezioni: la creazione a fasi, gli eroi d'esempio da guardare, il glossario. --}}
+  <nav class="nte-sezioni" aria-label="{{localize 'NTE.Sezione.Gruppo'}}">
+    {{#each sezioni}}<button type="button" class="nte-sezione-voce{{#if attiva}} attiva{{/if}}" data-action="sezione" data-sezione="{{chiave}}" aria-pressed="{{attiva}}">{{etichetta}}</button>{{/each}}
+  </nav>
+
+  {{!-- La guida mostra poco: il resto si cerca qui (fasi e regole, glossario, consigli, parole, ruoli, eroi d'esempio). --}}
   <div class="nte-cerca-guida" role="search">
     <i class="fa-solid fa-magnifying-glass" inert></i>
     <input type="search" data-cerca-guida value="{{cercaGuida}}" placeholder="{{localize 'NTE.Fase.Cerca'}}" aria-label="{{localize 'NTE.Fase.Cerca'}}" autocomplete="off">
   </div>
   <div class="nte-trovati" data-trovati-guida aria-live="polite" hidden></div>
 
+  {{#if sezioneCrea}}
   <nav class="nte-mappa" aria-label="{{localize 'NTE.Fase.Mappa'}}">
     <ol>
       {{#each fasi}}
@@ -232,49 +238,7 @@
           <p class="nte-vuoto" data-nessun-ruolo hidden>{{localize "NTE.Compendio.NessunRuolo"}}</p>
         </div>
 
-        <details class="nte-extra" data-extra="eroi"{{#if eroiAperti}} open{{/if}}>
-          <summary><span class="nte-extra-titolo">{{localize "NTE.Fase.Ruolo.Eroi"}}</span><span class="nte-extra-conta">{{nEroi}}</span></summary>
-          <p class="nte-fase-nota">{{#if eroiTutti}}{{localize "NTE.Compendio.EroiTutti"}} {{/if}}{{localize "NTE.Compendio.EroiNota"}}</p>
-          {{#if confronto.length}}
-          <section class="nte-confronto" aria-label="{{localize 'NTE.Compendio.Confronto'}}">
-            {{#each confronto}}
-            <div class="nte-confronto-colonna">
-              <div class="nte-confronto-testa">
-                <svg viewBox="0 0 448 485" width="46" height="50" aria-hidden="true">{{#each miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
-                <div><strong>{{nome}}</strong><span>{{sotto}}</span></div>
-                <button type="button" class="nte-icona" data-action="confronta" data-id="{{id}}" aria-label="{{localize 'NTE.Compendio.ToglieConfronto' nome=nome}}"><i class="fa-solid fa-xmark" inert></i></button>
-              </div>
-              <dl>
-                <dt>{{localize "NTE.Tipo.archetipo"}}</dt><dd>{{archetipo}}</dd>
-                <dt>{{localize "NTE.Tipo.qualitaPlurale"}}</dt><dd>{{#each qualita}}<span>{{this}}</span>{{/each}}</dd>
-                <dt>{{localize "NTE.Tipo.abilitaPlurale"}}</dt><dd>{{#each abilita}}<span>{{this}}</span>{{/each}}</dd>
-              </dl>
-              <button type="button" class="nte-secondario" data-action="usaScheda" data-id="{{id}}">{{localize "NTE.Compendio.UsaQuesta"}}</button>
-            </div>
-            {{/each}}
-          </section>
-          {{/if}}
-          {{#each eroi}}
-          <section class="nte-sezione" data-sezione>
-            <h4>{{nome}}</h4>
-            <div class="nte-schede">
-              {{#each schede}}
-              <div class="nte-scheda-esempio{{#if inConfronto}} in-confronto{{/if}}" data-filtro="{{filtro}}">
-                <svg viewBox="0 0 448 485" width="52" height="56" aria-hidden="true">{{#each miniatura}}<polygon points="{{punti}}" class="mini {{tipo}}"></polygon>{{/each}}</svg>
-                <div class="nte-scheda-esempio-testo">
-                  <strong>{{nome}}</strong>
-                  <span>{{arch}}</span>
-                  <div class="nte-scheda-esempio-comandi">
-                    <button type="button" data-action="confronta" data-id="{{id}}" aria-pressed="{{inConfronto}}">{{localize "NTE.Compendio.Confronta"}}</button>
-                    <button type="button" data-action="usaScheda" data-id="{{id}}">{{localize "NTE.Compendio.Usa"}}</button>
-                  </div>
-                </div>
-              </div>
-              {{/each}}
-            </div>
-          </section>
-          {{/each}}
-        </details>
+        <button type="button" class="nte-collegamento nte-vai-eroi" data-action="sezione" data-sezione="eroi"><i class="fa-solid fa-users" inert></i>{{localize "NTE.Eroi.Vai"}}</button>
       </div>
       {{#with fase.Ruolo}}{{> avanti}}{{/with}}
     </section>
@@ -342,6 +306,70 @@
       </div>
     </section>
   </div>
-  <p class="nte-fonte">{{localize "NTE.Compendio.Fonte"}}</p>
+  {{/if}}
+
+  {{#if sezioneEroi}}
+  {{!-- Gli eroi d'esempio: in alto l'elenco per ambientazione, sotto quello scelto come sulla scheda. --}}
+  <div class="nte-eroi-esempio">
+    <div class="nte-eroi-elenco">
+      {{#each eroiEsempio.gruppi}}
+      <div class="nte-eroi-gruppo">
+        <span class="nte-etichetta">{{nome}}</span>
+        <div class="nte-chips">{{#each voci}}<button type="button" class="nte-chip{{#if attivo}} attiva{{/if}}" data-action="vediEroe" data-id="{{id}}" aria-pressed="{{attivo}}" title="{{arch}}">{{nome}}</button>{{/each}}</div>
+      </div>
+      {{/each}}
+    </div>
+    {{#with eroiEsempio.eroe}}
+    <article class="nte-eroe-vista" aria-label="{{nome}}">
+      <header class="nte-eroe-vista-testa">
+        <span class="nte-kicker">{{gruppo}}</span>
+        <h3>{{nome}}</h3>
+        {{#if frase}}<p>{{frase}}</p>{{/if}}
+      </header>
+      <div class="nte-alveare nte-alveare-vista" aria-hidden="true">
+        {{#each esagoni}}
+        <div class="nte-esagono {{classi}}" style="left: {{sx}}%; top: {{sy}}%;">
+          <svg class="nte-esagono-forma" viewBox="0 0 104 90">
+            <polygon class="esterno" points="{{@root.puntiEsterni}}"></polygon>
+            <polygon class="interno" points="{{@root.puntiInterni}}"></polygon>
+          </svg>
+          {{#if testo}}<span class="nte-esagono-testo">{{testo}}</span>{{/if}}
+          {{#if simbolo}}<span class="nte-esagono-simbolo">{{{simbolo}}}</span>{{/if}}
+        </div>
+        {{/each}}
+      </div>
+      <dl class="nte-solo-lettori">{{#each tratti}}<dt>{{tipo}}</dt><dd>{{parole}}</dd>{{/each}}</dl>
+      {{#if risorse.length}}
+      <div class="nte-eroe-vista-risorse">
+        <span class="nte-etichetta">{{localize "NTE.Eroi.Risorse"}}</span>
+        <ul>{{#each risorse}}<li>{{this}}</li>{{/each}}</ul>
+      </div>
+      {{/if}}
+      <div class="nte-eroe-vista-comandi">
+        <button type="button" class="nte-primario" data-action="usaScheda" data-id="{{id}}"><i class="fa-solid fa-file-import" inert></i>{{localize "NTE.Eroi.Usa"}}</button>
+        <span class="nte-fase-nota">{{localize "NTE.Eroi.UsaNota"}}</span>
+      </div>
+    </article>
+    {{/with}}
+  </div>
+  {{/if}}
+
+  {{#if sezioneGlossario}}
+  {{!-- Il glossario: un gruppo per riga, con i termini che contiene; aperto, una o due frasi per termine. --}}
+  <div class="nte-glossario">
+    {{#each glossario}}
+    <details class="nte-glossario-gruppo" data-glossario="{{indice}}"{{#if aperto}} open{{/if}}>
+      <summary><span class="nte-glossario-titolo">{{titolo}} <span class="nte-glossario-conta">{{voci.length}}</span></span><span class="nte-glossario-termini">{{termini}}</span></summary>
+      <dl>
+        {{#each voci}}
+        <div class="nte-glossario-voce" data-voce="{{id}}"><dt>{{termine}}</dt><dd>{{nteGettoni definizione}}</dd></div>
+        {{/each}}
+      </dl>
+    </details>
+    {{/each}}
+    <p class="nte-fonte">{{localize "NTE.Glossario.Fonte"}}</p>
+  </div>
+  {{/if}}
+  {{#unless sezioneGlossario}}<p class="nte-fonte">{{localize "NTE.Compendio.Fonte"}}</p>{{/unless}}
   {{/if}}
 </aside>

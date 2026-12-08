@@ -262,8 +262,7 @@
         "Cosa": "Scegli un ruolo base, poi una sfumatura.",
         "CosaPiu": "Apri un ruolo base, scegli una sfumatura e guarda i suoi tratti. Se ti convince, usala come base.",
         "Perche": "Ogni sfumatura è un eroe già pronto: archetipo, 3 qualità e 4 abilità, da copiare tutto o da prendere a pezzi.",
-        "ConCome": "Restano i ruoli base che usano le parole della fase 3: {parole}.",
-        "Eroi": "Oppure parti da un eroe del manuale"
+        "ConCome": "Restano i ruoli base che usano le parole della fase 3: {parole}."
       },
       "Alveare": {
         "Breve": "Alveare",
@@ -292,15 +291,31 @@
     "Cerca": {
       "Gruppo": {
         "guida": "Fasi e regole",
+        "glossario": "Glossario",
         "consigli": "Consigli per la scheda",
         "come": "Come te la cavi",
         "parole": "Parole del manuale",
         "ruoli": "Ruoli",
-        "eroi": "Eroi del manuale"
+        "eroi": "Eroi d'esempio"
       },
       "Nessuno": "Niente per «{q}».",
       "Altri": "e altri {n}: aggiungi una parola per restringere",
       "Simboli": "Simboli dei tratti"
+    },
+    "Sezione": {
+      "Gruppo": "Sezioni della guida",
+      "crea": "Creazione",
+      "eroi": "Eroi d'esempio",
+      "glossario": "Glossario"
+    },
+    "Eroi": {
+      "Vai": "Oppure parti da un eroe d'esempio",
+      "Risorse": "Risorse",
+      "Usa": "Usa come base",
+      "UsaNota": "Prende nome, frase, tratti e risorse. Subito dopo puoi annullare."
+    },
+    "Glossario": {
+      "Fonte": "Definizioni dal manuale di Not the End (Fumble GDR, CC BY-NC-SA 3.0 IT), riscritte in breve."
     },
     "Variante": {
       "Gruppo": "Varianti",
@@ -329,9 +344,6 @@
         "Nomi": "Nomi · {genere}"
       },
       "AlternativiTipi": "Tratti alternativi per tipo",
-      "Eroi": "Eroi d'esempio del manuale",
-      "EroiNota": "Eroi completi: confrontane due, oppure usane uno come base (copia nome, frase, alveare e risorse).",
-      "EroiTutti": "Il manuale non ha eroi di questo genere, eccoli tutti.",
       "AmbientazioniNota": "Parole e risorse delle ambientazioni del manuale, per il campo che stai scrivendo.",
       "AmbientazioniTutte": "Il manuale non ha ambientazioni di questo genere, eccole tutte.",
       "Ambientazioni": "Ambientazioni del manuale",
@@ -343,11 +355,6 @@
       "Eccezionali": "Eccezionali",
       "NomiTipici": "Nomi tipici",
       "PerKnight": "Per i Knight",
-      "Confronto": "Confronto",
-      "ToglieConfronto": "Togli {nome} dal confronto",
-      "UsaQuesta": "Usa questa scheda",
-      "Confronta": "Confronta",
-      "Usa": "Usa",
       "Fonte": "Esempi da Not the End, Fumble GDR, CC BY-NC-SA 3.0 IT",
       "BasiN": "{b} ruoli base, {n} sfumature",
       "Basi": "Ruoli base",

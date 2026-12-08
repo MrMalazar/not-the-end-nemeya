@@ -291,6 +291,22 @@ const { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH } = await import("../module/
 const VS = await import("../module/logic/scheda.mjs");
 const tr = (k, d) => (d ? `${k}:${JSON.stringify(d)}` : k);
 const { readFileSync } = await import("node:fs");
+const GL = await import("../module/data/glossario.mjs");
+
+test("glossario: voci con id unici, termine e definizione; ○ e ● come sulla scheda", () => {
+  const voci = GL.vociGlossario();
+  assert.ok(voci.length >= 50);
+  assert.equal(new Set(voci.map(v => v.id)).size, voci.length);
+  for (const v of voci) {
+    assert.match(v.id, /^[a-z-]+$/);
+    assert.ok(v.termine.trim() && v.definizione.trim().endsWith("."), v.id);
+    assert.ok(!/—/.test(v.definizione), "niente trattini lunghi: " + v.id);
+  }
+  const per = Object.fromEntries(voci.map(v => [v.id, v.definizione]));
+  assert.match(per.rischiare, /5 in tutto/);
+  assert.match(per.pericolo, /con 4 ●/);
+  assert.match(per.adrenalina, /4 gettoni/);
+});
 const LINGUA = JSON.parse(readFileSync(new URL("../lang/it.json", import.meta.url), "utf8"));
 const it = (k, d) => {
   let v = k.split(".").reduce((o, x) => o?.[x], LINGUA);
@@ -302,8 +318,13 @@ const it = (k, d) => {
 test("guida: la ricerca trova fasi, consigli, parole, ruoli ed eroi, anche senza accenti", () => {
   const generi = conRuoliDi("fantasy");
   const c = VS.contestoCompendio({ GENERI: generi, genere: "fantasy", t: it });
-  const indice = VS.indiceGuida({ GENERI: generi, SCHEDE: SCH, genere: "fantasy", come: c.come, risultati: c.risultati, ruoli: c.ruoli, t: it });
-  assert.deepEqual([...new Set(indice.map(v => v.gruppo))].sort(), ["come", "consigli", "eroi", "guida", "parole", "ruoli"]);
+  const indice = VS.indiceGuida({ GENERI: generi, SCHEDE: SCH, GLOSSARIO: GL.GLOSSARIO, genere: "fantasy", come: c.come, risultati: c.risultati, ruoli: c.ruoli, t: it });
+  assert.deepEqual([...new Set(indice.map(v => v.gruppo))].sort(), ["come", "consigli", "eroi", "glossario", "guida", "parole", "ruoli"]);
+  assert.equal(indice.filter(v => v.gruppo === "glossario").length, GL.vociGlossario().length, "tutte le voci del glossario");
+  const adr = VS.cercaGuida(indice, "adrenalina").find(g => g.gruppo === "glossario").voci[0];
+  assert.deepEqual([adr.titolo, adr.dati.action, adr.dati.voce, adr.dati.chiudi], ["Adrenalina", "voceGlossario", "adrenalina", "1"]);
+  assert.ok(!adr.testo.includes("Nella prossima prova"), "nei risultati solo la prima frase");
+  assert.ok(VS.cercaGuida(indice, "profondita").some(g => g.gruppo === "glossario"), "senza accenti anche nel glossario");
   assert.equal(indice.filter(v => v.gruppo === "ruoli").length, c.ruoli.length, "tutti i ruoli del genere");
   assert.deepEqual(VS.cercaGuida(indice, "a"), [], "con una lettera non cerca");
 
@@ -647,17 +668,34 @@ test("fasi: sei fasi in fila, stato per la mappa, voci divise fra alveare e dett
   assert.equal(piu.fase.Alveare.valore, 'NTE.Guida.SuN:{"n":8,"tot":12}');
 });
 
-test("compendio: eroi d'esempio e ambientazioni del genere, tutti se il manuale non ne ha", () => {
-  const base = { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr, campo: null, confronto: [] };
+test("compendio: ambientazioni del genere, tutte se il manuale non ne ha", () => {
+  const base = { ESEMPI: ES, AMBIENTAZIONI: AMB, SCHEDE: SCH, GENERI, t: tr, campo: null };
   const fantasy = VS.contestoEsempi(Object.assign({}, base, { genere: "fantasy" }));
-  assert.equal(fantasy.eroi.length, 3);
   assert.equal(fantasy.ambienti.length, 3);
-  assert.equal(fantasy.eroiTutti, false);
+  assert.equal(fantasy.ambientiTutti, false);
   const fiaba = VS.contestoEsempi(Object.assign({}, base, { genere: "fiaba" }));
-  assert.equal(fiaba.eroi.length, SCH.length);
   assert.equal(fiaba.ambienti.length, AMB.length);
-  assert.ok(fiaba.eroiTutti && fiaba.ambientiTutti);
-  assert.equal(fiaba.nEroi, SCH.reduce((n, g) => n + g.schede.length, 0));
+  assert.ok(fiaba.ambientiTutti);
+  assert.ok(!("eroi" in fiaba), "gli eroi d'esempio hanno la loro sezione");
+});
+
+test("eroi d'esempio: tutti, prima quelli del genere; quello scelto come sulla scheda", () => {
+  const g = GENERI.find(x => x.id === "fantasy");
+  const c = VS.contestoEroi({ SCHEDE: SCH, GENERI, genere: "fantasy", scelto: null, t: tr });
+  assert.equal(c.gruppi.reduce((n, gr) => n + gr.voci.length, 0), SCH.reduce((n, gr) => n + gr.schede.length, 0), "tutti gli eroi");
+  const primi = c.gruppi.slice(0, g.schede.length).map(gr => gr.nome);
+  assert.deepEqual(primi.sort(), g.schede.slice().sort(), "prima i gruppi del genere");
+  const primo = c.gruppi[0].voci[0];
+  assert.ok(primo.attivo && c.eroe.id === primo.id, "senza scelta, il primo");
+  const lothar = VS.contestoEroi({ SCHEDE: SCH, GENERI, genere: "fantasy", scelto: "lothar", t: tr }).eroe;
+  assert.equal(lothar.nome, "Lothar");
+  assert.equal(lothar.esagoni.length, 19);
+  assert.deepEqual(lothar.esagoni.filter(e => e.testo).map(e => e.testo), ["Cacciatore di taglie", "Astuto", "Veterano", "Spaventoso", "Investigare", "Passare inosservato", "Interrogare", "Tirare con l'arco"]);
+  assert.ok(lothar.esagoni[0].classi.includes("archetipo") && lothar.esagoni[0].classi.includes("pieno"));
+  assert.equal(lothar.risorse.length, 5);
+  assert.ok(lothar.frase.startsWith("Un cacciatore di taglie"));
+  assert.deepEqual(lothar.tratti.map(x => x.tipo), ["NTE.Tipo.archetipo", "NTE.Tipo.qualitaPlurale", "NTE.Tipo.abilitaPlurale"]);
+  assert.equal(VS.contestoEroi({ SCHEDE: SCH, GENERI, genere: "fantasy", scelto: "nessuno", t: tr }).eroe.id, primo.id, "un id sconosciuto torna al primo");
 });
 
 /* Dimensione delle finestre */
